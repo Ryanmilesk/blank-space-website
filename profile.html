@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0d">
+  <title>My profile | blank-space</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="profile.js" defer></script>
+</head>
+<body class="profile-page">
+  <header class="profile-header">
+    <a class="brand" href="index.html" aria-label="Blank Space home">
+      <svg class="cube logo-mark" viewBox="0 0 160 170" aria-hidden="true">
+        <path d="M80 5 150 47 80 88 10 47Z"/>
+        <path d="M10 53 77 93 77 165 10 125Z"/>
+        <path d="M83 93 150 53 150 125 83 165Z"/>
+      </svg>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="index.html#spaces">All Spaces</a>
+      <a href="profile.html" aria-current="page">My profile</a>
+    </nav>
+  </header>
+  <main class="profile-main">
+    <div class="profile-cover" id="profile-cover" aria-hidden="true"></div>
+    <section class="profile-layout" aria-labelledby="profile-title">
+      <aside class="profile-summary" id="profile-summary" hidden>
+        <div class="profile-portrait" id="profile-portrait" aria-hidden="true">◈</div>
+        <p class="profile-kicker">YOUR SPACE</p>
+        <h1 id="profile-title">Your profile</h1>
+        <p id="profile-preview-name">Your name</p>
+        <p id="profile-preview-bio">A little about you will appear here.</p>
+        <div class="profile-summary-space">
+          <span>FAVOURITE SPACE</span>
+          <strong id="profile-preview-space">Choose a Space</strong>
+        </div>
+        <a href="index.html#spaces">Explore all Spaces</a>
+      </aside>
+      <div class="profile-editor">
+        <p id="profile-status" role="status" aria-live="polite">Loading your profile…</p>
+        <div id="profile-signed-out" class="profile-card" hidden>
+          <h2>Welcome back.</h2>
+          <p>Sign in to view and edit your profile.</p>
+          <a class="button button-light" href="index.html#join">Sign in</a>
+        </div>
+        <form class="profile-card" id="profile-form" hidden>
+          <div class="profile-editor-heading">
+            <div><p class="profile-kicker">YOUR ACCOUNT</p><h2>Edit profile</h2></div>
+            <button class="account-link" id="profile-signout" type="button">Sign out</button>
+          </div>
+          <p id="profile-email"></p>
+          <label for="profile-name">Display name</label>
+          <input id="profile-name" maxlength="60" autocomplete="nickname" placeholder="What should we call you?">
+          <label for="profile-bio">About you</label>
+          <textarea id="profile-bio" maxlength="280" rows="3" placeholder="Share a little about yourself"></textarea>
+          <label for="profile-space">Your favourite Space</label>
+          <select id="profile-space" required>
+            <option value="">Choose a Space</option>
+            <option>Code Space</option>
+            <option>Game Development</option>
+            <option>Gaming</option>
+            <option>Anime</option>
+            <option>Animation &amp; CGI</option>
+            <option>Artificial Intelligence</option>
+            <option>Robotics</option>
+            <option>Creative</option>
+          </select>
+          <p class="profile-hint">Your favourite is a starting point. All Spaces are open to you.</p>
+          <fieldset class="profile-choices">
+            <legend>Profile picture</legend>
+            <p>Choose an icon for your profile.</p>
+            <div class="avatar-options" id="avatar-options"></div>
+          </fieldset>
+          <fieldset class="profile-choices">
+            <legend>Profile background</legend>
+            <p>Choose a cover for your page.</p>
+            <div class="cover-options" id="cover-options"></div>
+          </fieldset>
+          <button class="join-submit" id="profile-save" type="submit">Save profile</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <a class="wordmark" href="index.html">blank-space</a>
+    <div class="footer-contact">
+      <span>Kampala, Uganda</span>
+      <a href="tel:+256777617261">0777617261</a>
+      <a href="mailto:ryanmilesx3@gmail.com">ryanmilesx3@gmail.com</a>
+    </div>
+    <span>© 2026 Blank Space</span>
+  </footer>
+</body>
+</html>

@@ -35,7 +35,7 @@
       <a href="#spaces">Spaces</a>
       <a href="#projects">Projects</a>
       <a href="#join">Create an account</a>
-      <a href="#profile" id="profile-link" hidden>My profile</a>
+      <a href="profile.html" id="profile-link" hidden>My profile</a>
       <a class="nav-contact" href="#contact">Get in touch</a>
       <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" hidden>
         <span aria-hidden="true">☼</span>
@@ -170,37 +170,14 @@
           <button class="account-link" id="account-mode" type="button" disabled>Already a member? Sign in</button>
           <button class="account-link" id="reset-password" type="button" hidden>Forgot your password?</button>
           </form>
-          <p id="signed-in-note" hidden>You're signed in. <a href="#profile">View your profile</a>.</p>
+          <p id="signed-in-note" hidden>You're signed in. <a href="profile.html">View your profile</a>.</p>
           <p class="join-notice" id="account-message" role="status" aria-live="polite">Account registration is being set up.</p>
           <a href="#spaces">Explore all Spaces</a>
         </div>
       </div>
     </section>
 
-    <section class="profile" id="profile" hidden aria-labelledby="profile-title">
-      <div class="section-inner profile-grid">
-        <div>
-          <p class="section-label">Your space</p>
-          <h2 id="profile-title">Make it<br>yours.</h2>
-          <p>Your favourite Space is your starting point. You can explore every other Space too.</p>
-          <a class="button button-light" href="#spaces">Explore all Spaces</a>
-        </div>
-        <form class="profile-card" id="member-panel">
-          <div class="profile-avatar" aria-hidden="true">◈</div>
-          <h3>Welcome to Blank Space</h3>
-          <p id="member-email"></p>
-          <label for="member-name">Display name</label>
-          <input id="member-name" maxlength="60" autocomplete="nickname" placeholder="What should we call you?">
-          <label for="member-bio">About you</label>
-          <textarea id="member-bio" maxlength="280" rows="3" placeholder="Share a little about yourself"></textarea>
-          <label for="member-space">Your favourite Space</label>
-          <select id="member-space" required></select>
-          <button class="join-submit" id="save-space" type="submit">Save profile</button>
-          <p id="profile-message" role="status" aria-live="polite"></p>
-          <button class="account-link" id="sign-out" type="button">Sign out</button>
-        </form>
-      </div>
-    </section>
+
 
   </main>
   <footer class="site-footer">
