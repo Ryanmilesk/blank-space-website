@@ -208,3 +208,9 @@ footer > span { color: #999; font-size: .7rem; letter-spacing: .1em; text-transf
   .logo-mark.startup, .video-loader svg { animation: none; }
   .space-card:hover { transform: none; }
 }
+
+@media (max-width:600px) {
+  nav a,.theme-toggle,.motion-toggle,.account-link,.space-card button { min-height:44px; }
+}
+#signup-eligible {width:20px;height:20px;vertical-align:middle}
+#pilot-email {line-height:1.5}

@@ -31,6 +31,7 @@ if (config?.url && config.publishableKey && window.supabase) {
     if (event !== 'TOKEN_REFRESHED') showSession(session);
     if (event === 'PASSWORD_RECOVERY') {
       accountMessage.textContent = 'Choose a new password below.';
+      document.querySelector('#pilot-email').hidden = true;
       accountForm.hidden = false;
       profileLink.hidden = true;
       accountEmail.required = false;
@@ -49,6 +50,7 @@ if (config?.url && config.publishableKey && window.supabase) {
 
   accountMode.addEventListener('click', () => {
     signingIn = !signingIn;
+    document.querySelector('#pilot-email').hidden = signingIn;
     document.querySelector('#account-title').textContent = signingIn ? 'Sign in' : 'Create your account';
     accountSubmit.textContent = signingIn ? 'Sign in' : 'Create your account';
     accountMode.textContent = signingIn ? 'New here? Create an account' : 'Already a member? Sign in';

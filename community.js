@@ -46,6 +46,11 @@ async function moderate(table,id,field,value) {
 }
 function memberCard(member) {
   const row=el('article','');
+  const portraitIcons=['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator'];
+  if(portraitIcons.includes(member.avatar)){
+    const image=document.createElement('img'); image.alt=''; image.loading='lazy';
+    image.src='images/avatars/'+member.avatar+'.png'; row.append(image);
+  }
   row.append(el('h3','@'+member.username),el('p',[member.display_name,member.bio,member.interests,member.primary_space].filter(Boolean).join(' · ')));
   if (member.id!==self) row.append(button('Report account',()=>report('member_id',member.id)));
   if (admin && member.id!==self) row.append(button(member.suspended?'Restore membership':'Suspend membership',()=>moderate('bs_members',member.id,'suspended',!member.suspended)));
