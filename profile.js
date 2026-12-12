@@ -8,11 +8,29 @@ const config = window.blankSpaceSupabase;
 
 // Replace or extend these choices with your own image paths when the designs are ready.
 const avatars = [
-  { id: 'cube', label: 'Cube', symbol: '◈' },
+  { id: 'cube', label: 'Cube', image: 'images/avatars/cube.png' },
   { id: 'star', label: 'Star', symbol: '✳' },
   { id: 'orbit', label: 'Orbit', symbol: '◎' },
   { id: 'spark', label: 'Spark', symbol: '✦' },
 ];
+for (const name of ['prism','robot','knight','ghost','cat','hood','astronaut','coder','animator']) {
+  avatars.push({id:name,label:name[0].toUpperCase()+name.slice(1),image:'images/avatars/'+name+'.png'});
+}
+const joined = document.querySelector('#joined');
+for (const option of Array.from(profileSpace.options).filter(item=>item.value)) {
+  const label=document.createElement('label');
+  label.className='check';
+  const input=document.createElement('input');
+  input.type='checkbox'; input.value=option.value;
+  label.append(input,document.createTextNode(option.value)); joined.append(label);
+}
+function syncPrimary() {
+  for(const input of joined.querySelectorAll('input')) {
+    input.disabled=input.value===profileSpace.value;
+    if(input.disabled) input.checked=true;
+  }
+}
+profileSpace.addEventListener('change',syncPrimary);
 const covers = [
   { id: 'midnight', label: 'Midnight', background: 'linear-gradient(125deg, #11111c, #393053 55%, #111923)' },
   { id: 'slate', label: 'Slate', background: 'linear-gradient(125deg, #0b0c10, #383b44, #111216)' },
@@ -93,53 +111,64 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
   const client = window.supabase.createClient(config.url, config.publishableKey);
   let loadedUser = null;
 
-  client.auth.onAuthStateChange((event, session) => {
-    if (event === 'TOKEN_REFRESHED') return;
-    const user = session?.user;
-    profileForm.hidden = !user;
-    document.querySelector('#profile-summary').hidden = !user;
-    signedOut.hidden = Boolean(user);
-    if (!user) {
-      loadedUser = null;
-      profileStatus.textContent = '';
+  async function loadProfile(user) {
+    const {data:member,error}=await client.from('bs_members').select('*').eq('id',user.id).maybeSingle();
+    if (loadedUser!==user.id) return;
+    if(error) throw error;
+    if(member?.suspended) {
+      profileStatus.textContent='Membership suspended. Contact the moderator to appeal.';
+      document.querySelector('#profile-signout').hidden=false;
+      profileForm.hidden=false;
+      for(const input of profileForm.elements) input.disabled=input.id!=='profile-signout';
       return;
     }
-    if (loadedUser !== user.id) {
-      document.querySelector('#profile-email').textContent = user.email;
-      profileName.value = user.user_metadata.display_name || '';
-      profileBio.value = user.user_metadata.bio || '';
-      profileSpace.value = user.user_metadata.favourite_space || '';
-      selectedAvatar = avatars.find(item => item.id === user.user_metadata.avatar_choice) || avatars[0];
-      selectedCover = covers.find(item => item.id === user.user_metadata.cover_choice) || covers[0];
-      showChoices();
-      loadedUser = user.id;
+    const legacy=user.user_metadata;
+    document.querySelector('#profile-email').textContent=user.email;
+    document.querySelector('#handle').value=member?.username||'';
+    profileName.value=member?.display_name??legacy.display_name??'';
+    profileBio.value=member?.bio??legacy.bio??'';
+    profileSpace.value=member?.primary_space||legacy.favourite_space||'';
+    document.querySelector('#topics').value=member?.interests||'';
+    document.querySelector('#visible').checked=Boolean(member?.discoverable);
+    document.querySelector('#eligible').checked=Boolean(member);
+    selectedAvatar=avatars.find(a=>a.id===(member?.avatar||legacy.avatar_choice))||avatars[0];
+    selectedCover=covers.find(c=>c.id===(member?.cover||legacy.cover_choice))||covers[0];
+    for(const input of joined.querySelectorAll('input')) input.checked=Boolean(member?.spaces.includes(input.value));
+    syncPrimary(); showChoices();
+    profileForm.hidden=false; document.querySelector('#profile-summary').hidden=false;
+    profileStatus.textContent=member?'':'Choose a username and save your profile to enter the community.';
+  }
+  client.auth.onAuthStateChange((_event,session)=>{
+    const user=session?.user;
+    signedOut.hidden=Boolean(user);
+    if (!user) {
+      loadedUser=null; profileForm.hidden=true; document.querySelector('#profile-summary').hidden=true;
+      profileStatus.textContent=''; return;
     }
-    profileStatus.textContent = '';
+    if(loadedUser===user.id) return;
+    loadedUser=user.id;
+    setTimeout(()=>loadProfile(user).catch(error=>{profileStatus.textContent='Profile unavailable. '+error.message;}),0);
   });
-
-  profileForm.addEventListener('submit', async event => {
+  profileForm.addEventListener('submit',async event=>{
     event.preventDefault();
-    const saveButton = document.querySelector('#profile-save');
-    saveButton.disabled = true;
-    profileStatus.textContent = 'Saving…';
-    try {
-      const { error } = await client.auth.updateUser({ data: {
-        display_name: profileName.value.trim(),
-        bio: profileBio.value.trim(),
-        favourite_space: profileSpace.value,
-        avatar_choice: selectedAvatar.id,
-        cover_choice: selectedCover.id,
-      } });
-      profileStatus.textContent = error ? error.message : 'Your profile has been saved.';
-    } catch {
-      profileStatus.textContent = 'Could not save your profile. Please try again.';
-    } finally {
-      saveButton.disabled = false;
-    }
+    const save=document.querySelector('#profile-save'); save.disabled=true;
+    profileStatus.textContent='Saving…';
+    try{
+      const {error}=await client.rpc('bs_save_profile',{
+        handle:document.querySelector('#handle').value,nickname:profileName.value,about:profileBio.value,
+        topics:document.querySelector('#topics').value,icon:selectedAvatar.id,banner:selectedCover.id,
+        joined:Array.from(joined.querySelectorAll(':checked'),input=>input.value),favourite:profileSpace.value,
+        visible:document.querySelector('#visible').checked,accepted:document.querySelector('#eligible').checked
+      });
+      if(error) throw error;
+      profileStatus.textContent='Profile saved. ';
+      const link=document.createElement('a'); link.href='community.html';link.textContent='Enter the community';profileStatus.append(link);
+    }catch(error){profileStatus.textContent=error.code==='23505'?'That username is taken. Try another.':error.message;}
+    finally{save.disabled=false;}
   });
-
   document.querySelector('#profile-signout').addEventListener('click', async event => {
-    event.currentTarget.disabled = true;
+    const signout = event.currentTarget;
+    signout.disabled = true;
     try {
       const { error } = await client.auth.signOut();
       if (error) {
@@ -150,7 +179,7 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     } catch {
       profileStatus.textContent = 'Could not sign out. Please try again.';
     } finally {
-      event.currentTarget.disabled = false;
+      signout.disabled = false;
     }
   });
 }

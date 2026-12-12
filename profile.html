@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
+  <link rel="stylesheet" href="community.css">
   <script src="profile.js" defer></script>
 </head>
 <body class="profile-page">
@@ -22,7 +23,7 @@
     </a>
     <nav aria-label="Main navigation">
       <a href="index.html">Home</a>
-      <a href="index.html#spaces">All Spaces</a>
+      <a href="community.html">Community</a>
       <a href="profile.html" aria-current="page">My profile</a>
     </nav>
   </header>
@@ -39,7 +40,7 @@
           <span>FAVOURITE SPACE</span>
           <strong id="profile-preview-space">Choose a Space</strong>
         </div>
-        <a href="index.html#spaces">Explore all Spaces</a>
+        <a href="community.html">Open community</a>
       </aside>
       <div class="profile-editor">
         <p id="profile-status" role="status" aria-live="polite">Loading your profile…</p>
@@ -54,10 +55,12 @@
             <button class="account-link" id="profile-signout" type="button">Sign out</button>
           </div>
           <p id="profile-email"></p>
+          <label for="handle">Username</label><input id="handle" required pattern="[a-z0-9_]{3,24}" maxlength="24" placeholder="3–24 lowercase letters, numbers or underscores">
           <label for="profile-name">Display name</label>
           <input id="profile-name" maxlength="60" autocomplete="nickname" placeholder="What should we call you?">
           <label for="profile-bio">About you</label>
           <textarea id="profile-bio" maxlength="280" rows="3" placeholder="Share a little about yourself"></textarea>
+          <label for="topics">Interests</label><input id="topics" maxlength="160" placeholder="Pixel art, JavaScript, game jams…">
           <label for="profile-space">Your favourite Space</label>
           <select id="profile-space" required>
             <option value="">Choose a Space</option>
@@ -71,6 +74,9 @@
             <option>Creative</option>
           </select>
           <p class="profile-hint">Your favourite is a starting point. All Spaces are open to you.</p>
+          <fieldset class="profile-choices"><legend>My Spaces</legend><div id="joined"></div></fieldset>
+          <label class="check"><input type="checkbox" id="visible">Show my profile in member discovery</label><p class="profile-hint">Private by default. Moderators can review profiles and posts. Posts remain visible to members.</p>
+          <label class="check"><input type="checkbox" id="eligible" required>I am 13 or older and agree to the community rules.</label><a href="guidelines.html" target="_blank" rel="noopener">Read rules and privacy details</a>
           <fieldset class="profile-choices">
             <legend>Profile picture</legend>
             <p>Choose an icon for your profile.</p>

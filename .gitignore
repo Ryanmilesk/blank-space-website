@@ -1,0 +1,9 @@
+site-checkout/
+site-deployment/
+site-publish/
+.env
+.env.*
+!.env.example
+node_modules/
+*.dump
+*.backup

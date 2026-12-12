@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Community | blank.space</title>
+<link rel="icon" href="images/favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="community.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="community.js"></script></head>
+<body class="profile-page"><header class="profile-header"><a href="index.html" aria-label="Home"><img width="42" height="42" src="images/favicon.svg" alt="Blank Space"></a><nav><a href="index.html">Home</a><a href="profile.html">My profile</a><a href="guidelines.html">Guidelines</a></nav></header>
+<main class="hub"><p class="profile-kicker">BLANK.SPACE</p><h1>Community</h1><p id="notice" role="status">Opening the community…</p>
+<p id="entry" hidden><a href="index.html#join">Sign in</a> · <a href="profile.html">Finish your profile</a></p>
+<div id="workspace" hidden><nav class="channels" aria-label="Community boards"></nav>
+<section class="board"><h2 id="heading"></h2><form id="compose" hidden>
+<label id="title-label">Title<input name="title" maxlength="100"></label><label id="date-label">Event date and time (your timezone)<input name="date" type="datetime-local"></label>
+<label id="body-label" for="body">Message</label><textarea id="body" name="body" rows="3" maxlength="1200" required></textarea><button>Publish</button></form>
+<div id="items"></div><button id="older" hidden>Load more</button></section></div>
+<dialog id="report-dialog"><form id="report-form"><h2>Report to moderators</h2><label>What happened?<textarea name="reason" required minlength="3" maxlength="500"></textarea></label><button>Submit report</button><button id="cancel-report" type="button">Cancel</button></form></dialog>
+</main></body></html>

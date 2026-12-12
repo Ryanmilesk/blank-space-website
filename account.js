@@ -10,6 +10,7 @@ const profileLink = document.querySelector('#profile-link');
 const resetPassword = document.querySelector('#reset-password');
 const config = window.blankSpaceSupabase;
 let signingIn = false;
+const eligibility = document.querySelector('#signup-eligible');
 
 
 if (config?.url && config.publishableKey && window.supabase) {
@@ -37,6 +38,7 @@ if (config?.url && config.publishableKey && window.supabase) {
       document.querySelector('label[for="account-email"]').hidden = true;
       spaceChoice.hidden = true;
       favouriteSpace.required = false;
+      eligibility.required = false;
       accountMode.hidden = true;
       resetPassword.hidden = true;
       document.querySelector('#account-title').textContent = 'Set a new password';
@@ -53,10 +55,16 @@ if (config?.url && config.publishableKey && window.supabase) {
     accountPassword.autocomplete = signingIn ? 'current-password' : 'new-password';
     spaceChoice.hidden = signingIn;
     favouriteSpace.required = !signingIn;
+    eligibility.required = !signingIn;
     resetPassword.hidden = !signingIn;
     accountMessage.textContent = '';
   });
 
+  if (!config.publicRegistration) {
+    accountMode.click();
+    accountMode.hidden = true;
+    document.querySelector('#account-title + p').textContent = 'Public signup is coming soon. Existing members can sign in.';
+  }
   accountForm.addEventListener('submit', async event => {
     event.preventDefault();
     accountSubmit.disabled = true;
@@ -70,14 +78,14 @@ if (config?.url && config.publishableKey && window.supabase) {
           accountEmail.hidden = false;
           accountEmail.required = true;
           document.querySelector('label[for="account-email"]').hidden = false;
-          accountMode.hidden = false;
+          accountMode.hidden = !config.publicRegistration;
           showSession((await client.auth.getSession()).data.session);
           accountMessage.textContent = 'Your password has been updated.';
         }
       } else if (signingIn) {
         result = await client.auth.signInWithPassword({ email: accountEmail.value.trim(), password: accountPassword.value });
         if (!result.error) window.location.assign('profile.html');
-      } else {
+      } else if (config.publicRegistration) {
         result = await client.auth.signUp({
           email: accountEmail.value.trim(),
           password: accountPassword.value,
@@ -107,7 +115,7 @@ if (config?.url && config.publishableKey && window.supabase) {
     resetPassword.disabled = true;
     try {
       const { error } = await client.auth.resetPasswordForEmail(accountEmail.value.trim(), {
-        redirectTo: location.origin + location.pathname + '#join',
+        redirectTo: new URL('index.html',location.href).href,
       });
       accountMessage.textContent = error ? error.message : 'If an account exists for that address, check your email for a password reset link.';
     } catch {

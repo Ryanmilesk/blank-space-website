@@ -35,7 +35,9 @@ themePreference.addEventListener('change', applyTheme);
 applyTheme();
 themeToggle.hidden = false;
 
-let wantsPlayback = !motionPreference.matches;
+let pausedByMember=false;
+try { pausedByMember=localStorage.getItem('blank-space-low-power')==='true'; } catch {}
+let wantsPlayback = !motionPreference.matches && !navigator.connection?.saveData && !pausedByMember;
 let loaderTimer;
 
 function hideLoader() {
@@ -71,10 +73,12 @@ video.querySelector('source').addEventListener('error', () => {
 });
 motionToggle.addEventListener('click', () => {
   wantsPlayback = video.paused;
+  pausedByMember=!wantsPlayback;
+  try { localStorage.setItem('blank-space-low-power',String(pausedByMember)); } catch {}
   updatePlayback();
 });
 motionPreference.addEventListener('change', () => {
-  wantsPlayback = !motionPreference.matches;
+  wantsPlayback = !motionPreference.matches && !navigator.connection?.saveData && !pausedByMember;
   updatePlayback();
 });
 updateMotionLabel();
