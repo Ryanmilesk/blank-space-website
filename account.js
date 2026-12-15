@@ -64,8 +64,65 @@ if (config?.url && config.publishableKey && window.supabase) {
   accountMode.disabled = false;
   accountMessage.textContent = '';
 
+  const confirmation = document.querySelector('#confirm-email');
+  const address = document.querySelector('#confirm-address');
+  const resend = document.querySelector('#resend-email');
+  const profileUrl = new URL('profile.html', location.href).href;
+  let cooldown;
+  function mailError(error) {
+    if (error.code === 'email_address_not_authorized' || /email address not authorized/i.test(error.message))
+      return 'Email delivery is limited to the project team during testing. The site owner needs to enable public email delivery before you can join.';
+    if (error.status === 429 || error.code === 'over_email_send_rate_limit')
+      return 'There have been too many email requests. Check your inbox and spam folder before trying again later.';
+    if (/sending confirmation email/i.test(error.message))
+      return 'We couldn’t send the confirmation email. Please try again later.';
+    return error.message || 'Please try again later.';
+  }
+  function checkInbox(email) {
+    accountPassword.value = '';
+    accountMessage.textContent = '';
+    address.textContent = email;
+    accountForm.hidden = true;
+    confirmation.hidden = false;
+    document.querySelector('#confirm-title').focus();
+  }
+  function returnToForm(signIn) {
+    confirmation.hidden = true;
+    address.textContent = '';
+    accountMessage.textContent = '';
+    accountForm.hidden = false;
+    if (signingIn !== signIn) accountMode.click();
+    (signIn ? accountPassword : accountEmail).focus();
+  }
+  document.querySelector('#confirmed-signin').onclick = () => returnToForm(true);
+  document.querySelector('#edit-email').onclick = () => returnToForm(false);
+  resend.onclick = async () => {
+    const email = address.textContent;
+    if (resend.disabled || confirmation.hidden || !email) return;
+    resend.disabled = true;
+    accountMessage.textContent = 'Requesting a new confirmation link…';
+    try {
+      const { error } = await client.auth.resend({ type:'signup', email, options:{emailRedirectTo:profileUrl} });
+      if (!confirmation.hidden && address.textContent === email)
+        accountMessage.textContent = error ? mailError(error) : 'Check your inbox again and use the newest link. Delivery may take a few minutes.';
+    } catch {
+      if (!confirmation.hidden && address.textContent === email) accountMessage.textContent = 'Could not connect. Please try again.';
+    } finally {
+      resend.textContent = 'You can request another link in one minute';
+      clearTimeout(cooldown);
+      cooldown = setTimeout(() => {
+        resend.disabled = false;
+        resend.textContent = 'Resend confirmation email';
+      }, 60000);
+    }
+  };
   function showSession(session) {
-    accountForm.hidden = Boolean(session);
+    if (session) {
+      confirmation.hidden = true;
+      address.textContent = '';
+      accountMessage.textContent = '';
+    }
+    accountForm.hidden = Boolean(session) || !confirmation.hidden;
     document.querySelector('#signed-in-note').hidden = !session;
     profileLink.hidden = !session;
     document.querySelector('.sign-in').hidden=Boolean(session);
@@ -100,6 +157,7 @@ if (config?.url && config.publishableKey && window.supabase) {
   accountMode.addEventListener('click', () => {
     signingIn = !signingIn;
     document.querySelector('#pilot-email').hidden = signingIn;
+    document.querySelector('#signup-hint').hidden = signingIn && config.publicRegistration;
     document.querySelector('#account-title').textContent = signingIn ? 'Sign in' : 'Create your account';
     accountSubmit.textContent = signingIn ? 'Sign in' : 'Create your account';
     accountMode.textContent = signingIn ? 'New here? Create an account' : 'Already a member? Sign in';
@@ -112,6 +170,7 @@ if (config?.url && config.publishableKey && window.supabase) {
   });
 
   document.querySelector('.sign-in').onclick=()=>{
+    if (!confirmation.hidden) return returnToForm(true);
     if(!signingIn&&!accountForm.dataset.recovery)accountMode.click();
   };
   document.querySelector('#hero-join').onclick=()=>{
@@ -124,7 +183,9 @@ if (config?.url && config.publishableKey && window.supabase) {
   }
   accountForm.addEventListener('submit', async event => {
     event.preventDefault();
-    accountSubmit.disabled = true;
+    if (accountSubmit.disabled || accountForm.hidden) return;
+    const email = accountEmail.value.trim();
+    accountMode.disabled = accountEmail.readOnly = accountSubmit.disabled = true;
     accountMessage.classList.add('busy-inline');
     accountMessage.textContent = accountForm.dataset.recovery ? 'Saving password…' : signingIn ? 'Signing in…' : 'Creating account…';
     try {
@@ -141,13 +202,13 @@ if (config?.url && config.publishableKey && window.supabase) {
           accountMessage.textContent = 'Your password has been updated.';
         }
       } else if (signingIn) {
-        result = await client.auth.signInWithPassword({ email: accountEmail.value.trim(), password: accountPassword.value });
+        result = await client.auth.signInWithPassword({ email, password: accountPassword.value });
         if (!result.error) window.location.assign('dashboard.html?start');
       } else if (config.publicRegistration) {
         result = await client.auth.signUp({
-          email: accountEmail.value.trim(),
+          email,
           password: accountPassword.value,
-          options: { data: { age_band:band.value, favourite_space: favouriteSpace.value }, emailRedirectTo: new URL('profile.html', location.href).href },
+          options: { data: { age_band:band.value, favourite_space: favouriteSpace.value }, emailRedirectTo: profileUrl },
         });
         if (!result.error) {
           accountPassword.value = '';
@@ -155,17 +216,16 @@ if (config?.url && config.publishableKey && window.supabase) {
             window.location.assign('profile.html');
             return;
           }
-          accountMessage.textContent = result.data.session
-            ? 'Your account is ready.'
-            : 'If your address can be registered, check your email for a confirmation link. Already registered? Sign in.';
+          checkInbox(email);
         }
       }
-      if (result.error) accountMessage.textContent = result.error.message;
+      if (result.error?.code === 'email_not_confirmed') checkInbox(email);
+      else if (result.error) accountMessage.textContent = mailError(result.error);
     } catch {
       accountMessage.textContent = 'Could not connect. Please try again.';
     } finally {
       accountMessage.classList.remove('busy-inline');
-      accountSubmit.disabled = false;
+      accountMode.disabled = accountEmail.readOnly = accountSubmit.disabled = false;
     }
   });
 

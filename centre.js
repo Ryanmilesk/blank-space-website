@@ -43,6 +43,9 @@ async function wallet(claim=false){
 }
 async function flags(){
   const items=await request(db.from('bs_features').select('kind,enabled').order('kind'));
+  const on = key => items.some(f => f.kind === key && f.enabled);
+  get('free-shop').hidden = !(on('shop') && on('founder_perks'));
+  get('give-bits').hidden = !on('founder_gifts');
   get('flags').replaceChildren();
   for(const {kind,enabled} of items){
     action(row(get('flags'),kind+' · '+(enabled?'On':'Off')),enabled?'Disable':'Enable',async()=>{

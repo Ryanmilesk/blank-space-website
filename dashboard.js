@@ -211,6 +211,7 @@ document.addEventListener('keydown', (e) => {
     }
   }
 });
+const founderShopping = () => state.role === 'founder' && state.features.founder_perks && state.features.shop;
 function navigation() {
   nav.replaceChildren();
   for (const [title, ...keys] of sections) {
@@ -243,9 +244,10 @@ function navigation() {
     state.equipped.find((i) => i.slot === 'name'),
   );
   $('#identity').replaceChildren(identity);
-  const balance = link(state.wallet.balance.toLocaleString(), '#wallet');
+  const balance = link(founderShopping() ? '∞' : state.wallet.balance.toLocaleString(), '#wallet');
   balance.prepend(image(art.get('bits') || 'images/favicon.svg', 19));
-  balance.setAttribute('aria-label', state.wallet.balance + ' Bits');
+  balance.title = founderShopping() ? 'Unlimited founder shopping · ' + state.wallet.balance + ' Bits in wallet' : state.wallet.balance + ' Bits';
+  balance.setAttribute('aria-label', balance.title);
   const unread = state.notices.filter(
     (n) => state.preferences.seen === '-infinity' || new Date(n.stamp) > new Date(state.preferences.seen),
   ).length;
@@ -405,7 +407,7 @@ async function home() {
           h(state.courses.filter((c) => c.certificate).length + ' of ' + state.courses.length + ' lessons'),
           jump('learning'),
         ),
-      picked && card(label('This week in the shop'), h(picked.label), bits(picked.price), jump('shop')),
+      picked && card(label('This week in the shop'), h(picked.label), founderShopping() ? pill('Free for founder') : bits(picked.price), jump('shop')),
       card(
         label('Explore'),
         cluster(...['idea', 'play', 'community', 'mentions', 'radio', 'project'].filter(available).map(jump)),
@@ -520,6 +522,7 @@ async function wallet() {
   return stack(
     grid(
       card(
+        founderShopping() && pill('∞ Unlimited founder shopping'),
         label('Available balance'),
         el('strong', state.wallet.balance + ' Bits', 'stat'),
         txt(state.wallet.earned + ' lifetime qualifying Bits'),
@@ -582,6 +585,7 @@ function preview(i) {
   return artPanel;
 }
 function catalogue() {
+  const free = founderShopping();
   const inventory = page === 'inventory',
     items = state.shop.filter((i) => (inventory ? i.serial : i.available)),
     list = grid();
@@ -602,7 +606,7 @@ function catalogue() {
         line(h(i.label), rarityLabel(i.rarity)),
         txt(
           i.slot +
-            (i.minimum > 1 ? ' · Requires level ' + i.minimum : '') +
+            (!free && i.minimum > 1 ? ' · Requires level ' + i.minimum : '') +
             (i.supply ? ' · ' + (i.supply - i.sold) + ' of ' + i.supply + ' left' : ''),
         ),
         i.closes && txt('Ends ' + when(i.closes)),
@@ -616,29 +620,30 @@ function catalogue() {
         );
       else {
         const canBuy =
-          state.wallet.balance >= i.price &&
           (!i.supply || i.sold < i.supply) &&
-          state.wallet.earned >= (i.minimum - 1) * 100;
+          (free || (state.wallet.balance >= i.price && state.wallet.earned >= (i.minimum - 1) * 100));
         c.append(
-          bits(i.price),
+          free ? pill('Free for founder') : bits(i.price),
           btn('Preview', () => {
             const nodes = [
               preview(i),
               h(i.label),
-              txt('Balance after purchase: ' + (state.wallet.balance - i.price) + ' Bits'),
+              free ? txt('Founder benefit · 0 Bits. Your balance and rank stay the same.')
+                : txt('Balance after purchase: ' + (state.wallet.balance - i.price) + ' Bits'),
             ];
             if (canBuy)
               nodes.push(
                 btn(
-                  'Confirm purchase · ' + i.price + ' Bits',
+                  free ? 'Claim for free' : 'Confirm purchase · ' + i.price + ' Bits',
                   async () => {
                     $('#modal').close();
-                    await act('buy', { id: i.id, quote: i.price }, 'Added to inventory');
+                    if (free) await change('founder', 'claim', { id: i.id }, 'Added to inventory for free');
+                    else await act('buy', { id: i.id, quote: i.price }, 'Added to inventory');
                   },
                   'primary',
                 ),
               );
-            else nodes[2] = txt('Check the level, supply and balance requirements.');
+            else nodes[2] = txt(i.supply && i.sold >= i.supply ? 'Sold out.' : 'Check the level and balance requirements.');
             modal(...nodes);
           }),
         );
@@ -651,6 +656,7 @@ function catalogue() {
   slot.onchange = rarity.onchange = draw;
   draw();
   return stack(
+    free && !inventory && pill('∞ Unlimited founder shopping · Supply limits still apply'),
     line(cluster(slot, rarity), jump(inventory ? 'shop' : 'inventory')),
     inventory
       ? btn('Restore defaults', () => act('reset', {}, 'Defaults restored'))

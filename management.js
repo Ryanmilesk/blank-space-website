@@ -226,9 +226,32 @@ export async function management(ctx) {
     ),
   );
   const info = await call('manage', 'overview');
+  if (state.features.founder_gifts) {
+    const amount = field('amount', 'Bits to give', 'number', 25);
+    amount.lastChild.min = 1;
+    amount.lastChild.max = 1000;
+    const recipients = info.members.filter(m => m.id !== state.member.id);
+    root.prepend(details('Give Bits',
+      txt('Send a gift to an active, verified adult with a discoverable profile. Gifts can be spent without changing rank.'),
+      txt('Up to 1,000 Bits per gift and 5,000 per UTC day. Your own wallet stays unchanged.'),
+      recipients.length ? form([
+        field('recipient', 'Recipient', [['', 'Choose a member'], ...recipients.map(m => [m.id, '@' + m.username])]),
+        amount,
+      ], 'Review gift', (p) => {
+        const target = recipients.find(m => m.id === p.recipient);
+        if (!target) return;
+        const gift = { id: target.id, username: target.username, amount: Number(p.amount), request: crypto.randomUUID() };
+        const panel = modal(h('Give ' + gift.amount + ' Bits to @' + gift.username + '?'),
+          txt('Confirm the username before sending. This gift is final.'),
+          btn('Send gift', async () => {
+            panel.close();
+            await change('founder', 'gift', gift, 'Gift sent to @' + gift.username);
+          }, 'primary'));
+      }) : txt('No other members yet.')));
+  }
   root.prepend(
     link('Feature flags and artwork library', 'centre.html', 'btn primary'),
-    grid(...Object.entries(info.stats).map(([k, v]) => card(label(k), h(v)))),
+    grid(...Object.entries(info.stats).map(([k, v]) => card(label(k === 'Purchases' ? 'Items collected' : k), h(v)))),
   );
   root.append(
     details(

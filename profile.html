@@ -59,7 +59,9 @@
             <button class="account-link" id="profile-signout" type="button">Sign out</button>
           </div>
           <p id="profile-email"></p>
-          <label for="handle">Username</label><input id="handle" required pattern="[a-z0-9_]{3,24}" maxlength="24" placeholder="3–24 lowercase letters, numbers or underscores">
+          <label for="handle">Unique username</label><input id="handle" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="handle-help handle-error" required pattern="[a-z0-9_]{3,24}" maxlength="24" placeholder="your_username">
+          <small id="handle-help">Your @username belongs only to you. Use 3–24 letters, numbers or underscores. Capital letters are saved in lowercase.</small>
+          <small id="handle-error" role="alert" hidden></small>
           <label for="profile-name">Display name</label>
           <input id="profile-name" maxlength="60" autocomplete="nickname" placeholder="What should we call you?">
           <label for="profile-bio">About you</label>

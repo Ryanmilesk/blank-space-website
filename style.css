@@ -223,3 +223,14 @@ html[data-mode=light] .profile-page:not(.server) #profile-status a{color:#332453
 html[data-mode=light] .profile-editor{padding:.8rem;border-radius:16px;background:#f6f6f7}
 html[data-mode=light] .profile-page .site-footer{background:#101114}
 html[data-mode=light].contrast .profile-page .profile-editor>a{color:#111}
+
+#confirm-email { display: grid; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+#confirm-title { font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -.04em; }
+#confirm-address { color: #111; }
+#confirm-email button { min-height: 44px; }
+#confirm-email .join-submit { padding: .8rem 1.1rem; }
+#confirm-email .account-link:disabled { cursor: wait; text-decoration: none; }
+.join-panel { min-width: 0; }
+.join-panel #account-message:not(:empty) { font-size: 1rem; padding: 12px 15px; border-left: 3px solid currentColor; background: #f2f2f2; color: #242424; }
+#handle-error { color: var(--text); font-weight: 600; }
+#handle[aria-invalid="true"] { outline: 2px solid currentColor; }

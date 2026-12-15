@@ -157,8 +157,8 @@
         <div class="join-panel">
           <form id="account-form">
           <h3 id="account-title">Create your account</h3>
-          <small id="pilot-email">Pilot testing: confirmation emails are limited to project-team addresses.</small>
-          <p>Choose your favourite Space. You can explore all Spaces and change your choice later.</p>
+          <small id="pilot-email">After signup, open the link in your email to finish joining. During the pilot, delivery may be limited to project team addresses.</small>
+          <p id="signup-hint">Choose your favourite Space. You can change it later.</p>
           <label for="account-email">Email address</label>
           <input id="account-email" type="email" autocomplete="email" required>
           <label for="account-password">Password</label>
@@ -183,6 +183,18 @@
           <button class="account-link" id="account-mode" type="button" disabled>Already a member? Sign in</button>
           <button class="account-link" id="reset-password" type="button" hidden>Forgot your password?</button>
           </form>
+          <section id="confirm-email" hidden aria-labelledby="confirm-title">
+            <svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="6" width="28" height="20" rx="4"/><path d="M3 8l13 10L29 8"/>
+            </svg>
+            <h3 id="confirm-title" tabindex="-1">Check your email</h3>
+            <p>One more step to join blank.space. Look for a confirmation link at <strong id="confirm-address"></strong>.</p>
+            <p>Open the link to verify your email, then choose your unique username. You can close this tab while you wait.</p>
+            <p>Can’t find it? Check spam or junk. If you already have an account, sign in instead.</p>
+            <button type="button" class="join-submit" id="confirmed-signin">I’ve confirmed my email · Sign in</button>
+            <button type="button" class="account-link" id="resend-email">Resend confirmation email</button>
+            <button type="button" class="account-link" id="edit-email">Change email address</button>
+          </section>
           <p id="signed-in-note" hidden>You're signed in. <a href="dashboard.html">Open dashboard</a> · <a href="profile.html">View your profile</a>.</p>
           <p class="join-notice" id="account-message" role="status" aria-live="polite">Account registration is being set up.</p>
           <a href="#spaces">Explore all Spaces</a>

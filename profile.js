@@ -184,7 +184,7 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       }
     }
     profileForm.hidden=false; document.querySelector('#profile-summary').hidden=false;
-    profileStatus.textContent=member?'':'Choose a username and save your profile to enter the community.';
+    profileStatus.textContent=member?'':(user.email_confirmed_at?'Email confirmed. ':'')+'Choose a unique username and save your profile to enter the community.';
   }
   client.auth.onAuthStateChange((_event,session)=>{
     const user=session?.user;
@@ -196,6 +196,16 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     if(loadedUser===user.id) return;
     loadedUser=user.id;
     setTimeout(()=>loadProfile(user).catch(error=>{profileStatus.textContent='Profile unavailable. '+error.message;}),0);
+  });
+  const handle = document.querySelector('#handle');
+  const handleError = document.querySelector('#handle-error');
+  handle.addEventListener('input', () => {
+    const start = handle.selectionStart, end = handle.selectionEnd;
+    handle.value = handle.value.toLowerCase();
+    handle.setSelectionRange(start, end);
+    handle.removeAttribute('aria-invalid');
+    handleError.hidden = true;
+    handleError.textContent = '';
   });
   profileForm.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -212,7 +222,15 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       if(error) throw error;
       profileStatus.textContent='Profile saved. ';
       const link=document.createElement('a'); link.href='dashboard.html';link.textContent='Open dashboard';profileStatus.append(link);
-    }catch(error){profileStatus.textContent=error.code==='23505'?'That username is taken. Try another.':error.code==='P0001'?error.message:'Unable to save. Check the form and connection.';}
+    } catch(error) {
+      if(error.code==='23505') {
+        profileStatus.textContent='';
+        handle.setAttribute('aria-invalid','true');
+        handleError.hidden=false;
+        handleError.textContent='@'+handle.value+' is already taken. Choose a different username.';
+        handle.focus();
+      } else profileStatus.textContent=error.code==='P0001'?error.message:'Unable to save. Check the form and connection.';
+    }
     finally{profileStatus.classList.remove('busy-inline');save.disabled=false;}
   });
   document.querySelector('#profile-signout').addEventListener('click', async event => {
