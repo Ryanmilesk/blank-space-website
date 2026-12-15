@@ -9,19 +9,17 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css">
+  <script defer src="preferences.js"></script>
+  <script src="script.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="preferences.js" defer></script>
-  <script src="script.js" defer></script>
   <script src="account.js" defer></script>
-<link rel="manifest" href="manifest.webmanifest"></head>
+<link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="loading.css">
+</head>
 <body class="landing">
   <div class="page-loader" aria-hidden="true">
-    <svg class="page-loader-cube" viewBox="0 0 160 170">
-      <path d="M80 5 150 47 80 88 10 47Z M10 53 77 93 77 165 10 125Z M83 93 150 53 150 125 83 165Z"/>
-    </svg>
     <p>blank.space</p>
-    <span class="page-loader-line"></span>
   </div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Blank Space home">
@@ -60,11 +58,6 @@
       <video class="hero-video" poster="images/cube-poster.webp" preload="none" muted loop playsinline aria-hidden="true">
         <source src="images/cube-background.mp4" type="video/mp4">
       </video>
-      </div>
-      <div class="video-loader" aria-hidden="true" hidden>
-        <svg viewBox="0 0 160 170">
-          <path d="M80 5 150 47 80 88 10 47Z M10 53 77 93 77 165 10 125Z M83 93 150 53 150 125 83 165Z"/>
-        </svg>
       </div>
       <div class="hero-content">
         <p class="eyebrow">A creative technology community</p>

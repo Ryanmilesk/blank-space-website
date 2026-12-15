@@ -7,15 +7,18 @@
 <link rel="icon" href="images/favicon.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="centre.css">
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="preferences.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="supabase-config.js"></script>
 <script defer src="artwork.js"></script>
 <script defer src="centre.js"></script>
-<link rel="manifest" href="manifest.webmanifest"><script src="preferences.js" defer></script><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="member.css"></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="member.css">
+  <link rel="stylesheet" href="loading.css">
+</head>
 <body class="centre">
 <main>
 <header><a href="index.html">blank.space</a><a href="dashboard.html">← Dashboard</a></header>
-<p id="notice" role="status">Checking membership…</p>
+<p id="notice" role="status"><span class="scene-loader">Checking membership…</span></p>
 <section id="wallet" hidden>
 <small>MEMBER / WALLET</small>
 <h1><img id="bits" width="62" height="62" alt="" src="images/favicon.svg"> <span id="balance"></span> Bits</h1>

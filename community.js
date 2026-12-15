@@ -166,8 +166,15 @@ $('#preview img').onerror=()=>{
 const links=new Map();
 async function showPicture(container,path){
   if(!path) return;
-  const link=el('a','Loading image…');
+  const link=el('a','');
+  const pending=el('span','Loading image…');
+  pending.className='busy-inline';
   link.className='attachment';
+  link.append(pending);
+  function unavailable(){
+    link.removeAttribute('href');
+    link.textContent='Image unavailable';
+  }
   container.append(link);
   try {
     let cached=links.get(path);
@@ -182,9 +189,11 @@ async function showPicture(container,path){
     const img=new Image();
     img.alt='Open shared image';
     img.loading='lazy';
+    img.onload=()=>pending.remove();
+    img.onerror=unavailable;
     img.src=cached.url;
-    link.replaceChildren(img);
-  }catch {link.textContent='Image unavailable';}
+    link.append(img);
+  }catch {unavailable();}
 }
 function message(post,member) {
   const row=el('article','');
@@ -316,13 +325,30 @@ async function openBoard(key,enter=true) {
   $('#body').placeholder=chat?'Message #'+boards[key]:'';
   $('#body').rows=chat?1:3;
   $('#send').setAttribute('aria-label',chat?'Send message':'Publish');
-  $('#items').replaceChildren(); $('#older').hidden=true;
+  const pending=el('span','Loading '+boards[key]+'…');
+  pending.className='scene-loader';
+  pending.setAttribute('role','status');
+  $('#items').replaceChildren(pending);
+  $('#older').hidden=true;
   $('#feed').prepend($('#older'));
   $('#older').textContent=chat?'Load earlier messages':'Load more';
   $('#feed').scrollTop=0;
-  await load('end');
+  try { await load('end'); }
+  catch(error) { if(pending.isConnected)throw error; }
+  finally { pending.remove(); }
 }
-$('#older').onclick=async()=>{limit+=30; try{await load('older');}catch(e){status(e.message);}};
+$('#older').onclick=async({currentTarget:button})=>{
+  button.disabled=true;
+  button.classList.add('busy-inline');
+  limit+=30;
+  const current=board;
+  try { await load('older'); }
+  catch(error) { if(board===current)status(error.message); }
+  finally {
+    button.disabled=false;
+    button.classList.remove('busy-inline');
+  }
+};
 $('#body').onkeydown=e=>{
   if(Object.hasOwn(chats,board)&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){
     e.preventDefault();
@@ -381,7 +407,6 @@ async function start() {
   const config=window.blankSpaceSupabase;
   client=window.supabase.createClient(config.url,config.publishableKey);
   const {data:{session}}=await client.auth.getSession();
-  $('#entry').hidden=false;
   if(!session){status('Sign in to join the conversation.');return;}
   self=session.user.id;
   client.auth.onAuthStateChange((event,updated)=>{if(updated?.user.id!==self) location.reload();});
@@ -442,4 +467,6 @@ async function start() {
   }
   setInterval(()=>{if(Object.hasOwn(chats,board)&&$('.board').clientWidth&&!$('.message details[open]')&&!document.hidden&&!$('#report-dialog').open)load().catch(e=>status(e.message));},document.documentElement.classList.contains("lite")?60000:15000);
 }
-start().catch(e=>status('Community unavailable. '+e.message));
+start().catch(e=>status('Community unavailable. '+e.message)).finally(()=>{
+  $('#entry').hidden=!workspace.hidden;
+});

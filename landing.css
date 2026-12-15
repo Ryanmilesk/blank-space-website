@@ -210,9 +210,6 @@
   filter: grayscale(1) brightness(1.5) invert(1);
   mix-blend-mode: multiply;
 }
-.landing .video-loader {
-  display: none;
-}
 .landing .space-card {
   background: var(--panel);
   border-color: #85858540;

@@ -1,0 +1,92 @@
+/* One silhouette for the first visit, content loads and smaller pending actions.
+   The mask uses the original logo path so it inherits the local text colour. */
+.page-loader,
+.scene-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.page-loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: #0a0a0d;
+  color: #f8f8f8;
+  animation: loader-exit .4s ease .65s forwards;
+}
+.page-loader p {
+  margin: 25px 0 20px;
+  font-size: 1.2rem;
+  letter-spacing: .18em;
+}
+.scene-loader {
+  min-height: clamp(10rem, 36vh, 21rem);
+  gap: 1rem;
+  padding: 1rem;
+  font-size: .9rem;
+  letter-spacing: .025em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#main > .scene-loader { min-height: 50vh; }
+#main > .scene-loader:only-child { min-height: max(10rem, 100svh - 15rem); }
+#feed:has(#items > .scene-loader) { display: grid; align-items: center; }
+.profile-editor:has(.scene-loader) { grid-column: 1 / -1; }
+.page-loader::before,
+.scene-loader::before,
+.busy-inline::before {
+  content: "";
+  display: inline-block;
+  width: 48px;
+  aspect-ratio: 16 / 17;
+  background: currentColor;
+  --cube: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 170'%3E%3Cpath d='M80 5 150 47 80 88 10 47Z M10 53 77 93 77 165 10 125Z M83 93 150 53 150 125 83 165Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--cube) center / contain no-repeat;
+  mask: var(--cube) center / contain no-repeat;
+}
+.page-loader::before { width: 70px; }
+.busy-inline::before {
+  width: 1.1em;
+  vertical-align: -.2em;
+  margin-inline-end: .5em;
+}
+.page-loader::after,
+.scene-loader::after {
+  content: "";
+  width: 100px;
+  height: 2px;
+  background: currentColor;
+  opacity: .35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* No minimum wait. A response within 160ms replaces the loader before it paints. */
+  html[data-mode]:not(.quiet) .scene-loader {
+    animation: loader-arrive .16s ease .16s backwards;
+  }
+  html[data-mode]:not(.quiet) :is(.page-loader,.scene-loader,.busy-inline)::before {
+    animation: cube-spin 1.4s ease-in-out infinite;
+  }
+  html[data-mode]:not(.quiet) :is(.page-loader,.scene-loader)::after {
+    opacity: 1;
+    background: linear-gradient(currentColor 0 0) no-repeat 50% / 40% 100%;
+    background-color: color-mix(in srgb, currentColor 25%, transparent);
+    animation: loader-progress 1s linear infinite;
+  }
+}
+@keyframes cube-spin {
+  from { transform: perspective(240px) rotateY(0deg); }
+  to { transform: perspective(240px) rotateY(360deg); }
+}
+@keyframes loader-progress {
+  from { background-position-x: -67%; }
+  to { background-position-x: 167%; }
+}
+@keyframes loader-arrive { from { opacity: 0; } }
+@keyframes loader-exit { to { opacity: 0; visibility: hidden; } }
+.quiet .page-loader { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .page-loader { display: none; }
+}

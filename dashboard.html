@@ -9,12 +9,14 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="dashboard.css" />
+    <script defer src="preferences.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="supabase-config.js"></script>
     <script defer src="mentions.js"></script><script defer src="artwork.js"></script>
-    <script defer src="preferences.js"></script>
     <script type="module" src="dashboard.js"></script>
-  <link rel="stylesheet" href="mentions.css"></head>
+    <link rel="stylesheet" href="mentions.css">
+    <link rel="stylesheet" href="loading.css">
+  </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <aside id="rail">
@@ -42,7 +44,7 @@
         <div id="quick"></div>
       </header>
       <div id="status" role="status"></div>
-      <main id="main" tabindex="-1"><p>Opening your dashboard…</p></main>
+      <main id="main" tabindex="-1"><span class="scene-loader" role="status">Opening your dashboard…</span></main>
       <div id="player"></div>
     </div>
     <dialog id="modal">

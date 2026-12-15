@@ -125,7 +125,8 @@ if (config?.url && config.publishableKey && window.supabase) {
   accountForm.addEventListener('submit', async event => {
     event.preventDefault();
     accountSubmit.disabled = true;
-    accountMessage.textContent = 'Please wait…';
+    accountMessage.classList.add('busy-inline');
+    accountMessage.textContent = accountForm.dataset.recovery ? 'Saving password…' : signingIn ? 'Signing in…' : 'Creating account…';
     try {
       let result;
       if (accountForm.dataset.recovery) {
@@ -163,6 +164,7 @@ if (config?.url && config.publishableKey && window.supabase) {
     } catch {
       accountMessage.textContent = 'Could not connect. Please try again.';
     } finally {
+      accountMessage.classList.remove('busy-inline');
       accountSubmit.disabled = false;
     }
   });
@@ -170,6 +172,8 @@ if (config?.url && config.publishableKey && window.supabase) {
   resetPassword.addEventListener('click', async () => {
     if (!accountEmail.reportValidity()) return;
     resetPassword.disabled = true;
+    accountMessage.classList.add('busy-inline');
+    accountMessage.textContent = 'Requesting password reset…';
     try {
       const { error } = await client.auth.resetPasswordForEmail(accountEmail.value.trim(), {
         redirectTo: new URL('index.html',location.href).href,
@@ -178,6 +182,7 @@ if (config?.url && config.publishableKey && window.supabase) {
     } catch {
       accountMessage.textContent = 'Could not connect. Please try again.';
     } finally {
+      accountMessage.classList.remove('busy-inline');
       resetPassword.disabled = false;
     }
   });

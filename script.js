@@ -6,7 +6,6 @@ const themePreference = window.matchMedia('(prefers-color-scheme: light)');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const video = document.querySelector('.hero-video');
 const motionToggle = document.querySelector('.motion-toggle');
-const loader = document.querySelector('.video-loader');
 
 let savedTheme;
 try {
@@ -44,16 +43,19 @@ try{
 let pausedByMember=false;
 try { pausedByMember=localStorage.getItem('blank-space-low-power')==='true'; } catch {}
 let wantsPlayback = !motionPreference.matches && !lite && !pausedByMember;
-let loaderTimer,onScreen=true;
+let onScreen=true;
 document.addEventListener('visibilitychange',updatePlayback);
 if ('IntersectionObserver' in window)new IntersectionObserver(entries=>{
   onScreen=entries[0].isIntersecting;
   updatePlayback();
 }).observe(video);
 
+function showLoader() {
+  if (wantsPlayback && onScreen && !document.hidden) motionToggle.classList.add('busy-inline');
+}
+
 function hideLoader() {
-  clearTimeout(loaderTimer);
-  loader.hidden = true;
+  motionToggle.classList.remove('busy-inline');
 }
 
 function updatePlayback() {
@@ -63,11 +65,7 @@ function updatePlayback() {
     return;
   }
 
-  if (video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA && !motionPreference.matches) {
-    loader.hidden = false;
-    clearTimeout(loaderTimer);
-    loaderTimer = setTimeout(hideLoader, 3000);
-  }
+  if (video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) showLoader();
   video.play().catch(hideLoader);
 }
 
@@ -75,7 +73,10 @@ function updateMotionLabel() {
   motionToggle.textContent = video.paused ? 'Play animation' : 'Pause animation';
 }
 
+video.addEventListener('waiting', showLoader);
 video.addEventListener('playing', hideLoader);
+video.addEventListener('pause', hideLoader);
+video.addEventListener('error', hideLoader);
 video.addEventListener('play', updateMotionLabel);
 video.addEventListener('pause', updateMotionLabel);
 video.querySelector('source').addEventListener('error', () => {

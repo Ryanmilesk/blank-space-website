@@ -89,7 +89,7 @@ html[data-mode='light'] .profile-page .profile-header img {
 }
 .server .community #send,
 .centre #claim:enabled,
-html[data-mode] .profile-page .hub #notice:not(:empty),
+html[data-mode] .profile-page .hub #notice:not(:empty):not(:has(.scene-loader)),
 .profile-card #profile-save {
   background: var(--accent);
   color: var(--ink);

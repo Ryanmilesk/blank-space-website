@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Community | blank.space</title>
 <link rel="icon" href="images/favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="community.css">
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="mentions.js"></script><script defer src="artwork.js"></script><script defer src="community.js"></script><link rel="manifest" href="manifest.webmanifest"><script src="preferences.js" defer></script><link rel="stylesheet" href="mentions.css"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="member.css"></head>
+<script defer src="preferences.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="mentions.js"></script><script defer src="artwork.js"></script><script defer src="community.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="mentions.css"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="member.css">
+  <link rel="stylesheet" href="loading.css">
+</head>
 <body class="profile-page server"><header class="profile-header"><a href="index.html" aria-label="Home"><img width="42" height="42" src="images/favicon.svg" alt="Blank Space"></a><nav><a href="dashboard.html">Dashboard</a><a href="profile.html">My profile</a><a href="guidelines.html">Guidelines</a></nav></header>
-<main class="hub community"><p class="profile-kicker">BLANK.SPACE</p><h1>Community</h1><p id="notice" role="status">Opening the community…</p>
+<main class="hub community"><p class="profile-kicker">BLANK.SPACE</p><h1>Community</h1><p id="notice" role="status"><span class="scene-loader">Opening the community…</span></p>
 <p id="entry" hidden><a href="index.html#join">Sign in</a> · <a href="profile.html">Finish your profile</a> · <a href="dashboard.html#safety">Appeal</a></p>
 <div id="workspace" hidden><aside><h2>Community</h2>
 <input type="search" id="search" placeholder="Search channels" aria-label="Search channels">

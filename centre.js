@@ -1,6 +1,6 @@
 'use strict';
 const get=id=>document.getElementById(id);
-const db=window.supabase.createClient(window.blankSpaceSupabase.url,window.blankSpaceSupabase.publishableKey);
+let db;
 const notice=text=>get('notice').textContent=text;
 async function request(task){
   const {data,error}=await task;
@@ -61,11 +61,17 @@ function reset(){
 }
 async function versions(){
   const slot=get('slot').value;
-  get('versions').replaceChildren();
+  const pending=document.createElement('span');
+  pending.className='scene-loader';
+  pending.setAttribute('role','status');
+  pending.textContent='Loading artwork…';
+  get('versions').replaceChildren(pending);
   get('usage').textContent=get('slot').selectedOptions[0].parentElement.label;
-  const rows=await request(db.from('bs_art').select('*').eq('slot',slot).order('created_at',{ascending:false}));
-  if(get('slot').value!==slot)return;
-  get('versions').replaceChildren();
+  let rows;
+  try {
+    rows=await request(db.from('bs_art').select('*').eq('slot',slot).order('created_at',{ascending:false}));
+    if(!pending.isConnected)return;
+  } finally { pending.remove(); }
   for(const item of rows){
     const line=row(get('versions'),new Date(item.created_at).toLocaleString()+(item.active?' · Assigned':''));
     const image=new Image();
@@ -141,12 +147,13 @@ async function library(){
   await versions();
 }
 async function start(){
+  db=window.supabase.createClient(window.blankSpaceSupabase.url,window.blankSpaceSupabase.publishableKey);
   const {session}=await request(db.auth.getSession());
   if(!session)return notice('Sign in and finish your profile to access Bits.');
   db.auth.onAuthStateChange((event,next)=>{if(next?.user.id!==session.user.id)location.reload();});
-  notice('');
   bind(get('claim'),()=>wallet(true));
   await wallet();
+  notice('');
   const art=await loadArtwork(db,['bits']);
   if(art.has('bits'))get('bits').src=art.get('bits');
   if(await request(db.rpc('bs_is_leader'))){

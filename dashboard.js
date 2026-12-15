@@ -1354,7 +1354,8 @@ async function render() {
     ),
     el('h1', title),
   );
-  const loading = txt('Loading…');
+  const loading = el('span', 'Loading ' + pages[page] + '…', 'scene-loader');
+  loading.setAttribute('role', 'status');
   main.append(loading);
   try {
     if (state?.features.mentions && ['mentions', 'alerts'].includes(page)) {

@@ -200,6 +200,7 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
   profileForm.addEventListener('submit',async event=>{
     event.preventDefault();
     const save=document.querySelector('#profile-save'); save.disabled=true;
+    profileStatus.classList.add('busy-inline');
     profileStatus.textContent='Saving…';
     try{
       const {error}=await client.rpc('bs_save_profile',{
@@ -212,7 +213,7 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       profileStatus.textContent='Profile saved. ';
       const link=document.createElement('a'); link.href='dashboard.html';link.textContent='Open dashboard';profileStatus.append(link);
     }catch(error){profileStatus.textContent=error.code==='23505'?'That username is taken. Try another.':error.code==='P0001'?error.message:'Unable to save. Check the form and connection.';}
-    finally{save.disabled=false;}
+    finally{profileStatus.classList.remove('busy-inline');save.disabled=false;}
   });
   document.querySelector('#profile-signout').addEventListener('click', async event => {
     const signout = event.currentTarget;

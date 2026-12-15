@@ -21,13 +21,6 @@ body[data-theme="light"] {
   --logo-surface: #f7f6f3;
 }
 [hidden] { display: none !important; }
-.page-loader { position: fixed; z-index: 100; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0a0a0d; color: #f8f8f8; pointer-events: none; animation: loader-exit .4s ease 1.8s forwards; }
-.page-loader-cube { width: 70px; fill: currentColor; animation: cube-spin 1.4s ease-in-out infinite; }
-.page-loader p { margin: 25px 0 20px; font-size: 1.2rem; letter-spacing: .18em; }
-.page-loader-line { position: relative; width: 100px; height: 2px; overflow: hidden; background: #555; }
-.page-loader-line::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; background: #fff; animation: loader-progress 1s linear infinite; }
-@keyframes loader-exit { to { opacity: 0; visibility: hidden; } }
-@keyframes loader-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 a { color: inherit; }
 .site-header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 5%; }
 .wordmark { font-size: 1.15rem; letter-spacing: -.065em; font-weight: 800; text-decoration: none; white-space: nowrap; }
@@ -69,10 +62,7 @@ h1 { margin-bottom: 16px; font-size: clamp(3.35rem, 10vw, 9rem); }
 .button-light { background: white; color: #101010; }
 .button-light:hover { background: #d8c8ff; }
 .motion-toggle { position: absolute; z-index: 1; right: 5%; bottom: 28px; }
-.video-loader { position: absolute; inset: 38% 0 auto; display: grid; place-items: center; pointer-events: none; }
-.video-loader svg { width: 44px; fill: currentColor; animation: cube-spin 1.4s linear infinite; }
 .logo-mark.startup { animation: cube-spin .85s ease-out; }
-@keyframes cube-spin { from { transform: perspective(240px) rotateY(0deg); } to { transform: perspective(240px) rotateY(360deg); } }
 .section-inner { max-width: 1500px; margin: 0 auto; padding: 115px 5%; }
 .section-label { display: flex; align-items: center; gap: 12px; margin-bottom: 60px; }
 .section-label::before { content: ""; display: block; width: 24px; height: 1px; background: currentColor; opacity: .5; }
@@ -201,11 +191,9 @@ footer > span { color: #999; font-size: .7rem; letter-spacing: .1em; text-transf
   .department-reset { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-loader { animation: loader-exit .01s forwards; }
-  .page-loader-cube, .page-loader-line::after { animation: none; }
   html { scroll-behavior: auto; }
   .space-card, .button, .brand path { transition: none; }
-  .logo-mark.startup, .video-loader svg { animation: none; }
+  .logo-mark.startup { animation: none; }
   .space-card:hover { transform: none; }
 }
 
@@ -215,14 +203,12 @@ footer > span { color: #999; font-size: .7rem; letter-spacing: .1em; text-transf
 #signup-eligible {width:20px;height:20px;vertical-align:middle}
 #pilot-email {line-height:1.5}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
-.page-loader{animation-delay:.65s}
 .project-image{background:#141518;display:grid;place-items:center;min-height:0;border-radius:22px}
 .project-image img{width:min(100%,420px);aspect-ratio:1}
 #showcase .space-card{overflow-wrap:anywhere}
 #showcase .space-card h3{margin:1em 0}
 #showcase .space-card time{display:block;margin-top:1em}
 .quiet *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-.quiet .page-loader{display:none}
 .lite .hero{background:#0b0b0d url(images/ranks/visionary.svg) no-repeat 90% 30%/min(60vw,62vh)}
 [data-mode=amoled] .profile-page,[data-mode=amoled] .server .board,[data-mode=amoled] .profile-card{background:#000}
 .contrast .profile-page :is(p,label,small,a,time){color:#fff}
