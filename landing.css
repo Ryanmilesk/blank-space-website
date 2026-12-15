@@ -203,11 +203,11 @@
   width: 86%;
   height: 86%;
   object-fit: cover;
-  filter: grayscale(1) brightness(1.5) contrast(1.02);
+  filter: brightness(1.15);
   mix-blend-mode: screen;
 }
 [data-theme='light'] .hero-video {
-  filter: grayscale(1) brightness(1.5) invert(1);
+  filter: invert(1) hue-rotate(180deg);
   mix-blend-mode: multiply;
 }
 .landing .space-card {
