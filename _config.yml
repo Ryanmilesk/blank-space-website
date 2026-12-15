@@ -1,0 +1,13 @@
+# GitHub Pages hosts only the site. Keep database and development files out of its build.
+exclude:
+  - supabase
+  - tests
+  - scripts
+  - node_modules
+  - "*.md"
+  - "*.txt"
+  - ".env.example"
+  - site-deployment
+include:
+  - vendor/chess.js
+  - vendor/LICENSE

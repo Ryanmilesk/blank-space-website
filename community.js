@@ -24,7 +24,7 @@ function button(label, action) {
 function status(message) { $('#notice').textContent = message; }
 async function query(request) {
   const {data,error} = await request;
-  if (error) throw new Error(error.code==='23505'?'This entry already exists.':error.message);
+  if (error) throw new Error(error.code==='23505'?'This entry already exists.':error.code==='P0001'?error.message:'Request unavailable. Check permissions and connection.');
   return data;
 }
 function report(key,id) {
@@ -37,17 +37,25 @@ $('#report-form').onsubmit = async e => {
   e.preventDefault();
   const submit=e.submitter; submit.disabled=true;
   try {
-    await query(client.from('bs_reports').insert({...target,reason:e.target.elements.reason.value.trim()}));
+    await query(client.from('bs_reports').insert({...target,reason:[e.target.elements.category.value,e.target.elements.reason.value.trim()].filter(Boolean).join(' · ')}));
     $('#report-dialog').close(); status('Report sent to moderators.');
   } catch(error) { $('#report-dialog').close(); status(error.message); }
   finally { submit.disabled=false; }
 };
 async function moderate(table,id,field,value) {
-  if (!confirm('Apply this moderation change?')) return;
-  await query(client.from(table).update({[field]:value}).eq('id',id).select('id').single());
+  if(original){
+    if(!confirm('Apply this moderation change?'))return;
+    await query(client.from(table).update({[field]:value}).eq('id',id).select('id').single());
+    await load();return;
+  }
+  const action=field==='suspended'?(value?'suspend':'reinstate'):field==='removed'?(value?'remove':'restore'):'resolve';
+  const reason=prompt('Reason for '+action+' (3–500 characters)')?.trim();
+  if(!reason)return;
+  await query(client.rpc('bs_safety',{action,p:{id,reason}}));
   await load();
   status('Moderation change saved.');
 }
+let art=new Map();
 function avatar(member) {
   const symbols={star:'✳',orbit:'◎',spark:'✦'};
   const icon=el('span',symbols[member?.avatar] || member?.username?.[0]?.toUpperCase() || '•');
@@ -55,17 +63,36 @@ function avatar(member) {
   if(['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator'].includes(member?.avatar)){
     const image=new Image();
     image.alt='';
-    image.src='images/avatars/'+member.avatar+'.png';
+    image.src=art.get(member.avatar)||'images/avatars/'+member.avatar+'.png';
     image.onerror=()=>image.remove();
     icon.append(image);
   }
   return icon;
 }
+function block(id){
+ return button('Block member',async()=>{
+   if(!confirm('Hide this member and their posts?'))return;
+   await query(client.rpc('bs_safety',{action:'block',p:{id}}));await load();
+ });
+}
 function memberCard(member) {
   const row=el('article','');
   row.append(avatar(member));
   row.append(el('h3','@'+member.username),el('p',[member.display_name,member.bio,member.interests,member.primary_space].filter(Boolean).join(' · ')));
+  if(board==='members'&&member.id!==self&&picker&&$('.channels [data-key="chat"]')){
+    row.append(button('Mention in general',async()=>{
+      const candidates=await findPeople({term:member.username});
+      if(!candidates.some(c=>c.id===member.id))return status('This person is not receiving tags.');
+      await openBoard('chat');
+      if(board==='chat')replyTo(member.username);
+    }));
+  }
   if (member.id!==self) row.append(button('Report account',()=>report('member_id',member.id)));
+  if(!original&&!admin&&member.id!==self)row.append(block(member.id));
+  if(!original&&admin&&member.id!==self)row.append(button('Mute for 24 hours',async()=>{
+    const reason=prompt('Reason for mute')?.trim();if(!reason)return;
+    await query(client.rpc('bs_safety',{action:'mute',p:{id:member.id,hours:24,reason}}));status('Muted for 24 hours.');
+  }));
   if (admin && member.id!==self) row.append(button(member.suspended?'Restore membership':'Suspend membership',()=>moderate('bs_members',member.id,'suspended',!member.suspended)));
   return row;
 }
@@ -77,13 +104,35 @@ function nameColor(id) {
   return palette[hash%palette.length];
 }
 
-let leader=false;
+let leader=false,picker,canDirect=false,showTags=false,original=false;
+const limited=$('#limited');
+const isLimited=()=>canDirect&&limited.checked&&Object.hasOwn(chats,board);
+function targeting(){
+ const chat=Object.hasOwn(chats,board);
+ $('#targeting').hidden=!showTags||(!chat&&board!=='project');
+ if(picker){picker.row.hidden=$('#targeting').hidden;picker.close();}
+ limited.parentElement.hidden=!canDirect||!chat;
+ $('#targeting').classList.toggle('limited',isLimited());
+ $('#audience').textContent=isLimited()?'Selected audience · Tagged adults, you and moderators. Text only.':
+ original?'Everyone in the channel can read this. Tags highlight names without sending alerts.':'Visible to all members · @mentions notify eligible people.';
+ preview();
+}
+limited.onchange=()=>{
+ if(!limited.checked&&$('#body').value.trim()&&!confirm('Switch this draft to the entire channel? Everyone with channel access could read it.'))limited.checked=true;
+ targeting();
+};
+function replyTo(handle,selected=false){
+ if(selected&&!canDirect)return status('Selected audience is unavailable. No reply was sent.');
+ if(selected)limited.checked=true;
+ targeting();picker.insert(handle);$('.message details[open]')?.removeAttribute('open');
+}
+
 const pictures=new Map();
 const formats={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'};
 const bucket=()=>client.storage.from('bs-chat');
 function preview(){
   const picture=pictures.get(board);
-  $('#attach').hidden=!leader||!Object.hasOwn(chats,board);
+  $('#attach').hidden=isLimited()||!leader||!Object.hasOwn(chats,board);
   $('#preview').hidden=!picture;
   $('#body').required=!picture;
   const img=$('#preview img');
@@ -151,12 +200,17 @@ function message(post,member) {
   const time=el('time',stamp.toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'}));
   time.dateTime=stamp.toISOString();
   content.append(author,time);
-  if(post.body) content.append(el('p',post.body));
+  if(post.removed&&admin)content.append(el('small','Removed · Staff review only'));
+  if(post.directed){row.dataset.selected='true';const tag=el('small','Selected audience · Moderated');tag.className='audience';content.append(tag);}
+  if(post.body)content.append(showTags?mentions.render(post.body):el('p',post.body));
   showPicture(content,post.image_path);
   const actions=el('details','');
   const menu=el('summary','•••');
   menu.setAttribute('aria-label','Message actions');
   actions.append(menu,button('Report',()=>report('post_id',post.id)));
+  if(picker&&member?.discoverable&&post.author!==self&&(!post.directed||canDirect))
+    actions.append(button('Reply to @'+member.username,()=>replyTo(member.username,post.directed)));
+  if(!original&&!admin&&post.author!==self)actions.append(block(post.author));
   if(admin) actions.append(button(post.removed?'Restore':'Remove',()=>moderate('bs_posts',post.id,'removed',!post.removed)));
   row.append(avatar(member),content,actions);
   return row;
@@ -166,7 +220,7 @@ function postCard(post,names) {
   if(post.kind==='chat') row.append(el('h3','# '+(chats[post.title || 'chat'] || post.title)));
   else if(post.title) row.append(el('h3',post.title));
   if(post.starts_at) row.append(el('time',new Date(post.starts_at).toLocaleString()));
-  row.append(el('small',(names.get(post.author)||'Community member')+' · '+new Date(post.created_at).toLocaleString()),el('p',post.body));
+  row.append(el('small',(names.get(post.author)||'Community member')+' · '+new Date(post.created_at).toLocaleString()),showTags?mentions.render(post.body):el('p',post.body));
   showPicture(row,post.image_path);
   row.append(button('Report post',()=>report('post_id',post.id)));
   if(admin) row.append(button(post.removed?'Restore post':'Remove post',()=>moderate('bs_posts',post.id,'removed',!post.removed)));
@@ -193,10 +247,11 @@ async function load(mode='refresh') {
   } else {
     const chat=Object.hasOwn(chats,current);
     let request=client.from('bs_posts').select('*').eq('kind',chat?'chat':current);
+    if(!chat&&!original)request=request.is('parent_id',null);
     if(chat) request=request.eq('title',current==='chat'?'':current);
     const posts=await query(request.order('created_at',{ascending:false}).limit(limit));
     const ids=[...new Set(posts.map(p=>p.author))];
-    const authors=ids.length?await query(client.from('bs_members').select('id,username,display_name,avatar').in('id',ids)):[];
+    const authors=ids.length?await query(client.from('bs_members').select('id,username,display_name,avatar,discoverable').in('id',ids)):[];
     const names=new Map(authors.map(m=>[m.id,chat?m:'@'+m.username]));
     if(chat){
       const feed=$('#feed');
@@ -233,7 +288,7 @@ async function load(mode='refresh') {
   $('#feed').append($('#older'));
 }
 const workspace=$('#workspace');
-const drafts=new Map();
+const drafts=new Map(),audiences=new Map();
 $('#back').onclick=()=>{
   workspace.classList.remove('inside');
   $('.channels [aria-pressed=true]')?.focus();
@@ -243,11 +298,12 @@ $('#search').oninput=e=>{
     node.hidden=!node.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
 };
 async function openBoard(key,enter=true) {
+  audiences.set(board,limited.checked);
   drafts.set(board,Object.fromEntries(new FormData(form)));
   board=key; limit=30; status(''); form.reset();
   for(const [name,value] of Object.entries(drafts.get(key)||{})) form.elements[name].value=value;
   const chat=Object.hasOwn(chats,key);
-  preview();
+  limited.checked=audiences.get(key)||false;targeting();
   workspace.classList.toggle('inside',enter);
   workspace.classList.toggle('chat',chat);
   for(const node of $('.channels').querySelectorAll('button')) node.setAttribute('aria-pressed',String(node.dataset.key===key));
@@ -276,7 +332,8 @@ $('#body').onkeydown=e=>{
 form.onsubmit=async e=>{
   e.preventDefault();
   const key=board, chat=Object.hasOwn(chats,key), body=form.elements.body.value.trim();
-  const picture=pictures.get(key);
+  const picture=pictures.get(key),directed=isLimited();
+  if(directed&&picture){status('Remove the image before sending to selected people.');return;}
   if(!body&&!picture){status('Enter a message first.');return;}
   const post={kind:chat?'chat':key,title:chat?(key==='chat'?'':key):form.elements.title.value.trim(),body,
     starts_at:key==='event'?new Date(form.elements.date.value).toISOString():null};
@@ -287,7 +344,15 @@ form.onsubmit=async e=>{
       await query(bucket().upload(path,picture.file,{contentType:picture.file.type}));
       post.image_path=path;
     }
-    try {await query(client.from('bs_posts').insert(post));}
+    try {
+      if(directed){
+        const recipients=await query(client.rpc('bs_tags',{action:'resolve',p:{body}}));
+        if(!recipients.length)return status('Select one to five eligible @usernames. Check spelling and opt-ins. Nothing sent.');
+        if(board!==key||!isLimited()||form.elements.body.value.trim()!==body)return status('Draft changed. Nothing sent.');
+        if(!confirm('Send only to '+recipients.map(r=>'@'+r.username).join(', ')+' and allow moderator review?'))return;
+        await query(client.rpc('bs_tags',{action:'send',p:{body,channel:post.title,recipients:recipients.map(r=>r.id)}}));
+      }else await query(client.from('bs_posts').insert(post));
+    }
     catch(error){
       if(post.image_path) await bucket().remove([post.image_path]).catch(()=>{});
       throw error;
@@ -297,11 +362,21 @@ form.onsubmit=async e=>{
       if(drafts.get(key)?.body.trim()===body) drafts.delete(key);
       return;
     }
-    if(form.elements.body.value.trim()===body) form.reset();
+    if(form.elements.body.value.trim()===body){form.reset();limited.checked=directed;targeting();}
     status(chat?'':'Published.');
     await load('end');
   }catch(error){status(error.message);}finally{$('#send').disabled=false;}
 };
+async function findPeople(p){
+  if(!original)return query(client.rpc('bs_tags',{action:'find',p}));
+  // The initial community schema has only shared posts and a public member directory.
+  if(p.directed||!/^[a-z0-9_]{0,24}$/i.test(p.term))return [];
+  const needle=p.term.toLowerCase();
+  const matches=await query(client.from('bs_members').select('id,username')
+    .eq('discoverable',true).eq('suspended',false).neq('id',self)
+    .like('username',needle.replaceAll('_','\\_')+'%').order('username').limit(8));
+  return matches.filter(m=>m.username.startsWith(needle));
+}
 async function start() {
   const config=window.blankSpaceSupabase;
   client=window.supabase.createClient(config.url,config.publishableKey);
@@ -318,16 +393,53 @@ async function start() {
     const result=await client.rpc('bs_is_leader');
     leader=result.data===true;
   }
+  const flags=await client.from('bs_features').select('kind,enabled');
+  if(flags.error && !['PGRST205','42P01'].includes(flags.error.code)) throw new Error('Board settings unavailable.');
+  original=Boolean(flags.error);
+  if(original){
+    showTags=true;
+    picker=mentions.attach($('#body'),findPeople);
+    $('.audience-settings').hidden=true;
+    $('#entry a[href*="safety"]').hidden=true;
+  }
+  const disabled=new Set((flags.data||[]).filter(f=>!f.enabled).map(f=>f.kind));
+  if(!original)showTags=flags.data?.some(x=>x.kind==='mentions'&&x.enabled);
+  if(showTags&&!original){
+    canDirect=(await query(client.rpc('bs_tags',{action:'options',p:{}}))).directed;
+    picker=mentions.attach($('#body'),findPeople,isLimited);
+    const inbox=el('a','@ Mentions');inbox.href='dashboard.html#mentions';$('.channels').append(inbox);
+  }
+  if(!original)for(const d of (await query(client.rpc('bs_spaces'))||[])){
+    chats[d.slug]=d.name;boards[d.slug]=d.name;
+  }
+  const available=Object.keys(boards).filter(key=>!disabled.has(Object.hasOwn(chats,key)?'chat':key) && (key!=='admin'||admin));
+  if(!original)art=await loadArtwork(client,['logo','cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator']);
+  if(art.has('logo')) $('.profile-header img').src=art.get('logo');
+  if(!flags.error){
+    const link=el('a',leader?'Bits & founder controls':'My Bits');
+    link.href='centre.html';
+    $('.channels').append(link);
+  }
   for(const [key,label] of Object.entries(boards)){
-    if(key==='admin'&&!admin)continue;
+    if(!available.includes(key))continue;
     if(['chat','code','project'].includes(key)) $('.channels').append(el('h3',key==='chat'?'Community chat':key==='code'?'Spaces':'Boards & members'));
     const node=button((Object.hasOwn(chats,key)?'#  ':'')+label,()=>openBoard(key)); node.dataset.key=key; $('.channels').append(node);
   }
   $('#identity').append(avatar(member),el('strong','@'+member.username));
   $('.community').classList.add('ready');
   $('#entry').hidden=true; $('#workspace').hidden=false;
-  const initial=location.hash.slice(1);
-  await openBoard(Object.hasOwn(boards,initial) && (initial!=='admin'||admin)?initial:'chat',Boolean(initial));
-  setInterval(()=>{if(Object.hasOwn(chats,board)&&$('.board').clientWidth&&!$('.message details[open]')&&!document.hidden&&!$('#report-dialog').open)load().catch(e=>status(e.message));},15000);
+  const [initial,anchor,intent]=location.hash.slice(1).split('/');
+  await openBoard(available.includes(initial)?initial:available[0],Boolean(initial));
+  if(anchor&&/^[0-9a-f-]{36}$/.test(anchor)&&Object.hasOwn(chats,board)){
+    const row=$('[data-id="'+anchor+'"]');
+    if(row){row.tabIndex=-1;row.focus();row.scrollIntoView({block:'center'});}
+    else status('The tagged message is older or unavailable. Load earlier messages to look back.');
+    if(intent==='reply'&&picker&&!original){
+      const origin=(await query(client.rpc('bs_tags',{action:'inbox',p:{}}))).find(t=>t.id===anchor);
+      if(origin?.username&&(origin.title||'chat')===board&&origin.kind==='chat')replyTo(origin.username,origin.directed);
+      else status('Reply unavailable. No message was sent.');
+    }
+  }
+  setInterval(()=>{if(Object.hasOwn(chats,board)&&$('.board').clientWidth&&!$('.message details[open]')&&!document.hidden&&!$('#report-dialog').open)load().catch(e=>status(e.message));},document.documentElement.classList.contains("lite")?60000:15000);
 }
 start().catch(e=>status('Community unavailable. '+e.message));

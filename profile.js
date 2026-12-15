@@ -17,13 +17,14 @@ for (const name of ['prism','robot','knight','ghost','cat','hood','astronaut','c
   avatars.push({id:name,label:name[0].toUpperCase()+name.slice(1),image:'images/avatars/'+name+'.png'});
 }
 const joined = document.querySelector('#joined');
-for (const option of Array.from(profileSpace.options).filter(item=>item.value)) {
+function addSpace(option){
   const label=document.createElement('label');
   label.className='check';
   const input=document.createElement('input');
   input.type='checkbox'; input.value=option.value;
   label.append(input,document.createTextNode(option.value)); joined.append(label);
 }
+for(const option of profileSpace.options)if(option.value)addSpace(option);
 function syncPrimary() {
   for(const input of joined.querySelectorAll('input')) {
     input.disabled=input.value===profileSpace.value;
@@ -72,20 +73,21 @@ function renderChoices(items, container, name, selected, onSelect) {
   });
 }
 
+let wearable={};
 function updatePreview() {
   document.querySelector('#profile-preview-name').textContent = profileName.value.trim() || 'Your name';
   document.querySelector('#profile-preview-bio').textContent = profileBio.value.trim() || 'A little about you will appear here.';
   document.querySelector('#profile-preview-space').textContent = profileSpace.value || 'Choose a Space';
   portrait.replaceChildren();
-  if (selectedAvatar.image) {
+  if (wearable.portrait||selectedAvatar.image) {
     const image = document.createElement('img');
-    image.src = selectedAvatar.image;
+    image.src = wearable.portrait||selectedAvatar.image;
     image.alt = '';
     portrait.append(image);
   } else {
     portrait.textContent = selectedAvatar.symbol;
   }
-  cover.style.backgroundImage = selectedCover.image
+  cover.style.backgroundImage = wearable.banner?'url("'+wearable.banner+'")':selectedCover.image
     ? `url("${selectedCover.image}")`
     : selectedCover.background;
 }
@@ -122,6 +124,37 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       for(const input of profileForm.elements) input.disabled=input.id!=='profile-signout';
       return;
     }
+    const {data:catalogue,error:spaceError}=await client.rpc('bs_spaces');
+    const original=spaceError?.code==='PGRST202';
+    if(original){
+      const safety=document.querySelector('a[href="dashboard.html#safety"]');
+      safety.href='guidelines.html';safety.textContent='Community rules and reporting';
+    }
+    for(const space of catalogue||[]){
+      if([...profileSpace.options].some(o=>o.value===space.name))continue;
+      const option=new Option(space.name,space.name);profileSpace.add(option);addSpace(option);
+    }
+    const artwork=original?new Map():await loadArtwork(client,avatars.filter(a=>a.image).map(a=>a.id));
+    if (loadedUser!==user.id) return;
+    for(const avatar of avatars) if(avatar.image) avatar.image=artwork.get(avatar.id)||"images/avatars/"+avatar.id+".png";
+    if(member&&!original){
+      const {data}=await client.rpc('bs_dashboard');
+      if(loadedUser!==user.id)return;
+      if(data){
+        const worn=(data.shop||[]).filter(i=>i.equipped);
+        const assets=await loadArtwork(client,['portrait','banner',...worn.map(i=>'item-'+i.id)]);
+        if(loadedUser!==user.id)return;
+        wearable=Object.fromEntries(worn.map(i=>[i.slot,cosmeticSource(i,assets)]));
+        styleName(document.querySelector('#profile-preview-name'),worn.find(i=>i.slot==='name'));
+        const title=data.shop?.find(i=>i.equipped&&i.slot==='title');
+        const border=data.shop?.find(i=>i.equipped&&i.slot==='border');
+        const badge=data.shop?.find(i=>i.equipped&&i.slot==='badge');
+        const rank=data.ranks.filter(r=>r.level<=1+Math.floor(data.wallet.earned/100)).at(-1);
+        document.querySelector('#profile-title').textContent=[rank.label,title?.label,badge?.label].filter(Boolean).join(' · ');
+        if(border)portrait.style.borderColor=({ice:'#a7e7fa',orchid:'#d7bfff',ember:'#ffb68e',silver:'#e8ecf4'})[border.design];
+        document.querySelector('#visible').disabled=data.teen===true;
+      }
+    }
     const legacy=user.user_metadata;
     document.querySelector('#profile-email').textContent=user.email;
     document.querySelector('#handle').value=member?.username||'';
@@ -135,6 +168,21 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     selectedCover=covers.find(c=>c.id===(member?.cover||legacy.cover_choice))||covers[0];
     for(const input of joined.querySelectorAll('input')) input.checked=Boolean(member?.spaces.includes(input.value));
     syncPrimary(); showChoices();
+    if(member&&!original){
+      const {data:flag}=await client.from('bs_features').select('enabled').eq('kind','media').maybeSingle();
+      if(flag?.enabled){
+        for(const slot of ['avatar','cover']){
+          const {data:photo}=await client.rpc('bs_media',{action:'show',p:{id:user.id,slot}});
+          if(loadedUser!==user.id)return;
+          if(photo&&!(slot==='avatar'?wearable.portrait:wearable.banner)){
+            const src='data:image/png;base64,'+photo.png;
+            if(slot==='avatar'){
+              const pic=new Image();pic.alt=photo.caption;pic.src=src;portrait.replaceChildren(pic);
+            }else cover.style.backgroundImage='url('+src+')';
+          }
+        }
+      }
+    }
     profileForm.hidden=false; document.querySelector('#profile-summary').hidden=false;
     profileStatus.textContent=member?'':'Choose a username and save your profile to enter the community.';
   }
@@ -162,8 +210,8 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       });
       if(error) throw error;
       profileStatus.textContent='Profile saved. ';
-      const link=document.createElement('a'); link.href='community.html';link.textContent='Enter the community';profileStatus.append(link);
-    }catch(error){profileStatus.textContent=error.code==='23505'?'That username is taken. Try another.':error.message;}
+      const link=document.createElement('a'); link.href='dashboard.html';link.textContent='Open dashboard';profileStatus.append(link);
+    }catch(error){profileStatus.textContent=error.code==='23505'?'That username is taken. Try another.':error.code==='P0001'?error.message:'Unable to save. Check the form and connection.';}
     finally{save.disabled=false;}
   });
   document.querySelector('#profile-signout').addEventListener('click', async event => {

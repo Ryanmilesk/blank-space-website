@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0c0e;
+  --rail: #101113;
+  --panel: #141518;
+  --hover: #202226;
+  --text: #f4f5f7;
+  --dim: #a3a6af;
+  --line: #2a2c31;
+  --accent: #e6e8ee;
+  --ink: #101114;
+  --radius: 17px;
+}
+[data-mode='light'] {
+  color-scheme: light;
+  --bg: #f6f6f7;
+  --rail: #fff;
+  --panel: #fff;
+  --hover: #ecedf0;
+  --text: #111318;
+  --dim: #555962;
+  --line: #dadce1;
+  --accent: #1b1e24;
+  --ink: #fff;
+}
+[data-mode='amoled'] {
+  --bg: #000;
+  --rail: #000;
+  --panel: #050505;
+}
+[data-mode='code'],
+[data-mode='orchid'] {
+  --accent: #ceb4ff;
+  --panel: #1d1925;
+}
+[data-mode='robotics'],
+[data-mode='ice'] {
+  --accent: #a8defb;
+  --panel: #111e26;
+}
+[data-mode='gaming'] {
+  --accent: #93e7ca;
+  --panel: #101f1c;
+}
+[data-mode='ai'],
+[data-mode='ember'] {
+  --accent: #ffbd94;
+  --panel: #221a17;
+}
+[data-mode='silver'] {
+  --accent: #fff;
+  --panel: #21252a;
+}
+:root.contrast {
+  --dim: var(--text);
+  --line: var(--text);
+  --accent: var(--text);
+  --ink: var(--bg);
+}

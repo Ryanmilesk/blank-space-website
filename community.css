@@ -81,3 +81,5 @@
 .community #discard {padding:0;width:38px;min-height:38px;font-size:22px}
 .attachment {display:block;width:min(100%,420px);height:clamp(150px,32vh,300px);margin-top:8px}
 .community article .attachment img {float:none;display:block;width:100%;height:100%;object-fit:contain;object-position:left center;border-radius:8px}
+.community .channels>a{display:block;padding:.7rem .8rem;color:#eee;text-decoration:none}
+.community .chat #compose:has(.tag-options:not(:empty)){max-height:62%}

@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0d">
   <meta name="description" content="A place for curious minds to connect, learn and create.">
-  <title>blank-space | A space for what's next</title>
+  <title>blank.space | A space for what's next</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
+  <script src="preferences.js" defer></script>
   <script src="script.js" defer></script>
   <script src="account.js" defer></script>
-</head>
-<body>
+<link rel="manifest" href="manifest.webmanifest"></head>
+<body class="landing">
   <div class="page-loader" aria-hidden="true">
     <svg class="page-loader-cube" viewBox="0 0 160 170">
       <path d="M80 5 150 47 80 88 10 47Z M10 53 77 93 77 165 10 125Z M83 93 150 53 150 125 83 165Z"/>
     </svg>
-    <p>blank-space</p>
+    <p>blank.space</p>
     <span class="page-loader-line"></span>
   </div>
   <header class="site-header">
@@ -30,13 +31,16 @@
         <path d="M83 93 150 53 150 125 83 165Z"/>
       </svg>
     </a>
-    <nav aria-label="Main navigation">
+    <a class="wordmark" href="#home">blank.space</a>
+    <button class="mobile-nav" aria-controls="links" aria-expanded="false" hidden>Menu</button>
+    <nav id="links" aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#spaces">Spaces</a>
       <a href="community.html">Community</a>
-      <a href="#join">Join Blank Space</a>
-      <a href="profile.html" id="profile-link" hidden>My profile</a>
-      <a class="nav-contact" href="#contact">Get in touch</a>
+      <a href="updates.html">Updates</a>
+      <a href="#join" class="sign-in">Sign in</a>
+      <a href="dashboard.html" id="profile-link" hidden>Dashboard</a>
+
       <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" hidden>
         <span aria-hidden="true">☼</span>
       </button>
@@ -45,32 +49,44 @@
 
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title">
-      <video class="hero-video" preload="none" muted loop playsinline aria-hidden="true">
+      <div class="orbit" aria-hidden="true">
+      <svg viewBox="-300 -300 600 600" class="dial">
+        <circle r="274" stroke-dasharray="1 7" stroke-width="6"/>
+        <circle r="247"/><circle r="214" stroke-dasharray="3 6"/>
+        <path d="M-289 0H289 M0 -289V289" stroke-dasharray="3 9"/>
+        <ellipse rx="294" ry="182" transform="rotate(-39)"/>
+        <g fill="currentColor"><circle r="4" cx="-247"/><circle r="5" cx="247"/><circle r="4" cy="-247"/><circle r="4" cy="247"/></g>
+      </svg>
+      <video class="hero-video" poster="images/cube-poster.webp" preload="none" muted loop playsinline aria-hidden="true">
         <source src="images/cube-background.mp4" type="video/mp4">
       </video>
-      <div class="hero-shade"></div>
+      </div>
       <div class="video-loader" aria-hidden="true" hidden>
         <svg viewBox="0 0 160 170">
           <path d="M80 5 150 47 80 88 10 47Z M10 53 77 93 77 165 10 125Z M83 93 150 53 150 125 83 165Z"/>
         </svg>
       </div>
       <div class="hero-content">
-        <h1 id="hero-title">blank-space</h1>
-        <p class="eyebrow">A space for what's next</p>
-        <p>Make something out of nothing. A place for curious minds to connect, learn, and bring ideas to life.</p>
-        <a class="button button-light" href="#join">Join Blank Space</a>
+        <p class="eyebrow">A creative technology community</p>
+        <h1 id="hero-title">Make something<br><span>out of nothing.</span></h1>
+        <p>Learn a skill, meet collaborators and build your next project together.</p>
+        <div class="start-links"><a class="button button-light" id="hero-join" href="#join">Join blank.space <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2M3 2h11v11"/></svg></span></a>
+        <a class="browse" href="#spaces">Explore Spaces <span aria-hidden="true">↓</span></a></div>
       </div>
-      <button class="motion-toggle" type="button" hidden>Pause background</button>
+      <div class="hero-controls">
+        <a href="#about">About blank.space ↓</a>
+        <button class="motion-toggle" type="button" hidden>Pause animation</button>
+      </div>
     </section>
 
     <section class="about light-section" id="about">
       <div class="section-inner">
         <p class="section-label">About</p>
         <div class="about-grid">
-          <h2>Good things<br>start with<br>blank space.</h2>
+          <h2>Find a place<br>to begin.</h2>
           <div class="about-copy">
-            <p>Every project, discovery and new friendship starts somewhere. We're building a home for people who are curious enough to begin.</p>
-            <p>Whether you write code, make art, build worlds or just want to learn, blank-space is a place to share what you know and create what comes next.</p>
+            <p>Start with a short exercise in a Space you like. When you’re ready, share an idea, ask for feedback or join a community event.</p>
+            <p>Earn Bits for finishing lessons and challenges. Spend them on your profile and keep the progress you’ve earned.</p>
           </div>
         </div>
       </div>
@@ -114,7 +130,7 @@
       <div class="section-inner">
         <p class="section-label">Projects</p>
         <div class="projects-grid">
-          <div class="project-image" role="img" aria-label="Placeholder for a project image"><span>Project image</span></div>
+          <div class="project-image"><img src="images/ranks/visionary.svg" alt="" loading="lazy"></div>
           <div class="project-copy">
             <h2>Ideas are better<br>when they're<br>shared.</h2>
             <p>Find collaborators, discover new perspectives, and turn a small idea into something real. This is just the beginning.</p>
@@ -124,6 +140,7 @@
       </div>
     </section>
 
+    <section class="spaces" id="showcase" hidden><div class="section-inner"><p class="section-label">Community highlights</p><div class="cards"></div></div></section>
     <section class="contact" id="contact">
       <div class="section-inner">
         <p class="section-label">Contact</p>
@@ -155,6 +172,7 @@
           <input id="account-password" type="password" autocomplete="new-password" minlength="8" required>
           <div id="space-choice">
           <label><input id="signup-eligible" type="checkbox" required> I am 13 or older and agree to the <a href="guidelines.html" target="_blank" rel="noopener">community rules and terms</a>.</label>
+          <label for="age-band">Age group</label><select id="age-band" required><option value="">Select your age group</option><option value="teen">13–17</option><option value="adult">18 or older</option></select>
           <label for="favourite-space">Your favourite Space</label>
           <select id="favourite-space" required>
             <option value="">Choose a Space</option>
@@ -172,7 +190,7 @@
           <button class="account-link" id="account-mode" type="button" disabled>Already a member? Sign in</button>
           <button class="account-link" id="reset-password" type="button" hidden>Forgot your password?</button>
           </form>
-          <p id="signed-in-note" hidden>You're signed in. <a href="profile.html">View your profile</a>.</p>
+          <p id="signed-in-note" hidden>You're signed in. <a href="dashboard.html">Open dashboard</a> · <a href="profile.html">View your profile</a>.</p>
           <p class="join-notice" id="account-message" role="status" aria-live="polite">Account registration is being set up.</p>
           <a href="#spaces">Explore all Spaces</a>
         </div>
@@ -183,13 +201,13 @@
 
   </main>
   <footer class="site-footer">
-    <a class="wordmark" href="#home">blank-space</a>
+    <a class="wordmark" href="#home">blank.space</a>
     <div class="footer-contact">
       <span>Kampala, Uganda</span>
       <a href="tel:+256777617261">0777617261</a>
       <a href="mailto:ryanmilesx3@gmail.com">ryanmilesx3@gmail.com</a>
     </div>
-    <a href="guidelines.html">Community rules &amp; privacy</a><span>© 2026 Blank Space</span>
+    <a href="updates.html">What’s New &amp; roadmap</a><a href="guidelines.html">Community rules &amp; privacy</a><span>© 2026 Blank Space</span>
   </footer>
 </body>
 </html>

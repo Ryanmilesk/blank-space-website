@@ -214,3 +214,26 @@ footer > span { color: #999; font-size: .7rem; letter-spacing: .1em; text-transf
 }
 #signup-eligible {width:20px;height:20px;vertical-align:middle}
 #pilot-email {line-height:1.5}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.page-loader{animation-delay:.65s}
+.project-image{background:#141518;display:grid;place-items:center;min-height:0;border-radius:22px}
+.project-image img{width:min(100%,420px);aspect-ratio:1}
+#showcase .space-card{overflow-wrap:anywhere}
+#showcase .space-card h3{margin:1em 0}
+#showcase .space-card time{display:block;margin-top:1em}
+.quiet *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.quiet .page-loader{display:none}
+.lite .hero{background:#0b0b0d url(images/ranks/visionary.svg) no-repeat 90% 30%/min(60vw,62vh)}
+[data-mode=amoled] .profile-page,[data-mode=amoled] .server .board,[data-mode=amoled] .profile-card{background:#000}
+.contrast .profile-page :is(p,label,small,a,time){color:#fff}
+html[data-mode=light] .profile-page:not(.server){
+ background:#f6f6f7;color:#18191e
+}
+html[data-mode=light] .profile-page :is(.profile-header,.site-footer,.profile-card,.profile-summary,.hub,.board){color:#f6f6f7}
+html[data-mode=light] .profile-page:not(.server) .hub{color:#18191e}
+html[data-mode=light] .profile-page:not(.server) .hub>a{color:#3c3270}
+html[data-mode=light] .profile-page:not(.server) #profile-status{color:#24252a}
+html[data-mode=light] .profile-page:not(.server) #profile-status a{color:#332453}
+html[data-mode=light] .profile-editor{padding:.8rem;border-radius:16px;background:#f6f6f7}
+html[data-mode=light] .profile-page .site-footer{background:#101114}
+html[data-mode=light].contrast .profile-page .profile-editor>a{color:#111}

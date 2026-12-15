@@ -1,0 +1,1481 @@
+import { concernButton, myReports } from './concerns.js';
+import {
+  $,
+  el,
+  group,
+  stack,
+  grid,
+  line,
+  cluster,
+  h,
+  txt,
+  label,
+  pill,
+  card,
+  link,
+  image,
+  notify,
+  run,
+  btn,
+  field,
+  form,
+  modal,
+  details,
+  progress,
+  when,
+  icon,
+} from './ui.js';
+import { loadMedia, submitMedia, myMedia } from './media.js';
+import { classroom, chooseSubject } from './learning.js';
+const { appearance } = window;
+const pages = {
+  home: 'Home',
+  explore: 'Explore',
+  departments: 'Departments',
+  learning: 'Learning',
+  community: 'Community',
+  mentions: '@ Mentions',
+  idea: 'Idea Lab',
+  project: 'Projects',
+  event: 'Events',
+  suggestion: 'Suggestions',
+  play: 'blank.play',
+  shop: 'Bits Shop',
+  inventory: 'Inventory',
+  rankings: 'Leaderboards',
+  radio: 'Radio',
+  announcement: 'What’s New',
+  settings: 'Settings',
+  safety: 'Safety & appeals',
+  wallet: 'My Bits',
+  alerts: 'Notifications',
+  tutorial: 'Welcome tour',
+  admin: 'Control Centre',
+  search: 'Search',
+};
+const sections = [
+  ['Discover', 'home', 'explore', 'departments', 'learning'],
+  ['Together', 'community', 'mentions', 'idea', 'project', 'event', 'suggestion'],
+  ['Collection', 'play', 'shop', 'inventory', 'rankings', 'radio'],
+  ['Account', 'announcement', 'settings', 'safety', 'admin'],
+];
+const gate = { inventory: 'shop', community: 'chat' };
+const spaces = Object.assign(Object.create(null), {
+  'Code Space': 'code',
+  'Game Development': 'development',
+  Gaming: 'gaming',
+  Anime: 'anime',
+  'Animation & CGI': 'animation',
+  'Artificial Intelligence': 'ai',
+  Robotics: 'robotics',
+  Creative: 'creative',
+});
+const achievements = {
+  tutorial: 'First steps',
+  lesson: 'Student',
+  game: 'First victory',
+  daily: 'Checked in',
+  mission: 'Mission complete',
+  streak: 'Seven in a row',
+  competition: 'Competitor',
+  puzzle: 'Switch operator',
+  practice: 'Code tracer',
+  milestone: 'Milestone maker',
+};
+let db,
+  state,
+  user,
+  art = new Map(),
+  page,
+  revision = 0,
+  dispose = () => {},
+  query = '',
+  focusId = '',
+  stopPlayer = () => {};
+const main = $('main'),
+  nav = $('nav'),
+  menu = $('#menu'),
+  rail = $('#rail'),
+  search = $('#search');
+const route = (key) => (key === 'community' ? 'community.html' : '#' + key);
+const available = (key) =>
+  Object.hasOwn(pages, key) && (key === 'admin' ? !!state.role : state.features[gate[key] || key] !== false);
+const jump = (key) => link(pages[key], route(key));
+const profile = () => link('Edit profile', 'profile.html');
+const rankOf = (s) => s.ranks.filter((r) => r.level <= 1 + Math.floor(s.wallet.earned / 100)).at(-1);
+const bits = (n) => cluster(image(art.get('bits') || 'images/favicon.svg', 18), el('span', n + ' Bits'));
+const custom = (slot, size = 70) => (art.has(slot) ? image(art.get(slot), size) : null);
+const rankArt = (rank) => art.get(rank.slot) || 'images/ranks/' + rank.slot + '.svg';
+const rewards = () => state.rewards;
+let livePage;
+async function request(task) {
+  const { data, error } = await task;
+  if (error) {
+    const message =
+      error.code === 'P0001'
+        ? error.message
+        : error.code === '23505'
+          ? 'Already recorded.'
+          : error.code === '23514'
+            ? 'Check the field lengths and allowed values.'
+            : 'Request unavailable. Check membership, network and configuration.';
+    throw Object.assign(new Error(message), { publicMessage: message });
+  }
+  return data;
+}
+const rpc = (name, args = {}) => request(db.rpc('bs_' + name, args));
+const call = (name, action, p = {}) => rpc(name, { action, p });
+async function updateMentions(data) {
+  data.tagged = data.features.mentions ? await call('tags', 'inbox') : [];
+  data.notices = data.notices.filter((n) => !n.tag);
+  if (data.preferences.alerts) {
+    data.notices.push(
+      ...data.tagged.map((t) => ({
+        message: t.directed ? 'A selected audience message' : 'You were mentioned',
+        stamp: t.created_at,
+        tag: true,
+      })),
+    );
+    data.notices.sort((a, b) => Date.parse(b.stamp) - Date.parse(a.stamp));
+  }
+}
+async function refresh(message) {
+  const previous = state;
+  const last = state && rankOf(state);
+  const [data, departments] = await Promise.all([rpc('dashboard'), rpc('spaces')]);
+  state = data;
+  state.spaces = departments;
+  for (const row of departments) spaces[row.name] = row.slug;
+  if (state.role === 'department leader') state.assignment = await call('studio', 'assignment');
+  if (!state.features.radio) stopPlayer();
+  if (!state.features.shop) state.shop = [];
+  state.shop ??= [];
+  state.courses ??= [];
+  state.notices ??= [];
+  const [, rarities] = await Promise.all([
+    updateMentions(state),
+    state.features.shop || state.role === 'founder' ? call('collection', 'rarities') : {},
+  ]);
+  state.rarities = rarities;
+  state.equipped = state.shop.filter((i) => i.equipped);
+  appearance.apply();
+  const theme = state.equipped.find((i) => i.slot === 'theme');
+  if (theme) document.documentElement.dataset.mode = theme.design;
+  const current = rankOf(state);
+  if (last && current.level > last.level)
+    modal(image(rankArt(current), 150), h(current.label), txt(current.perk));
+  const unlocked = Object.keys(state.awards).filter((k) => achievements[k] && !previous?.awards[k]);
+  if (message || (previous && unlocked.length)) {
+    notify(
+      [message, ...unlocked.map((k) => 'Achievement unlocked · ' + achievements[k])]
+        .filter(Boolean)
+        .join(' — '),
+    );
+    appearance.chime(unlocked.length ? 830 : 660);
+  }
+  if (page && state) navigation();
+  return state;
+}
+async function change(name, action, p, message) {
+  const result = await call(name, action, p);
+  if (result === false) {
+    notify('Check your answer and try again.');
+    return;
+  }
+  await refresh(message);
+  await render();
+}
+const act = (action, p, message) => change('action', action, p, message);
+function toggleMenu(open) {
+  rail.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) rail.querySelector('a').focus();
+}
+menu.onclick = () => toggleMenu(!rail.classList.contains('open'));
+document.addEventListener('click', (e) => {
+  if ((!rail.contains(e.target) && !menu.contains(e.target)) || e.target.closest('a')) toggleMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && rail.classList.contains('open')) {
+    toggleMenu(false);
+    menu.focus();
+  }
+  if (e.key === 'Tab' && rail.classList.contains('open')) {
+    const list = rail.querySelectorAll('a');
+    if (e.shiftKey && document.activeElement === list[0]) {
+      e.preventDefault();
+      list[list.length - 1].focus();
+    } else if (!e.shiftKey && document.activeElement === list[list.length - 1]) {
+      e.preventDefault();
+      list[0].focus();
+    }
+  }
+});
+function navigation() {
+  nav.replaceChildren();
+  for (const [title, ...keys] of sections) {
+    const items = keys.filter(available);
+    if (items.length) nav.append(el('small', title));
+    for (const key of items) {
+      const a = link(pages[key], route(key), '');
+      a.prepend(icon(key));
+      if (page === key) a.setAttribute('aria-current', 'page');
+      nav.append(a);
+    }
+  }
+  const u = state.member;
+  const avatar = image(
+    cosmeticSource(
+      state.equipped.find((i) => i.slot === 'portrait'),
+      art,
+    ) ||
+      art.get(u.avatar) ||
+      (['star', 'spark', 'orbit'].includes(u.avatar)
+        ? 'images/favicon.svg'
+        : 'images/avatars/' + u.avatar + '.png'),
+    34,
+  );
+  avatar.className = 'avatar';
+  const identity = link('@' + u.username, 'profile.html', '');
+  identity.prepend(avatar);
+  styleName(
+    identity,
+    state.equipped.find((i) => i.slot === 'name'),
+  );
+  $('#identity').replaceChildren(identity);
+  const balance = link(state.wallet.balance.toLocaleString(), '#wallet');
+  balance.prepend(image(art.get('bits') || 'images/favicon.svg', 19));
+  balance.setAttribute('aria-label', state.wallet.balance + ' Bits');
+  const unread = state.notices.filter(
+    (n) => state.preferences.seen === '-infinity' || new Date(n.stamp) > new Date(state.preferences.seen),
+  ).length;
+  const alerts = link('', '#alerts', 'btn' + (unread ? ' unread' : ''));
+  alerts.append(icon('alerts'));
+  alerts.setAttribute('aria-label', unread + ' unread notifications');
+  $('#quick').replaceChildren(balance, alerts);
+  menu.hidden = false;
+  search.querySelector('button').disabled = false;
+}
+function daily() {
+  const { wallet, mission, preferences, streak } = state;
+  const c = card(
+    line(h('Daily check-in'), pill(streak + ' day streak')),
+    txt(
+      'Rewards reset at 00:00 UTC. Every seventh consecutive day earns ' + rewards().streak + ' extra Bits.',
+    ),
+  );
+  if (wallet.claimed) c.append(pill('Checked in today'));
+  else
+    c.append(
+      btn(
+        'Claim ' + rewards().daily + ' Bits',
+        async () => {
+          await rpc('wallet', { claim: true });
+          await refresh('Daily check-in recorded');
+          await render();
+        },
+        'primary',
+      ),
+    );
+  if (mission) {
+    const n = preferences.difficulty;
+    c.append(
+      line(
+        el('strong', ['Easy', 'Medium', 'Hard'][n - 1] + ' mission'),
+        bits(
+          rewards().mission *
+            (n +
+              Number(
+                1 + Math.floor(wallet.earned / 100) >= state.ranks.find((r) => r.slot === 'explorer').level,
+              )),
+        ),
+      ),
+      progress(mission.progress, n, 'Daily mission'),
+      txt(
+        Math.min(mission.progress, n) +
+          ' / ' +
+          n +
+          ' · Check in, complete new lessons or daily challenges, or win Three in a row.',
+      ),
+    );
+    if (mission.claimed) c.append(pill('Mission claimed'));
+    else if (mission.progress >= n)
+      c.append(btn('Claim mission', () => act('mission', {}, 'Mission complete')));
+    else c.append(link('Change difficulty', '#settings'));
+  }
+  return c;
+}
+function rankPanel() {
+  const r = rankOf(state),
+    earned = state.wallet.earned,
+    level = 1 + Math.floor(earned / 100);
+  const panel = card(
+    label('Level ' + level + '  /  ' + r.perk),
+    h(r.label),
+    txt(earned + ' qualifying Bits'),
+    progress(earned % 100, 100, 'Level progress'),
+    link(100 - (earned % 100) + ' Bits to level ' + (level + 1), '#wallet'),
+    image(rankArt(r), 320),
+  );
+  panel.className = 'feature';
+  return panel;
+}
+async function home() {
+  const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
+  if (state.preferences.tutorial < 5)
+    result.append(
+      card(
+        line(
+          stack(
+            h('Welcome to blank.space'),
+            txt('Take the five-step tour for ' + rewards().tutorial + ' Bits.'),
+          ),
+          link('Start tour →', '#tutorial', 'btn primary'),
+        ),
+      ),
+    );
+  result.append(group('split', rankPanel(), daily()));
+  if (state.features.missions) {
+    const campaigns = await call('campaign', 'list');
+    if (campaigns.some((c) => c.seasonal) && !document.documentElement.classList.contains('lite')) {
+      const current = await loadArtwork(db, ['season']);
+      if (current.has('season')) art.set('season', current.get('season'));
+    }
+    if (campaigns.length) {
+      const section = grid();
+      result.append(section);
+      for (const c of campaigns) {
+        const panel = card(
+          c.seasonal && custom('season', 98),
+          line(label(c.department || (c.seasonal ? 'Seasonal mission' : 'Special mission')), bits(c.reward)),
+          h(c.title),
+          txt(
+            { daily: 'Check in', lesson: 'Complete new lessons', game: 'Win a ranked round' }[c.activity] +
+              ' · ' +
+              c.progress +
+              ' / ' +
+              c.required_count +
+              ' today',
+          ),
+          progress(c.progress, c.required_count, c.title),
+          txt('Ends ' + when(c.ends)),
+          c.claimed
+            ? pill('Claimed today')
+            : c.progress >= c.required_count
+              ? btn('Claim reward', () => change('campaign', 'claim', { id: c.id }, 'Mission complete'))
+              : null,
+        );
+        if (c.seasonal) panel.classList.add('seasonal');
+        panel.dataset.expires = c.ends;
+        section.append(panel);
+      }
+    }
+  }
+  const [events, news] = await Promise.all(
+    ['event', 'announcement'].map((k) => (available(k) ? call('board', 'list', { kind: k }) : [])),
+  );
+  const upcoming = events
+    .filter((e) => new Date(e.starts_at) > new Date())
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+  const picked = state.shop.find((i) => i.available && !i.serial);
+  result.append(
+    grid(
+      card(
+        label('Your Spaces'),
+        h(state.member.primary_space),
+        cluster(...state.member.spaces.map((s) => spaceLink(s))),
+      ),
+      available('event') &&
+        card(
+          label('Next event'),
+          h(upcoming?.title || 'No upcoming events'),
+          upcoming && txt(when(upcoming.starts_at)),
+          jump('event'),
+        ),
+      available('announcement') &&
+        card(
+          label('Latest announcement'),
+          h(news[0]?.title || 'No announcements yet'),
+          news[0] && txt(news[0].body.slice(0, 140)),
+          jump('announcement'),
+        ),
+      available('learning') &&
+        card(
+          label('Learning'),
+          h(state.courses.filter((c) => c.certificate).length + ' of ' + state.courses.length + ' lessons'),
+          jump('learning'),
+        ),
+      picked && card(label('This week in the shop'), h(picked.label), bits(picked.price), jump('shop')),
+      card(
+        label('Explore'),
+        cluster(...['idea', 'play', 'community', 'mentions', 'radio', 'project'].filter(available).map(jump)),
+      ),
+    ),
+  );
+  return result;
+}
+function spaceLink(s) {
+  return state.features.chat ? link(s, 'community.html#' + spaces[s]) : pill(s);
+}
+function departments() {
+  return grid(
+    ...state.spaces.map((d) => {
+      const lessons = state.courses.filter((c) => c.department === d.name);
+      const open = link('View lessons', '#learning');
+      open.onclick = () => chooseSubject(d.name);
+      const panel = card(
+        custom('department-' + d.slug),
+        label(state.member.spaces.includes(d.name) ? 'Joined' : 'Department'),
+        h(d.name),
+        txt(d.intro),
+        lessons.length && progress(lessons.filter((x) => x.certificate).length, lessons.length, d.name),
+        cluster(
+          lessons.length && open,
+          state.features.chat && link('Discussion', 'community.html#' + d.slug),
+        ),
+        profile(),
+      );
+      panel.style.borderTop = '3px solid ' + d.accent;
+      return panel;
+    }),
+  );
+}
+function explore() {
+  return grid(
+    ...Object.entries(pages)
+      .filter(([k]) => !['home', 'search', 'explore'].includes(k) && available(k))
+      .map(([k]) => card(jump(k))),
+  );
+}
+function tutorial() {
+  const steps = [
+    ['Use the side menu to switch between Spaces. Where can you browse them?', 'departments', 'wallet'],
+    ['Learning includes practice and assessments. What verifies a lesson?', 'quiz', 'profile'],
+    [
+      'Daily missions and blank.play can earn Bits and achievements. Which Bits count toward ranks?',
+      'earned',
+      'purchased',
+    ],
+    ['Preview cosmetics in the Bits Shop. Where do you equip them?', 'inventory', 'events'],
+    [
+      'Keep personal information private in discussions. What should you do with unsafe messages?',
+      'report',
+      'share',
+    ],
+  ];
+  const n = state.preferences.tutorial;
+  if (n >= 5) return card(h('Tour completed'), txt('Your welcome reward has been recorded.'), jump('home'));
+  const [question, a, b] = steps[n];
+  return card(
+    label('Step ' + (n + 1) + ' / 5'),
+    progress(n, 5, 'Tutorial'),
+    h(question),
+    cluster(
+      ...(n % 2 ? [a, b] : [b, a]).map((answer) =>
+        btn(answer, () => act('tutorial', { answer }, n === 4 ? 'Welcome reward earned' : 'Correct')),
+      ),
+    ),
+  );
+}
+async function learning() {
+  if (focusId) chooseSubject('All');
+  return classroom(context());
+}
+import { milestones } from './challenges.js';
+async function wallet() {
+  let transfer;
+  if (state.features.transfers) {
+    const eligibility = await call('transfer', 'eligibility');
+    if (eligibility.limit)
+      transfer = card(
+        h('Send Bits'),
+        txt(
+          'Daily limit ' +
+            eligibility.limit +
+            ' Bits. Both accounts require individual review. Transfers never count toward rank.',
+        ),
+        form(
+          [field('username', 'Recipient username'), field('quantity', 'Whole Bits', 'number')],
+          'Review transfer',
+          async (p) => {
+            const quote = await call('transfer', 'quote', p);
+            const d = modal(
+              h('Confirm transfer'),
+              txt(
+                'Send ' +
+                  quote.quantity +
+                  ' Bits to @' +
+                  quote.username +
+                  '? This confirmation expires after two minutes.',
+              ),
+              btn('Confirm transfer', async () => {
+                d.close();
+                await change('transfer', 'confirm', { id: quote.id }, 'Transfer recorded');
+              }),
+            );
+          },
+        ),
+      );
+  }
+  return stack(
+    grid(
+      card(
+        label('Available balance'),
+        el('strong', state.wallet.balance + ' Bits', 'stat'),
+        txt(state.wallet.earned + ' lifetime qualifying Bits'),
+        link('Full wallet & artwork', 'centre.html'),
+      ),
+      daily(),
+    ),
+    transfer,
+    state.features.missions && (await milestones(context())),
+    h('Achievements'),
+    grid(
+      ...Object.entries(achievements).map(([k, title]) =>
+        card(
+          custom('award-' + k),
+          label(k),
+          h(title),
+          txt(state.awards[k] ? when(state.awards[k]) : 'Locked'),
+        ),
+      ),
+    ),
+    h('Rank progression'),
+    grid(
+      ...state.ranks.map((r) =>
+        card(image(rankArt(r), 90), h(r.label), txt('Level ' + r.level + ' · ' + r.perk)),
+      ),
+    ),
+    h('Latest transactions'),
+    ...state.history.map((x) => line(stack(el('strong', x.reason), txt(when(x.created_at))), bits(x.amount))),
+  );
+}
+const hues = { silver: '#e8ecf4', orchid: '#d7bfff', ember: '#ffb68e', ice: '#a7e7fa' };
+async function fetchExtras(keys) {
+  if (document.documentElement.classList.contains('lite')) return;
+  const found = await loadArtwork(db, keys);
+  for (const key of keys) if (!found.has(key)) art.delete(key);
+  for (const [k, v] of found) art.set(k, v);
+}
+function rarityLabel(key) {
+  const tier = state.rarities[key];
+  const node = pill(tier?.label || key);
+  if (tier) node.style.borderLeft = '5px solid ' + tier.color;
+  return node;
+}
+function preview(i) {
+  const source = cosmeticSource(i, art);
+  const artPanel = group(
+    'art ' + i.slot,
+    source
+      ? image(source, 100)
+      : el(
+          'span',
+          i.slot === 'name'
+            ? '@' + state.member.username
+            : i.slot === 'title'
+              ? '@' + state.member.username + ' · ' + i.label
+              : { badge: '✦', border: '◈', theme: '◒' }[i.slot],
+        ),
+  );
+  artPanel.style.setProperty('--hue', hues[i.design]);
+  return artPanel;
+}
+function catalogue() {
+  const inventory = page === 'inventory',
+    items = state.shop.filter((i) => (inventory ? i.serial : i.available)),
+    list = grid();
+  const slot = field('category', 'Category', ['All', ...new Set(items.map((i) => i.slot))]),
+    rarity = field('rarity', 'Rarity', [
+      'All',
+      ...[...new Set(items.map((i) => i.rarity))].map((k) => [k, state.rarities[k]?.label || k]),
+    ]);
+  function draw() {
+    list.replaceChildren();
+    for (const i of items.filter(
+      (i) =>
+        (slot.lastChild.value === 'All' || i.slot === slot.lastChild.value) &&
+        (rarity.lastChild.value === 'All' || i.rarity === rarity.lastChild.value),
+    )) {
+      const c = card(
+        preview(i),
+        line(h(i.label), rarityLabel(i.rarity)),
+        txt(
+          i.slot +
+            (i.minimum > 1 ? ' · Requires level ' + i.minimum : '') +
+            (i.supply ? ' · ' + (i.supply - i.sold) + ' of ' + i.supply + ' left' : ''),
+        ),
+        i.closes && txt('Ends ' + when(i.closes)),
+      );
+      if (i.serial)
+        c.append(
+          pill('Owned · #' + i.serial),
+          btn(i.equipped ? 'Unequip' : 'Equip', () =>
+            act(i.equipped ? 'unequip' : 'equip', { id: i.id }, 'Appearance updated'),
+          ),
+        );
+      else {
+        const canBuy =
+          state.wallet.balance >= i.price &&
+          (!i.supply || i.sold < i.supply) &&
+          state.wallet.earned >= (i.minimum - 1) * 100;
+        c.append(
+          bits(i.price),
+          btn('Preview', () => {
+            const nodes = [
+              preview(i),
+              h(i.label),
+              txt('Balance after purchase: ' + (state.wallet.balance - i.price) + ' Bits'),
+            ];
+            if (canBuy)
+              nodes.push(
+                btn(
+                  'Confirm purchase · ' + i.price + ' Bits',
+                  async () => {
+                    $('#modal').close();
+                    await act('buy', { id: i.id, quote: i.price }, 'Added to inventory');
+                  },
+                  'primary',
+                ),
+              );
+            else nodes[2] = txt('Check the level, supply and balance requirements.');
+            modal(...nodes);
+          }),
+        );
+      }
+      c.append(concernButton(call, 'item', i.id, i.label));
+      list.append(c);
+    }
+    if (!list.children.length) list.append(txt('No matching items.'));
+  }
+  slot.onchange = rarity.onchange = draw;
+  draw();
+  return stack(
+    line(cluster(slot, rarity), jump(inventory ? 'shop' : 'inventory')),
+    inventory
+      ? btn('Restore defaults', () => act('reset', {}, 'Defaults restored'))
+      : txt('Featured collections alternate on Mondays at 00:00 UTC. Your collection stays with you.'),
+    list,
+  );
+}
+async function rankings() {
+  const panels = [];
+  for (const gaming of state.features.play ? [false, true] : [false]) {
+    const rows = await rpc('leaders', { gaming });
+    panels.push(
+      card(
+        h(gaming ? 'Gaming' : 'Progression'),
+        txt(
+          gaming
+            ? 'Up to two points per UTC day. One for winning Three in a row and one for solving Switchboard.'
+            : 'Lifetime qualifying Bits. Only opted-in discoverable adults appear.',
+        ),
+        ...rows.map((x, i) => line(el('strong', i + 1 + ' · @' + x.username), pill(x.score))),
+        !rows.length && txt('No eligible entries yet.'),
+      ),
+    );
+  }
+  if (state.features.learning) {
+    const rows = await rpc('weekly');
+    panels.push(
+      card(
+        h('Weekly code challenge'),
+        txt('One point per daily trace solved since Monday UTC.'),
+        ...rows.map((r, i) => line(txt(i + 1 + ' · @' + r.username), pill(r.score))),
+        !rows.length && txt('No eligible entries yet.'),
+      ),
+    );
+  }
+  return grid(...panels);
+}
+function report(post_id, member_id) {
+  const description = field('details', 'Details (optional)', 'textarea', '', false);
+  description.lastChild.maxLength = 460;
+  const d = modal(
+    h('Private report'),
+    form(
+      [
+        field('category', 'Reason', [
+          ['', 'Select a reason'],
+          'Harassment',
+          'Unwanted contact',
+          'Unsafe image',
+          'Scam or spam',
+          'Impersonation',
+          'Other',
+        ]),
+        description,
+      ],
+      'Send to moderators',
+      async (p) => {
+        d.close();
+        await request(
+          db
+            .from('bs_reports')
+            .insert({
+              post_id,
+              member_id,
+              reason: [p.category, p.details.trim()].filter(Boolean).join(' · '),
+            }),
+        );
+        notify('Report sent.');
+      },
+    ),
+  );
+}
+function tagField(input) {
+  if (!state.features.mentions) return;
+  return window.mentions.attach(input, (p) => call('tags', 'find', p));
+}
+function inbox() {
+  const list = stack();
+  for (const t of state.tagged) {
+    const go = link(
+      t.kind === 'chat' ? 'Open channel' : 'Open discussion',
+      t.kind === 'chat' ? 'community.html#' + (t.title || 'chat') + '/' + t.id : '#' + t.kind,
+    );
+    if (t.kind !== 'chat')
+      go.onclick = () => {
+        focusId = t.parent_id || t.id;
+      };
+    list.append(
+      card(
+        line(label(t.directed ? 'Selected audience · Moderated' : t.kind), txt(when(t.created_at))),
+        h(t.username ? '@' + t.username : 'Community member'),
+        window.mentions.render(t.body),
+        cluster(
+          go,
+          t.username &&
+            t.kind === 'chat' &&
+            link('Reply to @' + t.username, go.getAttribute('href') + '/reply'),
+          btn('Report', () => report(t.id)),
+          btn(
+            'Block',
+            () =>
+              confirm('Hide this member and their posts?') &&
+              change('safety', 'block', { id: t.author }, 'Blocked'),
+          ),
+        ),
+      ),
+    );
+  }
+  if (!state.tagged.length) list.append(txt('No mentions to show.'));
+  return stack(
+    line(txt('Your latest 50 mentions. Only messages you can still access appear here.'), jump('settings')),
+    list,
+  );
+}
+async function board() {
+  const kind = page,
+    rows = await call('board', 'list', { kind }),
+    list = stack(),
+    view = stack();
+  if (['event', 'announcement'].includes(kind)) await fetchExtras(rows.map((r) => kind + '-' + r.id));
+  const mediaPosts =
+    state.features.media && ['idea', 'project'].includes(kind) ? await call('media', 'posts') : [];
+  const writable = ['idea', 'suggestion', 'project'].includes(kind);
+  const action = (a, p, message) => change('board', a, p, message);
+  if (writable) {
+    const fields = [
+      field('title', 'Title'),
+      field('topic', 'Category', ['General', ...Object.keys(spaces), 'Collaboration']),
+      field('body', 'Description', 'textarea'),
+    ];
+    const tags = tagField(fields[2].lastChild);
+    if (tags) fields.push(tags.row);
+    if (kind === 'project') {
+      const privacy = field(
+        'restricted',
+        'Keep private to me and moderators. Tags will not notify anyone.',
+        'checkbox',
+      );
+      if (tags)
+        privacy.onchange = () => {
+          tags.close();
+          tags.row.hidden = privacy.lastChild.checked;
+        };
+      fields.push(privacy);
+    }
+    if (kind === 'idea' && state.features.project) {
+      const projects = await call('board', 'list', { kind: 'project' });
+      fields.push(
+        field(
+          'related_project',
+          'Related project',
+          [
+            ['', 'None'],
+            ...projects.filter((x) => !x.restricted && !x.parent_id).map((x) => [x.id, x.title]),
+          ],
+          '',
+          false,
+        ),
+      );
+    }
+    view.append(
+      details(
+        'Publish ' + { idea: 'an idea', suggestion: 'a suggestion', project: 'a project' }[kind],
+        form(fields, 'Publish', (p) => action('write', { ...p, kind }, 'Published')),
+      ),
+    );
+  }
+  const filter = field('topic', 'Category', ['All', ...new Set(rows.map((x) => x.topic))]),
+    sort = field(
+      'sort',
+      'Show',
+      kind === 'event' ? ['Upcoming', 'All', 'Attending'] : ['Recent', 'Trending', 'Bookmarked'],
+    );
+  if (writable) view.append(cluster(filter, sort));
+  if (kind === 'event') view.append(sort);
+  if (kind === 'announcement') view.append(link('Public roadmap', 'updates.html'));
+  function entry(x) {
+    const mine = x.mine || [];
+    const author = x.username ? '@' + x.username : 'Community member';
+    const c = card(
+      custom(kind + '-' + x.id) || custom(kind),
+      line(txt(author), txt(when(x.created_at))),
+      !x.parent_id && h(x.title),
+      x.starts_at && label(when(x.starts_at)),
+      state.features.mentions ? window.mentions.render(x.body) : txt(x.body),
+    );
+    c.id = 'result-' + x.id;
+    if (x.restricted) c.append(pill('Private'));
+    if (x.related_project) {
+      const project = link('Related project', '#project');
+      project.onclick = () => {
+        focusId = x.related_project;
+      };
+      c.append(project);
+    }
+    const actions = cluster(btn('Report', () => report(x.id)));
+    if (x.author !== user)
+      actions.append(
+        btn(
+          'Block',
+          () =>
+            confirm('Hide this member and their posts?') &&
+            change('safety', 'block', { id: x.author }, 'Member blocked'),
+        ),
+      );
+    if (x.username) actions.prepend(btn('Profile', () => memberProfile(x.author)));
+    if (!x.parent_id) {
+      const react = (type, off, on) =>
+        btn(mine.includes(type) ? on : off, () =>
+          action('react', { id: x.id, reaction: type, on: !mine.includes(type) }, 'Updated'),
+        );
+      if (writable) actions.prepend(pill(x.topic), react('bookmark', 'Bookmark', 'Saved ✓'));
+      if (['idea', 'suggestion'].includes(kind))
+        actions.prepend(
+          x.author === user
+            ? pill(x.votes + ' votes')
+            : react('vote', 'Vote · ' + x.votes, 'Voted · ' + x.votes),
+        );
+      if (kind === 'event' && Date.parse(x.starts_at) > Date.now())
+        actions.prepend(react('attend', 'Attend', 'Cancel RSVP'));
+      if (kind === 'suggestion') {
+        c.append(pill(x.stage));
+        if (['administrator', 'founder'].includes(state.role))
+          c.append(
+            form(
+              [
+                field(
+                  'stage',
+                  'Status',
+                  ['Submitted', 'Under review', 'Planned', 'In development', 'Completed', 'Declined'],
+                  x.stage,
+                ),
+              ],
+              'Update status',
+              (p) => action('stage', { id: x.id, ...p }, 'Status updated'),
+            ),
+          );
+      }
+    }
+    if (state.features.media && !x.parent_id && ['idea', 'project'].includes(kind)) {
+      if (mediaPosts.includes(x.id)) c.append(loadMedia(context(), 'post', { post: x.id }));
+      if (x.author === user) c.append(submitMedia(context(), 'post', x.id));
+    }
+    if (
+      kind === 'event' &&
+      state.features.competitions &&
+      ['administrator', 'founder'].includes(state.role) &&
+      Date.parse(x.starts_at) < Date.now()
+    ) {
+      c.append(
+        details(
+          'Record verified result',
+          form(
+            [
+              field('winner', 'Registered winner UUID'),
+              field('evidence', 'Verification evidence', 'textarea'),
+            ],
+            'Award ' + rewards().competition + ' Bits',
+            async (p) => {
+              if (confirm('Verify this single winner for ' + x.title + '?')) {
+                await rpc('competition', { ...p, event_id: x.id });
+                notify('Competition result recorded.');
+              }
+            },
+          ),
+        ),
+      );
+    }
+    c.append(actions);
+    if (writable && !x.parent_id) {
+      const replies = rows.filter((r) => r.parent_id === x.id).reverse();
+      const reply = form(
+        [field('body', 'Constructive feedback or collaboration request', 'textarea')],
+        'Reply',
+        (p) => action('write', { ...p, id: x.id }, 'Reply posted'),
+      );
+      const thread = details(replies.length + ' replies · Join discussion', ...replies.map(entry), reply);
+      if (state.features.mentions && !x.restricted) {
+        const picker = tagField(reply.elements.body);
+        if (x.username && x.author !== user)
+          actions.append(
+            btn('Reply to @' + x.username, () => {
+              thread.open = true;
+              picker.insert(x.username);
+            }),
+          );
+      }
+      c.append(thread);
+    }
+    return c;
+  }
+  function draw() {
+    const choice = sort.lastChild.value,
+      topic = filter.lastChild.value;
+    const selected = rows.filter(
+      (x) =>
+        !x.parent_id &&
+        (topic === 'All' || topic === x.topic) &&
+        (choice !== 'Bookmarked' || x.mine?.includes('bookmark')) &&
+        (choice !== 'Upcoming' || Date.parse(x.starts_at) > Date.now()) &&
+        (choice !== 'Attending' || x.mine?.includes('attend')),
+    );
+    if (choice === 'Trending') selected.sort((a, b) => b.votes - a.votes);
+    if (choice === 'Upcoming') selected.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+    list.replaceChildren(...selected.map(entry));
+    if (!selected.length) list.append(txt('No matching posts yet.'));
+  }
+  sort.onchange = filter.onchange = draw;
+  draw();
+  view.append(list);
+  return view;
+}
+async function settings() {
+  const p = state.preferences,
+    v = appearance.value;
+  const display = form(
+    [
+      field(
+        'theme',
+        'Theme',
+        ['system', 'dark', 'light', 'amoled', 'code', 'gaming', 'robotics', 'ai'],
+        v.theme,
+      ),
+      field('size', 'Text size', ['100', '110', '125', '150'], v.size),
+      field(
+        'lightweight',
+        'Lightweight mode' + (appearance.recommended ? ' · recommended' : ''),
+        ['auto', 'on', 'off'],
+        v.lightweight,
+      ),
+      field('motion', 'Reduce motion', 'checkbox', v.motion),
+      field('contrast', 'High contrast', 'checkbox', v.contrast),
+      field('sound', 'Enable interface sounds', 'checkbox', v.sound),
+      field('volume', 'Sound volume', 'range', v.volume),
+    ],
+    'Save appearance',
+    (data) => {
+      appearance.save(data);
+      appearance.chime(520);
+      notify('Display preferences saved on this device.');
+    },
+  );
+  display.elements.theme.onchange = (e) => appearance.apply({ ...v, theme: e.target.value });
+  dispose = () => {
+    appearance.apply();
+    const equipped = state.equipped.find((i) => i.slot === 'theme');
+    if (equipped) document.documentElement.dataset.mode = equipped.design;
+  };
+  const prefs = form(
+    [
+      field(
+        'home',
+        'Open after sign-in',
+        Object.entries(pages).filter(
+          ([k]) => ['home', 'learning', 'play', 'idea', 'shop', 'departments'].includes(k) && available(k),
+        ),
+        p.home.replace('ideas', 'idea'),
+      ),
+      field('goal', 'Learning goal', 'text', p.goal, false),
+      field(
+        'difficulty',
+        'Daily mission',
+        [
+          ['1', 'Easy'],
+          ['2', 'Medium'],
+          ['3', 'Hard'],
+        ],
+        p.difficulty,
+      ),
+      field('alerts', 'Notifications', 'checkbox', p.alerts),
+      field('ranking', 'Show on leaderboards', 'checkbox', p.ranking),
+    ],
+    'Save member settings',
+    (data) => act('preferences', { ...data, home: data.home === 'idea' ? 'ideas' : data.home }, 'Saved'),
+  );
+  prefs.elements.ranking.disabled = !state.adult;
+  return stack(
+    grid(
+      card(
+        h('Appearance'),
+        txt('Theme changes preview immediately. Unequip shop themes in Inventory to keep your base theme.'),
+        display,
+      ),
+      card(
+        h('My account'),
+        profile(),
+        prefs,
+        txt(
+          'Ranking requires a discoverable adult account. Activity details and online status stay private.',
+        ),
+        jump('safety'),
+        btn('Sign out', async () => {
+          await request(db.auth.signOut());
+          location.replace('index.html');
+        }),
+      ),
+    ),
+    card(
+      h('Member profile'),
+      btn('Preview my profile', () => memberProfile(user)),
+      form(
+        [
+          field('skills', 'Skills', 'text', p.skills, false),
+          ...(state.adult
+            ? [
+                field(
+                  'share_activity',
+                  'Show achievements, level, projects, wins and certificates on my discoverable profile',
+                  'checkbox',
+                  p.share_activity,
+                ),
+              ]
+            : []),
+        ],
+        'Save profile options',
+        async (data) => {
+          await rpc('profile_options', { skills: data.skills, share_activity: !!data.share_activity });
+          await refresh('Profile options saved');
+          await render();
+        },
+      ),
+    ),
+    state.features.mentions &&
+      card(
+        h('Tagging and audience'),
+        txt(
+          'Channel mentions are visible to everyone with access. Up to five people can be tagged. Private profiles do not receive tags.',
+        ),
+        form(
+          [
+            field('mentions', 'Receive @mentions', 'checkbox', p.mentions),
+            ...(state.adult && state.member.discoverable && state.features.directed
+              ? [field('directed', 'Allow text messages for selected adults', 'checkbox', p.directed)]
+              : []),
+          ],
+          'Save tagging preferences',
+          (data) =>
+            change(
+              'tags',
+              'settings',
+              { ...data, directed: !!data.directed && data.mentions },
+              'Tagging preferences saved',
+            ),
+        ),
+        txt(
+          'Selected messages require discoverable adult accounts and opt-in from every participant. Moderators can review them. You can block and report senders.',
+        ),
+      ),
+    state.features.media && (await myMedia(context())),
+    card(
+      h('Blocked accounts'),
+      ...state.blocked.map((id) =>
+        line(
+          txt('Member · ' + id.slice(-8)),
+          btn('Unblock', () => change('safety', 'unblock', { id }, 'Unblocked')),
+        ),
+      ),
+      !state.blocked.length && txt('No blocked accounts.'),
+    ),
+  );
+}
+async function safety() {
+  const cases = await call('safety', 'mine');
+  return stack(
+    link('Read community rules', 'guidelines.html'),
+    state && (await myReports(call)),
+    ...cases.map((c) =>
+      card(
+        line(h(c.kind), pill(c.closed ? 'Reviewed' : c.appeal ? 'Under review' : 'Recorded')),
+        txt(when(c.created_at) + ' · ' + c.id),
+        txt(c.reason),
+        c.until_at && txt('Until ' + when(c.until_at)),
+        c.appeal && txt(c.appeal),
+        c.response && txt(c.response),
+        !c.closed &&
+          !c.appeal &&
+          c.kind !== 'deletion' &&
+          form([field('reason', 'Explain your appeal', 'textarea')], 'Submit private appeal', async (p) => {
+            await call('safety', 'appeal', { ...p, id: c.id });
+            await render();
+          }),
+      ),
+    ),
+    btn('Request account deletion', async () => {
+      if (confirm('Send a private deletion request for review?')) {
+        await call('safety', 'delete');
+        await render();
+      }
+    }),
+  );
+}
+async function memberProfile(subject) {
+  const m = await rpc('member_card', { subject });
+  const cosmetics = m.cosmetics || {};
+  const userArt = await loadArtwork(db, [
+    m.avatar,
+    'portrait',
+    'banner',
+    ...Object.values(cosmetics).map((i) => 'item-' + i.id),
+  ]);
+  const banner = cosmeticSource(cosmetics.banner, userArt, 'banner');
+  const name = h(m.display || '@' + m.username);
+  styleName(name, cosmetics.name);
+  const cover = banner && image(banner, 340);
+  if (cover) cover.className = 'card-cover';
+  const source =
+    cosmeticSource(cosmetics.portrait, userArt, 'portrait') ||
+    userArt.get(m.avatar) ||
+    (['star', 'spark', 'orbit'].includes(m.avatar)
+      ? 'images/favicon.svg'
+      : 'images/avatars/' + m.avatar + '.png');
+  const avatar = image(source, 94);
+  avatar.className = 'avatar';
+  const activity = m.activity;
+  if (cosmetics.border) avatar.style.border = '4px double ' + hues[cosmetics.border.design];
+  const view = stack(
+    cover,
+    line(avatar, pill(m.primary)),
+    name,
+    txt('@' + m.username),
+    cluster(...Object.values(cosmetics).map((i) => pill(i.label))),
+    txt(m.bio),
+    txt(m.interests),
+    m.skills && txt('Skills · ' + m.skills),
+    txt(m.spaces.join(' · ')),
+  );
+  if (state.features.media)
+    view.append(
+      loadMedia(context(), 'avatar', { id: subject }),
+      loadMedia(context(), 'cover', { id: subject }),
+    );
+  if (activity)
+    view.append(
+      card(
+        label(activity.rank + ' · Level ' + activity.level),
+        activity.wins != null && txt(activity.wins + ' verified wins'),
+        ...[...(activity.certificates || []), ...(activity.projects || [])].map(txt),
+        cluster(...(activity.achievements || []).map((k) => pill(achievements[k] || k))),
+      ),
+    );
+  if (subject !== user)
+    view.append(
+      cluster(
+        btn('Report account', () => report(undefined, subject)),
+        btn('Block member', async () => {
+          if (confirm('Hide this member and their posts?')) {
+            $('#modal').close();
+            await change('safety', 'block', { id: subject }, 'Blocked');
+          }
+        }),
+      ),
+    );
+  modal(view);
+}
+async function results() {
+  if (!query) return txt('Enter two or more characters in the search bar.');
+  const rows = await rpc('lookup', { term: query }),
+    filter = field('type', 'Filter', ['All', 'member', 'course', 'project', 'idea', 'suggestion']),
+    list = stack();
+  function draw() {
+    const selected = rows.filter(
+      (r) => filter.lastChild.value === 'All' || filter.lastChild.value === r.kind,
+    );
+    list.replaceChildren(
+      ...selected.map((r) => {
+        if (r.kind === 'member')
+          return line(
+            label(r.kind),
+            btn('@' + r.title, () => memberProfile(r.id)),
+          );
+        const a = link(r.title, route(r.kind === 'course' ? 'learning' : r.kind));
+        a.onclick = () => {
+          focusId = r.id;
+        };
+        return line(label(r.kind), a);
+      }),
+    );
+    if (!selected.length) list.append(txt('No visible matches.'));
+  }
+  filter.onchange = draw;
+  draw();
+  return stack(line(h('Results for “' + query + '”'), filter), list);
+}
+async function radio() {
+  const tracks = await rpc('radio');
+  await fetchExtras(tracks.map((t) => 'track-' + t.id));
+  return stack(
+    txt('Approved audio · Playback continues inside the dashboard.'),
+    ...tracks.map((t) =>
+      card(
+        custom('track-' + t.id) || custom('radio'),
+        h(t.title),
+        txt(t.artist),
+        btn('Play', async () => {
+          const { signedUrl } = await request(db.storage.from('bs-radio').createSignedUrl(t.path, 1800));
+          stopPlayer();
+          const audio = new Audio(signedUrl);
+          audio.controls = true;
+          stopPlayer = () => {
+            audio.pause();
+            audio.removeAttribute('src');
+            $('#player').replaceChildren();
+          };
+          $('#player').replaceChildren(line(txt(t.title + ' · ' + t.artist), audio, btn('Stop', stopPlayer)));
+          await audio.play();
+        }),
+      ),
+    ),
+    !tracks.length && txt('No active programmes.'),
+  );
+}
+function alerts() {
+  return stack(
+    state.preferences.alerts
+      ? btn('Mark all as read', () => act('seen', {}, 'Notifications read'))
+      : jump('settings'),
+    ...state.notices.map((n) => card(h(n.message), txt(when(n.stamp)), n.tag && jump('mentions'))),
+    !state.notices.length && txt('No notifications.'),
+  );
+}
+function context() {
+  return {
+    state,
+    custom,
+    fetchExtras,
+    db,
+    rpc,
+    call,
+    change,
+    request,
+    refresh,
+    render,
+    dispose: (callback) => {
+      dispose = callback;
+    },
+  };
+}
+const views = {
+  home,
+  explore,
+  departments,
+  learning,
+  shop: catalogue,
+  inventory: catalogue,
+  wallet,
+  tutorial,
+  rankings,
+  settings,
+  safety,
+  search: results,
+  alerts,
+  mentions: inbox,
+  radio,
+  admin: async () => (await import('./management.js')).management(context()),
+  play: async () => (await import('./play.js')).play(context()),
+};
+// Only timer-driven presentation changes are local. The server decides eligibility.
+function watchCampaigns() {
+  let timer;
+  const sync = () => {
+    clearTimeout(timer);
+    let next = Infinity;
+    for (const node of main.querySelectorAll('[data-expires]')) {
+      const left = Date.parse(node.dataset.expires) - Date.now();
+      if (left <= 0) node.remove();
+      else next = Math.min(next, left);
+    }
+    if (Number.isFinite(next)) timer = setTimeout(sync, Math.min(next, 2147483647));
+  };
+  sync();
+  document.addEventListener('visibilitychange', sync);
+  dispose = () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', sync);
+  };
+}
+async function render() {
+  const ticket = ++revision;
+  dispose();
+  dispose = () => {};
+  toggleMenu(false);
+  page = location.hash.slice(1) || 'home';
+  if (page === 'main') page = livePage || 'home';
+  if (!state) {
+    page = 'safety';
+    search.hidden = true;
+  } else {
+    if (!available(page) || page === 'community') page = 'home';
+    navigation();
+  }
+  livePage = page;
+  const title =
+    page === 'home' ? 'Welcome, ' + (state.member.display_name || state.member.username) + '.' : pages[page];
+  document.title = pages[page] + ' · blank.space';
+
+  main.replaceChildren(
+    label(
+      page === 'home'
+        ? new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+        : 'blank.space / ' + pages[page],
+    ),
+    el('h1', title),
+  );
+  const loading = txt('Loading…');
+  main.append(loading);
+  try {
+    if (state?.features.mentions && ['mentions', 'alerts'].includes(page)) {
+      const [, rarities] = await Promise.all([
+        updateMentions(state),
+        state.features.shop || state.role === 'founder' ? call('collection', 'rarities') : {},
+      ]);
+      state.rarities = rarities;
+      if (ticket !== revision) return;
+      navigation();
+    }
+    const shopSlots = [
+      'title',
+      'theme',
+      'badge',
+      'border',
+      'portrait',
+      'banner',
+      'name',
+      ...(state?.shop || [])
+        .filter((i) => (page === 'inventory' ? i.serial : i.available))
+        .map((i) => 'item-' + i.id),
+    ];
+    const extras = {
+      wallet: Object.keys(achievements).map((k) => 'award-' + k),
+      departments: Object.values(spaces).map((k) => 'department-' + k),
+      play: ['three', 'chess', 'stack', 'switchboard', 'pairs'],
+      shop: shopSlots,
+      inventory: shopSlots,
+      radio: ['radio'],
+      event: ['event'],
+      announcement: ['announcement'],
+      learning: ['lesson', ...(state?.courses || []).map((c) => 'lesson-' + c.id)],
+    };
+    if (state && extras[page] && !document.documentElement.classList.contains('lite')) {
+      await fetchExtras(extras[page]);
+      if (ticket !== revision) return;
+    }
+    const result = await (views[page] || board)();
+    if (ticket !== revision) return;
+    loading.replaceWith(result);
+    if (page === 'home') watchCampaigns();
+    main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    if (focusId) {
+      document.getElementById('result-' + focusId)?.scrollIntoView({ block: 'center' });
+      focusId = '';
+    }
+  } catch (error) {
+    if (ticket === revision)
+      loading.replaceWith(card(txt(error.publicMessage || 'Page unavailable.'), btn('Retry', render)));
+  }
+}
+async function start() {
+  const config = window.blankSpaceSupabase;
+  db = window.supabase.createClient(config.url, config.publishableKey);
+  const { session } = await request(db.auth.getSession());
+  if (!session) {
+    main.replaceChildren(card(h('Sign in to continue'), link('Join or sign in', 'index.html#join')));
+    return;
+  }
+  user = session.user.id;
+  db.auth.onAuthStateChange((event, next) => {
+    if (next?.user.id !== user) location.reload();
+  });
+  const member = await request(db.from('bs_members').select('suspended,username,display_name,spaces,primary_space').eq('id', user).maybeSingle());
+  if (!member) {
+    location.replace('profile.html');
+    return;
+  }
+  // Use the original member hub only for a confirmed pre-feature-flags schema.
+  const support=await db.from('bs_features').select('kind,enabled');
+  if(['PGRST205','42P01'].includes(support.error?.code)){
+    if(member.suspended){
+      search.hidden=true;
+      main.replaceChildren(card(h('Membership suspended'),link('Contact a moderator','guidelines.html'),profile()));
+      return;
+    }
+    const {openPilot}=await import('./pilot.js');
+    return openPilot(member,{toggleMenu});
+  }
+  if(support.error)throw new Error('Unable to verify site features');
+  if (!member.suspended) {
+    await refresh();
+    art = await loadArtwork(db, [
+      'logo',
+      'bits',
+      state.member.avatar,
+      ...state.ranks.map((r) => r.slot),
+      'portrait',
+      ...state.equipped.filter((i) => i.slot === 'portrait').map((i) => 'item-' + i.id),
+    ]);
+    if (state.features.media) {
+      const avatar = await call('media', 'show', { slot: 'avatar', id: user });
+      if (avatar) art.set(state.member.avatar, 'data:image/png;base64,' + avatar.png);
+    }
+    if (art.has('logo')) $('.wordmark img').src = art.get('logo');
+    if (location.search === '?start') {
+      const key = state.preferences.home.replace('ideas', 'idea');
+      history.replaceState(null, '', 'dashboard.html#' + (available(key) ? key : 'home'));
+    }
+  } else {
+    $('#identity').append(profile());
+    main.before(link('Return to profile', 'profile.html'));
+  }
+  search.onsubmit = (e) => {
+    e.preventDefault();
+    query = search.querySelector('input').value.trim();
+    if (page === 'search') render();
+    else location.hash = 'search';
+  };
+  window.addEventListener('hashchange', render);
+  await render();
+}
+start().catch(() =>
+  main.replaceChildren(
+    card(
+      h('Dashboard unavailable'),
+      txt('Check your connection, email verification and database setup.'),
+      link('My profile', 'profile.html'),
+      link('Community', 'community.html'),
+    ),
+  ),
+);

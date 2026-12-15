@@ -10,13 +10,13 @@ const loader = document.querySelector('.video-loader');
 
 let savedTheme;
 try {
-  savedTheme = localStorage.getItem('blank-space-theme');
+  savedTheme = localStorage.getItem('bs-display') ? null : localStorage.getItem('blank-space-theme');
 } catch {
   // The theme control also works when browser storage is unavailable.
 }
 
 function applyTheme() {
-  const theme = savedTheme ?? (themePreference.matches ? 'light' : 'dark');
+  const theme = savedTheme ?? (document.documentElement.dataset.mode==='light'?'light':'dark');
   document.body.dataset.theme = theme;
   themeToggle.setAttribute('aria-pressed', String(theme === 'light'));
   themeIcon.textContent = theme === 'light' ? '☾' : '☼';
@@ -24,6 +24,7 @@ function applyTheme() {
 
 themeToggle.addEventListener('click', () => {
   savedTheme = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+  window.appearance.save({theme:savedTheme});
   applyTheme();
   try {
     localStorage.setItem('blank-space-theme', savedTheme);
@@ -35,10 +36,20 @@ themePreference.addEventListener('change', applyTheme);
 applyTheme();
 themeToggle.hidden = false;
 
+const lite=document.documentElement.classList.contains('quiet');
+try{
+ if(localStorage.getItem('bs-visited')||lite||motionPreference.matches)document.querySelector('.page-loader').hidden=true;
+ localStorage.setItem('bs-visited','1');
+}catch{}
 let pausedByMember=false;
 try { pausedByMember=localStorage.getItem('blank-space-low-power')==='true'; } catch {}
-let wantsPlayback = !motionPreference.matches && !navigator.connection?.saveData && !pausedByMember;
-let loaderTimer;
+let wantsPlayback = !motionPreference.matches && !lite && !pausedByMember;
+let loaderTimer,onScreen=true;
+document.addEventListener('visibilitychange',updatePlayback);
+if ('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+  onScreen=entries[0].isIntersecting;
+  updatePlayback();
+}).observe(video);
 
 function hideLoader() {
   clearTimeout(loaderTimer);
@@ -46,7 +57,7 @@ function hideLoader() {
 }
 
 function updatePlayback() {
-  if (!wantsPlayback) {
+  if (!wantsPlayback || document.hidden || !onScreen) {
     video.pause();
     hideLoader();
     return;
@@ -61,7 +72,7 @@ function updatePlayback() {
 }
 
 function updateMotionLabel() {
-  motionToggle.textContent = video.paused ? 'Play background' : 'Pause background';
+  motionToggle.textContent = video.paused ? 'Play animation' : 'Pause animation';
 }
 
 video.addEventListener('playing', hideLoader);
@@ -78,13 +89,13 @@ motionToggle.addEventListener('click', () => {
   updatePlayback();
 });
 motionPreference.addEventListener('change', () => {
-  wantsPlayback = !motionPreference.matches && !navigator.connection?.saveData && !pausedByMember;
+  wantsPlayback = !motionPreference.matches && !lite && !pausedByMember;
   updatePlayback();
 });
 updateMotionLabel();
 motionToggle.hidden = false;
 updatePlayback();
-setTimeout(() => logo.classList.add('startup'), motionPreference.matches ? 0 : 1800);
+if(!lite)setTimeout(() => logo.classList.add('startup'), motionPreference.matches ? 0 : 1800);
 
 const marks = [logo, document.querySelector('.department-mark')];
 const markPaths = marks.map(mark => Array.from(mark.querySelectorAll('path')));
@@ -130,7 +141,7 @@ function selectDepartment(department, name) {
     button.setAttribute('aria-pressed', String(button.dataset.space === department));
   });
 
-  if (!motionPreference.matches && typeof logo.animate === 'function') {
+  if (!lite && !motionPreference.matches && typeof logo.animate === 'function') {
     marks.forEach(mark => {
       mark.getAnimations().forEach(animation => animation.cancel());
       mark.animate(
@@ -148,3 +159,15 @@ departmentButtons.forEach(button => {
 });
 brand.addEventListener('click', () => selectDepartment('home', 'Blank Space'));
 document.querySelector('.department-preview').hidden = false;
+
+const navMenu=document.querySelector('.mobile-nav');
+const header=document.querySelector('.site-header');
+function setOpen(show){
+ navMenu.setAttribute('aria-expanded',String(show));
+ navMenu.textContent=show?'Close':'Menu';
+ header.classList.toggle('open',show);
+}
+navMenu.hidden=false;
+navMenu.onclick=()=>setOpen(!header.classList.contains('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){setOpen(false);navMenu.focus();}});
+document.addEventListener('click',e=>{if(!header.contains(e.target)||e.target.closest('a'))setOpen(false);});

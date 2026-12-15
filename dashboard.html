@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <title>Dashboard · blank.space</title>
+    <link rel="icon" href="images/favicon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="supabase-config.js"></script>
+    <script defer src="mentions.js"></script><script defer src="artwork.js"></script>
+    <script defer src="preferences.js"></script>
+    <script type="module" src="dashboard.js"></script>
+  <link rel="stylesheet" href="mentions.css"></head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <aside id="rail">
+      <a class="wordmark" href="index.html"
+        ><img src="images/favicon.svg" width="30" height="30" alt="" />blank.space</a
+      >
+      <nav id="navigation" aria-label="Member navigation"></nav>
+      <div id="identity"></div>
+    </aside>
+    <div id="shell">
+      <header>
+        <button id="menu" aria-label="Navigation" aria-controls="rail" aria-expanded="false" hidden>
+          ☰
+        </button>
+        <form id="search">
+          <input
+            aria-label="Search members, courses, projects and ideas"
+            type="search"
+            placeholder="Search blank.space"
+            minlength="2"
+            maxlength="64"
+            required
+          /><button aria-label="Search" disabled>↵</button>
+        </form>
+        <div id="quick"></div>
+      </header>
+      <div id="status" role="status"></div>
+      <main id="main" tabindex="-1"><p>Opening your dashboard…</p></main>
+      <div id="player"></div>
+    </div>
+    <dialog id="modal">
+      <div></div>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+  </body>
+</html>
