@@ -1,1 +1,83 @@
 .hub{max-width:800px;margin:auto;padding:48px max(16px,4vw) 100px;color:#efedf3;overflow-wrap:anywhere}.hub h1{font-size:clamp(2.6rem,9vw,5rem);margin:.3em 0}.hub h2{font-size:1.6rem}.hub a{color:#e2cfff}.channels{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}.hub button,.hub input,.hub textarea,.hub select{font:inherit}.hub button{padding:10px 15px;min-height:44px;border:1px solid #56515f;border-radius:8px;background:#222028;color:#f8f7fa;cursor:pointer}.channels button[aria-pressed=true],.hub form button:first-of-type{background:#d5c3ed;color:#141018}.board,.hub dialog{border:1px solid #403b48;border-radius:16px;background:#17161c;padding:clamp(16px,4vw,32px);color:#f4eff9}.hub form,.hub label{display:grid;gap:8px}.hub form{gap:14px}.hub input,.hub textarea{width:100%;padding:12px;background:#0e0d12;color:white;border:1px solid #5a5361;border-radius:6px}.hub article{border-top:1px solid #403b48;padding:18px 0}.hub article p{white-space:pre-wrap;line-height:1.55}.hub article small{color:#cbc2d2}.hub article button{margin:5px 8px 0 0}.hub dialog{width:min(90vw,440px);margin:auto}.hub dialog::backdrop{background:#000a}.hub [hidden],[hidden]{display:none!important}.profile-card input[type=checkbox]{width:20px;height:20px}.profile-card .check{display:flex;gap:10px;align-items:center;min-height:44px}.hub #notice{min-height:1.5em}.hub nav{position:static}.hub article img{float:right;width:56px;height:56px;border-radius:12px}.hub time{display:block;margin:.5em 0}.profile-page nav{flex-wrap:wrap}.hub details{margin:1em 0}.hub summary{cursor:pointer;padding:12px 0}.hub details p{line-height:1.65}
+
+/* Community server */
+.server {background:#09090c;color-scheme:dark}
+.server .profile-header {padding:8px 3%;gap:6px}
+.server .profile-header img {display:block;width:34px;height:34px}
+.server .profile-header nav {gap:0}
+.server .profile-header nav a {padding:6px 9px;font-size:14px}
+.community.ready {max-width:none;width:100%;padding:0;margin:0;flex:1;display:flex;flex-direction:column;min-height:0}
+.server:has(.ready) {height:100dvh;overflow:hidden}
+.ready>h1,.ready>.profile-kicker,.ready #notice:empty {display:none}
+.ready #notice {margin:0;padding:8px 16px;background:#372958}
+#workspace {display:grid;grid-template-columns:clamp(265px,25vw,340px) minmax(0,1fr);flex:1;min-height:0}
+.community aside,.community .board {display:flex;flex-direction:column;min-height:0;min-width:0}
+.community aside {background:#101014;border-right:1px solid #29292e;padding:0 12px}
+.community aside h2,.community .bar {min-height:64px;display:flex;align-items:center;margin:0;padding:0 12px;font-size:21px}
+.community #search {background:#1b1b21;border:1px solid #313138;border-radius:12px}
+.community .channels {display:block;overflow:auto;margin:10px 0;flex:1}
+.channels h3 {font-size:13px;color:#9999a8;margin:20px 12px 6px;letter-spacing:.04em}
+.community .channels button {display:block;width:100%;background:none;border:none;text-align:left;color:#c3c3ce;white-space:pre-wrap}
+.community .channels button:hover {background:#212128}
+.community .channels button[aria-pressed=true] {background:#303039;color:white;font-weight:650}
+#identity {display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid #313138;color:white;text-decoration:none}
+.community .board {border:none;border-radius:0;padding:0;background:#09090c}
+.bar {border-bottom:1px solid #29292e;gap:12px}
+.bar #heading {font-size:19px;margin:0 8px;outline:none}
+#back {display:none}
+#feed {overflow:auto;flex:1;min-height:0;padding:0 clamp(14px,3vw,40px);overflow-anchor:none}
+#older {margin:15px auto;display:block}
+#items>p {color:#aaaab8;padding:24px 0}
+.day {display:flex;gap:12px;align-items:center;font-size:13px;color:#aaaab8;margin:22px 0 12px}
+.day:before,.day:after {content:'';background:#323238;flex:1;height:1px}
+.community .message {display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;border:0;padding:12px 0}
+.portrait {position:relative;display:inline-grid;place-items:center;width:44px;height:44px;flex:none;background:#35294c;color:#e2d3ff;border-radius:50%;font-size:23px;overflow:hidden}
+.community .portrait img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.message strong {color:#cbb3ff;font-size:16px;margin-right:10px}
+.community .message time {display:inline-block;color:#a4a4b0;font-size:12px;margin:0}
+.community .message p {margin:3px 0 0;line-height:1.45;color:#ededf1}
+.community .message details {margin:0;position:relative}
+.community .message summary {list-style:none;padding:5px;color:#9999ab;cursor:pointer}
+.message details[open] {display:flex;flex-direction:column}
+.community .message details button {display:block;margin:4px 0;padding:6px;font-size:13px}
+.community #compose {padding:16px;max-height:50%;overflow:auto;border-top:1px solid #28282e}
+.community .chat #compose {display:flex;align-items:center;margin:12px clamp(10px,2vw,28px) max(14px,env(safe-area-inset-bottom));padding:7px;background:#1d1d23;border:1px solid #34343d;border-radius:20px;gap:6px}
+.chat #body-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.chat #body {background:none;border:0;resize:none;line-height:1.4;field-sizing:content;max-height:20vh}
+.community #send {background:#6555eb;color:white;border:none;border-radius:14px;display:grid;place-items:center;padding:10px;min-width:44px}
+.community #send:disabled {opacity:.5}
+@media(max-width:720px){
+  #workspace {grid-template-columns:100%}
+  #workspace.inside aside,#workspace:not(.inside) .board {display:none}
+  #back {display:block;background:transparent;border:0;font-size:24px;padding:6px 10px}
+  .community .bar {min-height:54px;gap:0}
+  .community .message {grid-template-columns:38px minmax(0,1fr) auto;gap:9px}
+  .portrait {width:38px;height:38px}
+  .server .profile-header nav a {font-size:13px;padding:5px 7px}
+}
+@media(min-width:721px){
+  .server:has(.ready) {flex-direction:row}
+  .server:has(.ready) .profile-header {width:82px;flex:none;flex-direction:column;justify-content:flex-start;padding:17px 0;background:#060608;border-right:1px solid #24242a}
+  .server:has(.ready) .profile-header img {width:46px;height:46px;border-radius:15px}
+  .server:has(.ready) .profile-header nav {width:100%;flex-direction:column;margin-top:10px;gap:12px}
+  .server:has(.ready) .profile-header nav a {display:grid;justify-items:center;gap:5px;font-size:11px;padding:4px;color:#bdbcc9;background:none}
+  .server:has(.ready) nav a:before {content:'';width:44px;height:44px;border-radius:50%;background-color:#202026;background-position:center;background-size:21px;background-repeat:no-repeat}
+  .server:has(.ready) nav a:hover:before {border-radius:14px;background-color:#6555eb}
+  .server nav a[href="index.html"]:before {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M2 10L12 2L22 10V22H15V14H9V22H2Z'/%3E%3C/svg%3E")}
+  .server nav a[href="profile.html"]:before {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Ccircle cx='12' cy='7' r='5'/%3E%3Cpath d='M2 22Q2 14 12 14T22 22Z'/%3E%3C/svg%3E")}
+  .server nav a[href="guidelines.html"]:before {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='4' y='2' width='16' height='20' rx='3'/%3E%3Cpath d='M8 8H16M8 12H16M8 16H13'/%3E%3C/svg%3E")}
+  .community.ready {min-width:0}
+  .community .board {background:#16161b}
+  .community .chat #compose {background:#25252d}
+  .community .channels button {min-height:36px;padding:8px 12px}
+  .community .channels h3 {margin-top:15px}
+}
+
+.community .chat #compose {flex-wrap:wrap}
+.chat #body {flex:1;min-width:0}
+.community #attach {background:#393941;color:#f5f5fa;border:0;font-size:25px;border-radius:50%;padding:0;width:36px;min-height:36px}
+#preview {display:flex;align-items:flex-start;gap:6px;flex-basis:100%;padding:6px}
+#preview img {max-height:100px;max-width:70%;border-radius:10px}
+.community #discard {padding:0;width:38px;min-height:38px;font-size:22px}
+.attachment {display:block;width:min(100%,420px);height:clamp(150px,32vh,300px);margin-top:8px}
+.community article .attachment img {float:none;display:block;width:100%;height:100%;object-fit:contain;object-position:left center;border-radius:8px}
