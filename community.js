@@ -56,14 +56,41 @@ async function moderate(table,id,field,value) {
   status('Moderation change saved.');
 }
 let art=new Map();
+let portraitsEnabled=false;
+const portraitCache=new Map();
+
+async function loadPortraits(members) {
+  if (!portraitsEnabled || !members.length) return;
+  const ids=[...new Set(members.map(member=>member.id).filter(Boolean))];
+  try {
+    const keys=new Map();
+    for(let start=0;start<ids.length;start+=64) {
+      const {data,error}=await client.rpc('bs_community_portraits',{members:ids.slice(start,start+64)});
+      if(error) {
+        if(error.code==='PGRST202')portraitsEnabled=false;
+        return;
+      }
+      for(const [id,key] of Object.entries(data||{}))keys.set(id,key);
+    }
+    const now=Date.now();
+    const wanted=[...new Set(keys.values())];
+    const fresh=wanted.filter(key=>(portraitCache.get(key)?.until||0)<=now);
+    const loaded=await loadArtwork(client,fresh);
+    for(const key of fresh)portraitCache.set(key,{source:loaded.get(key),until:now+(loaded.has(key)?180000:30000)});
+    for(const member of members)member.equippedPortrait=portraitCache.get(keys.get(member.id))?.source;
+    for(const key of portraitCache.keys())if(portraitCache.size>96)portraitCache.delete(key);
+  } catch {
+    // The starter avatar remains available during a network or artwork failure.
+  }
+}
 function avatar(member) {
   const symbols={star:'✳',orbit:'◎',spark:'✦'};
   const icon=el('span',symbols[member?.avatar] || member?.username?.[0]?.toUpperCase() || '•');
   icon.className='portrait';
-  if(['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator'].includes(member?.avatar)){
+  if(member?.equippedPortrait || ['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator'].includes(member?.avatar)){
     const image=new Image();
     image.alt='';
-    image.src=art.get(member.avatar)||'images/avatars/'+member.avatar+'.png';
+    image.src=member.equippedPortrait||art.get(member.avatar)||'images/avatars/'+member.avatar+'.png';
     image.onerror=()=>image.remove();
     icon.append(image);
   }
@@ -240,6 +267,7 @@ async function load(mode='refresh') {
   let cards=[];
   if(current==='members') {
     const members=await query(client.from('bs_members').select('*').eq('discoverable',true).eq('suspended',false).order('username').limit(limit));
+    await loadPortraits(members);
     cards=members.map(memberCard);
   } else if(current==='admin') {
     const [reports,members]=await Promise.all([
@@ -261,6 +289,7 @@ async function load(mode='refresh') {
     const posts=await query(request.order('created_at',{ascending:false}).limit(limit));
     const ids=[...new Set(posts.map(p=>p.author))];
     const authors=ids.length?await query(client.from('bs_members').select('id,username,display_name,avatar,discoverable').in('id',ids)):[];
+    if(chat)await loadPortraits(authors);
     const names=new Map(authors.map(m=>[m.id,chat?m:'@'+m.username]));
     if(chat){
       const feed=$('#feed');
@@ -428,6 +457,7 @@ async function start() {
     $('#entry a[href*="safety"]').hidden=true;
   }
   const disabled=new Set((flags.data||[]).filter(f=>!f.enabled).map(f=>f.kind));
+  portraitsEnabled=!original&&flags.data?.some(x=>x.kind==='shop'&&x.enabled);
   if(!original)showTags=flags.data?.some(x=>x.kind==='mentions'&&x.enabled);
   if(showTags&&!original){
     canDirect=(await query(client.rpc('bs_tags',{action:'options',p:{}}))).directed;
@@ -450,6 +480,8 @@ async function start() {
     if(['chat','code','project'].includes(key)) $('.channels').append(el('h3',key==='chat'?'Community chat':key==='code'?'Spaces':'Boards & members'));
     const node=button((Object.hasOwn(chats,key)?'#  ':'')+label,()=>openBoard(key)); node.dataset.key=key; $('.channels').append(node);
   }
+  member.id=self;
+  await loadPortraits([member]);
   $('#identity').append(avatar(member),el('strong','@'+member.username));
   $('.community').classList.add('ready');
   $('#entry').hidden=true; $('#workspace').hidden=false;
