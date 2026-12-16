@@ -35,6 +35,7 @@ const pages = {
   departments: 'Departments',
   learning: 'Learning',
   community: 'Community',
+  voice: 'Voice',
   mentions: '@ Mentions',
   idea: 'Idea Lab',
   project: 'Projects',
@@ -56,11 +57,12 @@ const pages = {
 };
 const sections = [
   ['Discover', 'home', 'explore', 'departments', 'learning'],
-  ['Together', 'community', 'mentions', 'idea', 'project', 'event', 'suggestion'],
+  ['Together', 'community', 'voice', 'mentions', 'idea', 'project', 'event', 'suggestion'],
   ['Collection', 'play', 'shop', 'inventory', 'rankings', 'radio'],
   ['Account', 'announcement', 'settings', 'safety', 'admin'],
 ];
 const gate = { inventory: 'shop', community: 'chat' };
+let voice;
 const spaces = Object.assign(Object.create(null), {
   'Code Space': 'code',
   'Game Development': 'development',
@@ -100,7 +102,7 @@ const main = $('main'),
   search = $('#search');
 const route = (key) => (key === 'community' ? 'community.html' : '#' + key);
 const available = (key) =>
-  Object.hasOwn(pages, key) && (key === 'admin' ? !!state.role : state.features[gate[key] || key] !== false);
+  Object.hasOwn(pages, key) && (key === 'admin' ? !!state.role : key === 'voice' ? Boolean(voice && state.features.voice_private) : state.features[gate[key] || key] !== false);
 const jump = (key) => link(pages[key], route(key));
 const profile = () => link('Edit profile', 'profile.html');
 const rankOf = (s) => s.ranks.filter((r) => r.level <= 1 + Math.floor(s.wallet.earned / 100)).at(-1);
@@ -1404,9 +1406,15 @@ async function memberProfile(subject) {
         cluster(...(activity.achievements || []).map((k) => pill(achievements[k] || k))),
       ),
     );
+  const voiceEligible = subject !== user && voice && state.features.voice_private &&
+    await call('voice','eligible',{handle:m.username}).catch(()=>false);
   if (subject !== user)
     view.append(
       cluster(
+        voiceEligible && btn('Start voice call', async () => {
+          $('#modal').close();
+          await voice.invite(m.username);
+        }),
         btn('Report account', () => report(undefined, subject)),
         btn('Block member', async () => {
           if (confirm('Hide this member and their posts?')) {
@@ -1517,7 +1525,8 @@ const views = {
   alerts,
   mentions: inbox,
   radio,
-  admin: async () => (await import('./management.js')).management(context()),
+  voice: () => voice.open(),
+  admin: async () => (await import('./management.js?v=voice-pilot-1')).management(context()),
   play: async () => (await import('./play.js')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.
@@ -1639,6 +1648,10 @@ async function start() {
   if(support.error)throw new Error('Unable to verify site features');
   if (!member.suspended) {
     await refresh();
+    if (state.adult && state.features.voice_private) {
+      const {voiceController}=await import('./voice.js');
+      voice=voiceController({db,call,root:$('#voice-panel'),user});
+    }
     art = await loadArtwork(db, [
       'logo',
       'bits',

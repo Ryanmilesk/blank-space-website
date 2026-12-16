@@ -1,0 +1,433 @@
+import { btn, card, cluster, el, field, form, h, link, stack, txt, when } from './ui.js';
+
+export function relayDescription(description, expected) {
+  if (description?.type !== expected || typeof description.sdp !== 'string' || description.sdp.length > 14000) {
+    throw new Error('Invalid voice connection description.');
+  }
+  const lines = description.sdp.split(/\r?\n/);
+  if (lines.some(line => /^m=(?!audio )/.test(line))) throw new Error('The call only supports audio.');
+  const safe = lines.filter(line => !line.startsWith('a=remote-candidates:') &&
+    (!line.startsWith('a=candidate:') || /(?:^| )typ relay(?: |$)/i.test(line)));
+  if (!safe.some(line => line.startsWith('a=candidate:'))) throw new Error('No relay candidate. Check your connection.');
+  return { type:expected, sdp:safe.map(line => {
+    if (line.startsWith('a=candidate:')) return line.replace(/ raddr \S+(?: rport \d+)?/ig,' raddr 0.0.0.0 rport 0');
+    if (line.startsWith('c=')) return 'c=IN IP4 0.0.0.0';
+    if (line.startsWith('o=')) return line.replace(/ IN IP[46] \S+$/,' IN IP4 0.0.0.0');
+    if (line.startsWith('a=rtcp:')) return line.replace(/ IN IP[46] \S+$/,' IN IP4 0.0.0.0');
+    return line;
+  }).join('\r\n') };
+}
+
+async function gathered(peer) {
+  if (peer.iceGatheringState === 'complete') return;
+  await new Promise((resolve,reject) => {
+    const finish = (error) => {
+      clearTimeout(timer);
+      peer.removeEventListener('icegatheringstatechange', check);
+      if (error) reject(error); else resolve();
+    };
+    const check = () => { if (peer.iceGatheringState === 'complete') finish(); };
+    const timer = setTimeout(() => finish(new Error('The voice relay took too long to connect.')), 10000);
+    peer.addEventListener('icegatheringstatechange',check);
+    check();
+  });
+}
+
+// This controller stays alive across hash navigation in the dashboard.
+export function voiceController({ db, call, root }) {
+  const pane = card();
+  pane.className = 'voice-pane';
+  const media = el('audio');
+  media.autoplay = true;
+  media.playsInline = true;
+  media.hidden = true;
+  root.append(pane,media);
+  const info = txt('');
+  info.setAttribute('role','status');
+  const status = txt('');
+  status.setAttribute('role','status');
+  let list = { calls:[], incoming:false };
+  let view, session, peer, room, stream, checkTimer, signalTimer, deadline, lastOk = Date.now();
+  let muted=false, deafened=false, push=false, pressed=false, expanded=false, busy=false;
+  let selectedDevice='', lastStatus='', phase='', stopped=false;
+  let lowBandwidth=false, speakerThreshold=45, recentQuality='';
+  let meterContext, meter, speakerNode, meterTimer, micTestStop;
+  function audioRate() {
+    const sender=peer?.getSenders?.().find(sender=>sender.track?.kind==='audio');
+    const params=sender?.getParameters();
+    if(params?.encodings?.length) {
+      params.encodings[0].maxBitrate=lowBandwidth?16000:24000;
+      sender.setParameters(params).catch(()=>{});
+    }
+  }
+  function attachMeter(incoming) {
+    const Audio=window.AudioContext || window.webkitAudioContext;
+    if (!Audio || document.documentElement.classList.contains('lite')) return;
+    try {
+      meterContext ||= new Audio();
+      meterContext.resume().catch(()=>{});
+      speakerNode?.disconnect();
+      speakerNode=meterContext.createMediaStreamSource(incoming);
+      meter=meterContext.createAnalyser();
+      speakerNode.connect(meter);
+      const samples=new Uint8Array(meter.fftSize);
+      clearInterval(meterTimer);
+      meterTimer=setInterval(()=>{
+        if (!meter || document.hidden) return;
+        meter.getByteTimeDomainData(samples);
+        const power=samples.reduce((sum,n)=>sum+Math.pow((n-128)/128,2),0)/samples.length;
+        pane.dataset.speaking=String(!deafened && Math.sqrt(power) > (speakerThreshold+5)/1000);
+      },200);
+    } catch { /* Meter support is optional. Playback is independent. */ }
+  }
+
+  function reason(error, fallback) {
+    return error?.name === 'NotAllowedError' ? 'Microphone access was denied. Allow it in your browser’s site settings and reconnect.' :
+      error?.publicMessage || fallback;
+  }
+  function setStatus(message) {
+    lastStatus=message;
+    status.textContent=message;
+  }
+  function trackState() {
+    stream?.getAudioTracks().forEach(track => { track.enabled = !muted && (!push || pressed); });
+  }
+  function savePress(active) {
+    pressed=active;
+    trackState();
+  }
+  function stopMedia() {
+    clearInterval(signalTimer);
+    clearTimeout(deadline);
+    clearInterval(meterTimer);
+    speakerNode?.disconnect();
+    meterContext?.close().catch(()=>{});
+    meterContext=meter=speakerNode=null;
+    delete pane.dataset.speaking;
+    recentQuality='';
+    window.removeEventListener('blur',releasePress);
+    peer?.close();
+    if (room) db.removeChannel(room).catch(()=>{});
+    stream?.getTracks().forEach(track => track.stop());
+    media.srcObject=null;
+    peer=room=stream=null;
+    session=null;
+    muted=deafened=push=pressed=false;
+    phase='';
+  }
+  function releasePress() { savePress(false); }
+  function renderPane() {
+    const active = list.calls.find(row => ['ringing','accepted'].includes(row.status));
+    pane.hidden=!active && !lastStatus;
+    const contents = [];
+    if (active) {
+      const label = active.handle ? '@'+active.handle : 'Voice call';
+      contents.push(h(active.status==='ringing' ? (active.outgoing ? 'Calling '+label : 'Incoming call from '+label) : 'Voice · '+label));
+      if (active.status==='ringing') {
+        contents.push(cluster(
+          !active.outgoing && btn('Accept',()=>act('accept',{id:active.id}),'primary'),
+          btn(active.outgoing?'Cancel':'Decline',()=>act(active.outgoing?'end':'decline',{id:active.id})),
+        ));
+      } else {
+        const minutes = Math.max(0, Math.floor((Date.now()-Date.parse(active.accepted_at))/1000));
+        const duration=txt(phase==='connected' ? 'Connected · '+Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0') : 'Call accepted');
+        duration.dataset.voiceDuration='';
+        contents.push(duration);
+        const quality=txt(recentQuality);
+        quality.dataset.voiceQuality='';
+        contents.push(quality);
+        if (!stream) contents.push(btn('Connect microphone',()=>connect(active),'primary'));
+        else {
+          contents.push(cluster(
+            btn(muted?'Unmute':'Mute',()=>{muted=!muted;trackState();renderPane()}),
+            btn(deafened?'Undeafen':'Deafen',()=>{deafened=!deafened;media.muted=deafened;renderPane()}),
+            btn(expanded?'Hide controls':'Expand controls',()=>{expanded=!expanded;renderPane()}),
+          ));
+          if(expanded) contents.push(controls());
+        }
+        contents.push(btn('End call',()=>act('end',{id:active.id})));
+      }
+    }
+    pane.replaceChildren(...contents,status);
+  }
+  function controls() {
+    const volume = field('volume','Participant volume','range',String(Math.round(media.volume*100)));
+    volume.lastChild.addEventListener('input', e=>{media.volume=Number(e.target.value)/100});
+    const startAudio=btn('Play call sound',async()=>{try{await media.play()}catch{setStatus('Your browser blocked playback. Check audio permissions.')}});
+    const ptt=btn('Hold to talk',()=>{});
+    ptt.disabled=!push;
+    ptt.onpointerdown=e=>{ptt.setPointerCapture(e.pointerId);savePress(true)};
+    ptt.onpointerup=ptt.onpointercancel=releasePress;
+    ptt.onblur=releasePress;
+    ptt.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();savePress(true)}};
+    ptt.onkeyup=e=>{if(e.code==='Space'){e.preventDefault();releasePress()}};
+    const toggle=field('ptt','Push to talk','checkbox',push);
+    toggle.onchange=()=>{push=toggle.lastChild.checked;releasePress();ptt.disabled=!push};
+    const bandwidth=field('low_bandwidth','Low bandwidth audio','checkbox',lowBandwidth);
+    bandwidth.onchange=()=>{lowBandwidth=bandwidth.lastChild.checked;audioRate()};
+    const sensitivity=field('sensitivity','Speaking indicator threshold','range',String(speakerThreshold));
+    sensitivity.lastChild.oninput=()=>{speakerThreshold=Number(sensitivity.lastChild.value)};
+    const chooseOutput=typeof media.setSinkId==='function' && typeof navigator.mediaDevices?.selectAudioOutput==='function'
+      && btn('Choose audio output',async()=>{
+        try {
+          const output=await navigator.mediaDevices.selectAudioOutput();
+          await media.setSinkId(output.deviceId);
+        } catch {
+          setStatus('Audio output selection is unavailable. Use your device settings.');
+        }
+      });
+    return stack(volume,toggle,ptt,bandwidth,sensitivity,chooseOutput,startAudio);
+  }
+  async function act(action,data) {
+    setStatus('');
+    try {
+      if (action==='end') stopMedia();
+      await call('voice',action,data);
+      await poll(true);
+    } catch(error) {
+      setStatus(reason(error,'Voice request unavailable. Check your connection.'));
+      renderPane();
+    }
+  }
+  async function poll(force=false) {
+    if (stopped || (busy && !force)) return;
+    busy=true;
+    try {
+      const next=await call('voice','list');
+      if (stopped) return;
+      if(next.calls.some(c=>c.status==='ringing' && !c.outgoing) &&
+         !list.calls.some(c=>c.status==='ringing' && !c.outgoing)) {
+        info.textContent='Incoming voice call. Review it in the call panel.';
+      }
+      const changed=JSON.stringify(list)!==JSON.stringify(next);
+      list=next;
+      lastOk=Date.now();
+      if (session && !list.calls.some(c=>c.id===session && c.status==='accepted')) stopMedia();
+      const currentCall=next.calls.find(c=>c.id===session && c.status==='accepted');
+      const timer=pane.querySelector('[data-voice-duration]');
+      if (timer && currentCall && phase==='connected') {
+        const elapsed=Math.max(0,Math.floor((Date.now()-Date.parse(currentCall.accepted_at))/1000));
+        timer.textContent='Connected · '+Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0');
+      }
+      if (peer?.connectionState==='connected' && typeof peer.getStats==='function') {
+        const stats=await peer.getStats().catch(()=>null);
+        let rtt;
+        stats?.forEach(row=>{if(row.type==='candidate-pair' && row.nominated)rtt=row.currentRoundTripTime});
+        recentQuality=Number.isFinite(rtt) ? 'Relay round trip · '+Math.round(rtt*1000)+' ms' : '';
+        const quality=pane.querySelector('[data-voice-quality]');
+        if (quality) quality.textContent=recentQuality;
+      }
+      if (changed || force) {
+        renderPane();
+        if (view?.isConnected) renderView();
+      }
+    } catch(error) {
+      if(session && Date.now()-lastOk>=10000) {
+        stopMedia();
+        setStatus('Call ended because its connection or authorization could not be checked.');
+        renderPane();
+      }
+      if(force) throw error;
+    } finally { busy=false; }
+  }
+
+  async function connect(active) {
+    if (session || stopped) return;
+    session=active.id;
+    deadline=setTimeout(()=>{
+      stopMedia();
+      setStatus('This five-minute voice call has ended.');
+      renderPane();
+    },Math.max(0,Date.parse(active.expires_at)-Date.now()));
+    const current=()=>session===active.id && !stopped;
+    setStatus('Checking relay access…');
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection)
+        throw new Error('Unsupported browser');
+      const capture=await navigator.mediaDevices.getUserMedia({audio:{
+        echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,
+        ...(selectedDevice?{deviceId:{exact:selectedDevice}}:{}),
+      },video:false});
+      if (!current()) { capture.getTracks().forEach(t=>t.stop());return; }
+      stream=capture;
+      trackState();
+      const grant=await db.functions.invoke('voice-turn',{body:{id:active.id}});
+      if (!current()) return;
+      if (grant.error || !grant.data?.iceServers?.length) throw new Error('Relay unavailable');
+      if (!grant.data.iceServers.every(server=>Array.isArray(server.urls) && server.urls.length &&
+        server.urls.every(url=>typeof url==='string' && /^turns?:/i.test(url))))
+        throw new Error('Invalid relay response');
+      peer=new RTCPeerConnection({iceServers:grant.data.iceServers,iceTransportPolicy:'relay'});
+      for(const track of stream.getAudioTracks()) peer.addTrack(track,stream);
+      audioRate();
+      peer.ontrack=e=>{
+        media.srcObject=e.streams[0] || new MediaStream([e.track]);
+        attachMeter(media.srcObject);
+        media.muted=deafened;
+        media.play().catch(()=>{setStatus('Tap Play call sound under Expand controls.');renderPane()});
+      };
+      peer.onconnectionstatechange=()=>{
+        if(!current())return;
+        phase=peer.connectionState;
+        setStatus({connected:'',disconnected:'Connection interrupted. Waiting for audio to return.',
+          failed:'Voice connection failed. End this call and try again.',connecting:'Connecting audio…'}[phase]||'');
+        renderPane();
+      };
+      const sessionPeer=peer;
+      const {data:{session:authSession}}=await db.auth.getSession();
+      if(!current() || !authSession) return;
+      await db.realtime.setAuth(authSession.access_token);
+      if(!current())return;
+      const topic = db.channel('voice:'+active.id,{config:{private:true,broadcast:{self:false,ack:true}}});
+      room=topic;
+      const signal=async (event,payload={})=>{
+        if(!current())return;
+        const outcome=await topic.send({type:'broadcast',event,payload});
+        if(outcome!=='ok' && current())setStatus('Waiting for a voice signaling connection…');
+      };
+      let negotiating=false, queuedAnswer;
+      async function received(action,payload) {
+        if (!current()) return;
+        if (negotiating) {
+          if (active.outgoing && action==='answer' && !sessionPeer.remoteDescription) queuedAnswer=payload;
+          return;
+        }
+        negotiating=true;
+        try {
+          if (active.outgoing && action==='ready' && !sessionPeer.remoteDescription) {
+            if(!sessionPeer.localDescription){
+              await sessionPeer.setLocalDescription(await sessionPeer.createOffer());
+              await gathered(sessionPeer);
+            }
+            await signal('offer',relayDescription(sessionPeer.localDescription,'offer'));
+          } else if (!active.outgoing && action==='offer') {
+            if (!sessionPeer.remoteDescription) {
+              await sessionPeer.setRemoteDescription(relayDescription(payload,'offer'));
+              await sessionPeer.setLocalDescription(await sessionPeer.createAnswer());
+              await gathered(sessionPeer);
+            }
+            await signal('answer',relayDescription(sessionPeer.localDescription,'answer'));
+          } else if (active.outgoing && action==='answer' && sessionPeer.localDescription && !sessionPeer.remoteDescription) {
+            await sessionPeer.setRemoteDescription(relayDescription(payload,'answer'));
+          }
+        } catch {
+          if (current()) setStatus('Could not establish a relay-only audio link. End the call and try again.');
+        } finally {
+          negotiating=false;
+          if (queuedAnswer) {
+            const answer=queuedAnswer;
+            queuedAnswer=null;
+            await received('answer',answer);
+          }
+        }
+      }
+      for(const event of ['ready','offer','answer'])topic.on('broadcast',{event},({payload})=>received(event,payload));
+      topic.subscribe(state=>{
+        if(!current())return;
+        if(state==='SUBSCRIBED'&&!active.outgoing){
+          clearInterval(signalTimer);
+          signal('ready').catch(()=>{});
+          signalTimer=setInterval(()=>{
+            if (sessionPeer.connectionState==='connected') clearInterval(signalTimer);
+            else signal('ready').catch(()=>{});
+          },2500);
+        }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(state)){
+          setStatus('Private signaling is unavailable. End the call and retry.');
+        }
+      });
+      window.addEventListener('blur',releasePress);
+      setStatus('Waiting for the other microphone…');
+      renderPane();
+    } catch(error) {
+      if (!current()) return;
+      stopMedia();
+      setStatus(reason(error,'Could not connect to the voice relay. End this call and start another.'));
+      renderPane();
+    }
+  }
+
+  async function micTest() {
+    if(!navigator.mediaDevices?.getUserMedia){setStatus('Microphone access requires a supported browser on HTTPS.');renderPane();return;}
+    const device=await navigator.mediaDevices.getUserMedia({audio:true,video:false}).catch(error=>{
+      setStatus(reason(error,'This browser could not open a microphone.'));
+      renderPane();
+      return null;
+    });
+    if(!device)return;
+    const choices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]);
+    micTestStop?.();
+    setStatus('Microphone permission granted. No audio was sent.');
+    const Audio=window.AudioContext || window.webkitAudioContext;
+    let localContext, localSource, interval;
+    function finish(){
+      clearInterval(interval);
+      localSource?.disconnect();
+      localContext?.close().catch(()=>{});
+      device.getTracks().forEach(t=>t.stop());
+      micTestStop=null;
+    }
+    micTestStop=finish;
+    const level=el('meter');
+    level.min=0;level.max=100;level.value=0;
+    level.setAttribute('aria-label','Microphone signal level');
+    if(Audio && view?.isConnected){
+      try {
+        localContext=new Audio();
+        localContext.resume().catch(()=>{});
+        localSource=localContext.createMediaStreamSource(device);
+        const analyzer=localContext.createAnalyser();
+        localSource.connect(analyzer);
+        const samples=new Uint8Array(analyzer.fftSize);
+        const until=Date.now()+4000;
+        view.append(txt('Speak now to check your microphone level.'),level);
+        interval=setInterval(()=>{
+          if(Date.now()>until || !level.isConnected){finish();return;}
+          analyzer.getByteTimeDomainData(samples);
+          level.value=Math.min(100,samples.reduce((peak,n)=>Math.max(peak,Math.abs(n-128)),0));
+        },125);
+      } catch { finish(); }
+    } else finish();
+    renderPane();
+    if(view?.isConnected){
+      const mic=field('microphone','Microphone', [['','Default'],...choices.filter(d=>d.kind==='audioinput')
+        .map((d,i)=>[d.deviceId,d.label||'Microphone '+(i+1)])],selectedDevice,false);
+      mic.onchange=()=>{selectedDevice=mic.lastChild.value};
+      view.append(mic);
+    }
+  }
+  function renderView() {
+    const set=field('incoming','Allow eligible adults to call me','checkbox',list.incoming);
+    view.replaceChildren(card(h('Voice settings'),form([set],'Save voice settings',p=>act('preferences',p)),
+      btn('Test microphone permission',micTest),info),
+    card(h('Private call history'), ...(list.calls.length ? list.calls.map(row=>card(
+      txt((row.outgoing?'Outgoing':'Incoming')+(row.handle?' · @'+row.handle:'')+' · '+row.status),
+      txt(when(row.created_at)),
+      form([field('reason','Report this call','textarea')],'Send private report',
+        p=>act('report',{id:row.id,reason:p.reason})),
+    )) : [txt('No recent calls.')])));
+  }
+  async function open() {
+    view=stack();
+    try { await poll(true);renderView(); }
+    catch(error) {view.replaceChildren(card(txt(reason(error,'Voice settings are unavailable.'))));}
+    return view;
+  }
+  function invite(handle) { return act('invite',{handle}); }
+  checkTimer=setInterval(()=>poll(),4000);
+  const onOffline=()=>{
+    if(!session)return;
+    stopMedia();
+    setStatus('Connection lost. Start a new call when you are back online.');
+    renderPane();
+  };
+  window.addEventListener('offline',onOffline);
+  window.addEventListener('pagehide',()=>{
+    stopped=true;
+    clearInterval(checkTimer);
+    micTestStop?.();
+    stopMedia();
+    window.removeEventListener('offline',onOffline);
+  },{once:true});
+  poll();
+  return { open,invite,link:()=>link('Voice settings','#voice') };
+}

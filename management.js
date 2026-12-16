@@ -33,6 +33,38 @@ export async function management(ctx) {
     const reason = prompt('Reason for this action (3–500 characters)')?.trim();
     if (reason) return change('safety', action, { id, reason, hours: 24 }, 'Decision recorded');
   };
+  if (admin && Object.hasOwn(state.features,'voice_private')) {
+    const voice = await call('voice','admin');
+    const roomForm = (room={}) => form([
+      field('title','Voice room name','text',room.title),
+      field('visibility','Access',[['public','Public'],['department','Department'],['invitation','Invitation only']],room.visibility),
+      field('department','Department for department rooms',[['','None'],...state.spaces.map(s=>[s.slug,s.name])],room.department||'',false),
+      field('capacity','Participant limit (2–8)','number',room.capacity||8),
+    ],room.id?'Save room draft':'Create room draft',p=>change('voice','room_save',{
+      ...p,id:room.id,department:p.visibility==='department'?p.department:'',
+    },'Voice room draft saved'));
+
+    root.append(details('Voice management',
+      txt(voice.enabled ? 'Private calling enabled' : 'Private calling disabled'),
+      txt(voice.active+' accepted calls in progress · '+voice.daily+' accepted today'),
+      voice.limits.warning_calls > 0 && voice.daily >= voice.limits.warning_calls && txt('Voice is approaching its daily reservation limit.'),
+      founder && form([
+        field('concurrent','Concurrent calls (0–8)','number',voice.limits.concurrent),
+        field('daily','Daily accepted calls (0–48)','number',voice.limits.daily_calls),
+        field('warning','Warn at this many calls','number',voice.limits.warning_calls),
+      ],'Save voice limits',p=>change('voice','limits',p,'Voice limits saved')),
+      founder && link('Voice feature switch','centre.html'),
+      details('Room drafts',
+        txt('Prepare room names and limits. Joining stays unavailable until an approved media server is configured.'),
+        roomForm(), ...voice.rooms.map(room=>details(room.title,roomForm(room),
+          btn('Archive draft',()=>change('voice','room_archive',{id:room.id},'Draft archived'))))),
+      ...voice.reports.map(r=>card(h('@'+r.member),txt(r.reason),txt('Report by @'+r.reporter),
+        form([field('hours','Restriction hours','number',24),field('reason','Reason for restriction')],
+          'Restrict voice',p=>change('voice','restrict',{...p,id:r.subject},'Voice access restricted')),
+        btn('Resolve report',()=>change('voice','resolve',{id:r.id},'Voice report resolved')))),
+      btn('Remove expired call history',()=>change('voice','prune',{},'Old call history pruned')),
+    ));
+  }
   const schedule = () => [
     field('starts', 'Publish from · local time', 'datetime-local', '', false),
     field('ends', 'End · optional', 'datetime-local', '', false),

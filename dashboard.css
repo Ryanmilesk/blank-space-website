@@ -683,3 +683,19 @@ main:has(.seasonal) .feature {border-color:var(--accent)}
 .sudoku-board .block-right { border-right: 2px solid var(--dim); }
 .sudoku-board .block-bottom { border-bottom: 2px solid var(--dim); }
 .sudoku-board input[aria-invalid] { border: 2px dashed #eb826d; }
+
+#voice-panel:empty, #voice-panel [hidden] { display: none; }
+#voice-panel {
+  position: fixed;
+  z-index: 20;
+  width: min(22rem, calc(100% - 1.25rem));
+  bottom: max(.65rem, env(safe-area-inset-bottom));
+  right: .65rem;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+.voice-pane { border-color: var(--accent); box-shadow: 0 8px 35px #0006; }
+.voice-pane h2 { font-size: 1.05rem; }
+.voice-pane button { min-height: 42px; }
+.voice-pane p:empty { display: none; }
+.voice-pane[data-speaking="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }

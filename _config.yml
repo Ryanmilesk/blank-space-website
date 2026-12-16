@@ -1,6 +1,7 @@
 # GitHub Pages hosts only the site. Keep database and development files out of its build.
 exclude:
   - supabase/migrations
+  - supabase/functions
   - tests
   - scripts
   - node_modules

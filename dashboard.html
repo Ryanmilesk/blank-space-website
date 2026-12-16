@@ -8,13 +8,13 @@
     <link rel="icon" href="images/favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="tokens.css" />
-    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="dashboard.css?v=voice-pilot-1" />
     <link rel="stylesheet" href="profile-cosmetics.css" />
     <script defer src="preferences.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="supabase-config.js"></script>
     <script defer src="mentions.js"></script><script defer src="artwork.js"></script>
-    <script type="module" src="dashboard.js"></script>
+    <script type="module" src="dashboard.js?v=voice-pilot-1"></script>
     <link rel="stylesheet" href="mentions.css">
     <link rel="stylesheet" href="loading.css">
   </head>
@@ -47,6 +47,7 @@
       <div id="status" role="status"></div>
       <main id="main" tabindex="-1"><span class="scene-loader" role="status">Opening your dashboard…</span></main>
       <div id="player"></div>
+      <aside id="voice-panel" aria-label="Voice call"></aside>
     </div>
     <dialog id="modal">
       <div></div>
