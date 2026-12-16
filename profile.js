@@ -87,6 +87,12 @@ function updatePreview() {
   } else {
     portrait.textContent = selectedAvatar.symbol;
   }
+  const pieces = cosmeticProfilePieces(wearable);
+  const wrapper = document.querySelector('#profile-cosmetic-avatar');
+  const showcase = document.querySelector('#profile-cosmetic-showcase');
+  wrapper.replaceChildren(portrait, ...pieces.filter(i => i.alt === ''));
+  showcase.replaceChildren(...pieces.filter(i => i.alt !== ''));
+  showcase.hidden = showcase.childElementCount === 0;
   cover.style.backgroundImage = wearable.banner?'url("'+wearable.banner+'")':selectedCover.image
     ? `url("${selectedCover.image}")`
     : selectedCover.background;

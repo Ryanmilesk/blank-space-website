@@ -1,0 +1,31 @@
+.profile-cosmetic-avatar { position: relative; display: inline-grid; place-items: center; isolation: isolate; }
+.profile-cosmetic-avatar > .profile-portrait { margin-bottom: 0; }
+.profile-cosmetic-avatar > .profile-cosmetic-decoration,
+.profile-cosmetic-avatar > .profile-cosmetic-effect {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 125%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+.profile-cosmetic-avatar > .profile-portrait ~ .profile-cosmetic { top: calc(50% - 22px); }
+.profile-cosmetic-avatar > .profile-cosmetic-effect { opacity: .8; z-index: -1; width: 150%; }
+.profile-cosmetic-showcase { display: flex; flex-wrap: wrap; gap: .35rem; }
+.profile-cosmetic-showcase .profile-cosmetic, .fit-body .profile-cosmetic, #modal .profile-cosmetic {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0;
+  object-fit: contain;
+}
+.fit-body .profile-cosmetic-avatar > .profile-cosmetic { width: 125%; height: auto; border-radius: 0; background: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite, .quiet) .profile-cosmetic-effect { animation: profile-cosmetic-drift 4s ease-in-out infinite; }
+}
+@keyframes profile-cosmetic-drift {
+  50% { transform: translateY(-5px) rotate(3deg); }
+}

@@ -1,3 +1,4 @@
+import { mergeGrid, sudoku } from './puzzle-games.js';
 import { concernButton } from './concerns.js';
 import { challenge, pairs } from './challenges.js';
 import { Chess } from './vendor/chess.js';
@@ -298,6 +299,10 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
       ),
     );
   menu.append(
+    card(label('Local · Solo'), h('Sudoku'), txt('Complete a nine-by-nine number puzzle.'),
+      btn('Play Sudoku', () => sudoku(show, back))),
+    card(label('Local · Solo'), h('Merge Grid'), txt('Combine matching tiles and make 192 in 30 moves.'),
+      btn('Play Merge Grid', () => mergeGrid(show, back))),
     card(
       custom('chess', 100),
       label('Local · Two players'),

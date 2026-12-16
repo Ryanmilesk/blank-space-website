@@ -46,3 +46,20 @@ function styleName(node, item) {
   node.style.borderRadius = '.45rem';
   node.style.padding = '.18em .4em';
 }
+
+// The portrait stays readable and interactive beneath its decorative art.
+const profileCosmeticTypes = {
+  decoration: 'Avatar decoration', effect: 'Profile effect', sticker: 'Profile sticker',
+  companion: 'Profile companion', collectible: 'Displayed collectible',
+};
+function cosmeticProfilePieces(artwork) {
+  return Object.entries(profileCosmeticTypes).flatMap(([kind, label]) => {
+    const source = artwork[kind];
+    if (!source) return [];
+    const art = new Image(96, 96);
+    art.className = 'profile-cosmetic profile-cosmetic-' + kind;
+    art.alt = kind === 'decoration' || kind === 'effect' ? '' : label;
+    art.src = source;
+    return [art];
+  });
+}

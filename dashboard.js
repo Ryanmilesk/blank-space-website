@@ -1,3 +1,4 @@
+import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {
   $,
@@ -442,11 +443,15 @@ function departments() {
     }),
   );
 }
-function explore() {
-  return grid(
+async function explore() {
+  const culture = state.features.shop_collections && state.features.culture_shop ? await call('culture', 'get') : null;
+  return stack(
+    culture && interestPanel(culture, change, state.spaces, state.features.chat, id => { focusId = id; }),
+    grid(
     ...Object.entries(pages)
       .filter(([k]) => !['home', 'search', 'explore'].includes(k) && available(k))
       .map(([k]) => card(jump(k))),
+    ),
   );
 }
 function tutorial() {
@@ -566,8 +571,8 @@ function rarityLabel(key) {
   if (tier) node.style.borderLeft = '5px solid ' + tier.color;
   return node;
 }
-function preview(i) {
-  const source = cosmeticSource(i, art);
+function preview(i, artwork = art) {
+  const source = cosmeticSource(i, artwork);
   const artPanel = group(
     'art ' + i.slot,
     source
@@ -581,39 +586,226 @@ function preview(i) {
               : { badge: '✦', border: '◈', theme: '◒' }[i.slot],
         ),
   );
+  artPanel.querySelector('img')?.setAttribute('loading', 'lazy');
   artPanel.style.setProperty('--hue', hues[i.design]);
   return artPanel;
 }
-function catalogue() {
+const cosmeticCategories = {
+  portrait: 'Avatar', banner: 'Banner', border: 'Border', name: 'Username style',
+  title: 'Title', badge: 'Badge', theme: 'Theme', ...profileCosmeticTypes,
+};
+const initialShopCategory = new URLSearchParams(location.search).get('shop_category');
+let shopSection = initialShopCategory ? 'Decorations' : 'Featured', shopCollection = 'All';
+let shopCategory = initialShopCategory || 'All';
+async function catalogue() {
   const free = founderShopping();
-  const inventory = page === 'inventory',
-    items = state.shop.filter((i) => (inventory ? i.serial : i.available)),
-    list = grid();
-  const slot = field('category', 'Category', ['All', ...new Set(items.map((i) => i.slot))]),
-    rarity = field('rarity', 'Rarity', [
-      'All',
-      ...[...new Set(items.map((i) => i.rarity))].map((k) => [k, state.rarities[k]?.label || k]),
-    ]);
+  const inventory = page === 'inventory';
+  const items = state.shop.filter((i) => inventory ? i.serial : i.available);
+  const collections = state.features.shop_collections ? await call('shop_groups', 'list') : [];
+  const culture = !inventory && state.features.shop_collections && state.features.culture_shop ? await call('culture', 'get') : null;
+  const memberTopics = new Set((culture?.topics || [])
+    .filter(t => culture.preferences.recommendations && culture.preferences.topics.includes(t.slug)).map(t => t.slug));
+  const recommended = collections.filter(c => (culture?.collections[c.id]?.topics || []).some(t => memberTopics.has(t))
+    && items.some(i => i.available && !i.serial && c.items.includes(i.id))).slice(0, 4);
+  const collectionByItem = new Map(collections.flatMap(c => c.items.map(id => [id, c])));
+  const list = grid();
+  const body = stack();
+  let limit = 12, active = inventory ? 'Inventory' : shopSection;
+  const slot = field('category', 'Category', [
+    ['All', 'All categories'],
+    ...[...new Set(items.map(i => i.slot))].map(key => [key, cosmeticCategories[key] || key]),
+  ]);
+  if (!inventory && [...slot.lastChild.options].some(option => option.value === shopCategory))
+    slot.lastChild.value = shopCategory;
+  const rarity = field('rarity', 'Rarity', [
+    ['All', 'All rarities'],
+    ...[...new Set(items.map((i) => i.rarity))].map((k) => [k, state.rarities[k]?.label || k]),
+  ]);
+  const collection = field('collection', 'Collection', [
+    ['All', 'All collections'],
+    ...collections.filter(c => items.some(i => c.items.includes(i.id))).map(c => [c.id, c.label]),
+  ]);
+  if (!inventory && [...collection.lastChild.options].some(option => option.value === shopCollection))
+    collection.lastChild.value = shopCollection;
+  const filters = cluster(slot, rarity, collections.length && collection);
+  const shopArtwork = new Map();
+  const artworkKeys = shown => [...new Set(shown.flatMap(i => [i.slot, 'item-' + i.id]))];
+  async function hydrate(shown, update) {
+    if (document.documentElement.classList.contains('lite')) return;
+    try {
+      const loaded = await loadArtwork(db, artworkKeys(shown));
+      for (const [key, value] of loaded) shopArtwork.set(key, value);
+      update();
+    } catch {
+      // The built-in previews stay usable if artwork is unavailable.
+    }
+  }
+  function fittingRoom() {
+    const choices = items.filter(i => ['portrait', 'banner', 'border', 'name', 'title', 'theme', ...Object.keys(profileCosmeticTypes)].includes(i.slot));
+    const controls = Object.entries(cosmeticCategories).filter(([key]) => choices.some(i => i.slot === key))
+      .map(([key, caption]) => field(key, caption, [
+        ['', 'Default'], ...choices.filter(i => i.slot === key).map(i => [i.id, i.label]),
+      ], choices.find(i => i.slot === key && i.equipped)?.id || '', false));
+    const mock = card();
+    let panel, sequence = 0;
+    function drawPreview() {
+      const ticket = ++sequence;
+      const selected = Object.fromEntries(controls.map(c => [
+        c.lastChild.name, choices.find(i => i.id === c.lastChild.value),
+      ]));
+      const drawLook = () => {
+        const portraitSource = cosmeticSource(selected.portrait, shopArtwork) || art.get(state.member.avatar);
+        const cover = selected.banner && cosmeticSource(selected.banner, shopArtwork);
+        const themeArt = selected.theme && cosmeticSource(selected.theme, shopArtwork);
+        const themeSwatch = themeArt && image(themeArt, 72, selected.theme.label + ' swatch');
+        if (themeSwatch) themeSwatch.className = 'profile-cosmetic';
+        const portrait = portraitSource ? image(portraitSource, 80) : el('span', '◈');
+        const name = h('@' + state.member.username);
+        styleName(name, selected.name);
+        mock.className = 'fit-profile';
+        mock.dataset.mode = selected.theme?.design || '';
+        if (selected.border) portrait.style.border = '4px solid ' + hues[selected.border.design];
+        const pieces = cosmeticProfilePieces(Object.fromEntries(Object.entries(selected)
+          .map(([slot, item]) => [slot, cosmeticSource(item, shopArtwork)])));
+        mock.replaceChildren(...[cover && image(cover, 340), group('fit-body',
+          group('profile-cosmetic-avatar', portrait, ...pieces.filter(i => i.alt === '')),
+          name, selected.title && txt(selected.title.label),
+          cluster(themeSwatch, ...pieces.filter(i => i.alt !== '')))].filter(Boolean));
+      };
+      drawLook();
+      hydrate(Object.values(selected).filter(Boolean), () => {
+        if (panel?.open && ticket === sequence) drawLook();
+      });
+    }
+    if (!controls.length) {
+      modal(h('Fitting room'), txt('No compatible cosmetics in this selection.'));
+      return;
+    }
+    for (const control of controls) control.onchange = drawPreview;
+    panel = modal(h('Fitting room'), txt('Preview only. Changes here do not equip or buy items.'),
+      mock, cluster(...controls));
+    drawPreview();
+  }
+  const more = btn('Show more cosmetics', () => {
+    const firstNewIndex = limit;
+    limit += 12;
+    draw();
+    body.querySelectorAll('article')[firstNewIndex]?.querySelector('button')?.focus();
+  });
+  const tabs = ['Featured', 'Decorations', 'Collections', 'Inventory'].map(key => {
+    if (key === 'Inventory') {
+      const tab = jump('inventory');
+      if (inventory) tab.setAttribute('aria-current', 'page');
+      return tab;
+    }
+    return btn(key, () => {
+      shopSection = key;
+      if (inventory) { location.hash = 'shop'; return; }
+      active = key;
+      shopCollection = collection.lastChild.value = 'All';
+      reset();
+      tabs.find(tab => tab.textContent === key)?.focus();
+    });
+  });
+  function reset() {
+    limit = 12;
+    draw();
+  }
+  function collectionsView() {
+    const visibleCollections = collections
+      .map(c => ({ ...c, contents: items.filter(i => c.items.includes(i.id)) }))
+      .filter(c => c.contents.length);
+    const covers = [];
+    const shown = visibleCollections.slice(0, limit).map(c => {
+      const coverItem = c.contents.find(i => i.slot === 'banner') || c.contents.find(i => i.slot === 'portrait');
+      const cover = group('collection-cover', el('span', '✧'));
+      const meta = culture?.collections[c.id];
+      if (meta) cover.style.setProperty('--collection-accent', meta.accent);
+      covers.push({ cover, item: coverItem, id: c.id });
+      return card(
+        cover,
+        h(c.label),
+        meta?.rights === 'licensed' && pill('Licensed collection'),
+        culture && btn('Preview artwork', () => gallery(c, db)),
+        c.description && txt(c.description),
+        txt(c.contents.length + (c.contents.length === 1 ? ' available item' : ' available items')),
+        btn('Browse ' + c.label, () => {
+          active = shopSection = 'Decorations';
+          shopCategory = slot.lastChild.value = rarity.lastChild.value = 'All';
+          shopCollection = collection.lastChild.value = c.id;
+          reset();
+          list.querySelector('button')?.focus();
+        }),
+      );
+    });
+    more.hidden = shown.length === visibleCollections.length;
+    body.replaceChildren(...[
+      shown.length ? grid(...shown) : txt('No collections on display. Browse Decorations for individual items.'),
+      more, culture && collectionBallot(culture, change),
+    ].filter(Boolean));
+    function showCovers() {
+      for (const { cover, item, id } of covers) {
+        const source = shopArtwork.get(collectionArtKey(id, 'banner')) || cosmeticSource(item, shopArtwork);
+        if (!source) continue;
+        const artwork = image(source, 340);
+        artwork.loading = 'lazy';
+        cover.replaceChildren(artwork);
+      }
+    }
+    showCovers();
+    hydrate(covers.map(c => c.item).filter(Boolean), showCovers);
+    if (culture && covers.length && !document.documentElement.classList.contains('lite')) {
+      loadArtwork(db, covers.map(c => collectionArtKey(c.id, 'banner'))).then(loaded => {
+        for (const [key, value] of loaded) shopArtwork.set(key, value);
+        showCovers();
+      }).catch(() => {});
+    }
+  }
   function draw() {
+    tabs.slice(0, 3).forEach(tab => tab.setAttribute('aria-pressed', String(tab.textContent === active)));
+    if (active === 'Collections') { collectionsView(); return; }
+    body.replaceChildren(
+      active === 'Featured' ? stack(
+        recommended.length && card(h('Recommended for you'), cluster(...recommended.map(c =>
+          btn(c.label, () => {
+            active = shopSection = 'Decorations';
+            shopCategory = slot.lastChild.value = rarity.lastChild.value = 'All';
+            shopCollection = collection.lastChild.value = c.id;
+            reset();
+            list.querySelector('button')?.focus();
+          })))),
+        culture && link('Manage your interests', '#explore'),
+        txt('The selection follows the current shop rotation.'),
+      ) : filters,
+      list, more,
+    );
     list.replaceChildren();
-    for (const i of items.filter(
-      (i) =>
-        (slot.lastChild.value === 'All' || i.slot === slot.lastChild.value) &&
-        (rarity.lastChild.value === 'All' || i.rarity === rarity.lastChild.value),
-    )) {
+    const matches = active === 'Featured'
+      ? [...items].sort((a, b) => Number(b.rotation != null) - Number(a.rotation != null))
+      : items.filter(i =>
+          (slot.lastChild.value === 'All' || slot.lastChild.value === i.slot) &&
+          (rarity.lastChild.value === 'All' || rarity.lastChild.value === i.rarity) &&
+          (collection.lastChild.value === 'All' || collectionByItem.get(i.id)?.id === collection.lastChild.value),
+        );
+    const visible = matches.slice(0, limit);
+    const previews = [];
+    for (const i of visible) {
       const c = card(
-        preview(i),
+        preview(i, shopArtwork),
         line(h(i.label), rarityLabel(i.rarity)),
+        i.description && txt(i.description),
         txt(
-          i.slot +
+          (cosmeticCategories[i.slot] || i.slot) +
             (!free && i.minimum > 1 ? ' · Requires level ' + i.minimum : '') +
             (i.supply ? ' · ' + (i.supply - i.sold) + ' of ' + i.supply + ' left' : ''),
         ),
-        i.closes && txt('Ends ' + when(i.closes)),
+        collectionByItem.has(i.id) && pill(collectionByItem.get(i.id).label),
+        i.closes && i.available && txt('Ends ' + when(i.closes)),
       );
       if (i.serial)
         c.append(
           pill('Owned · #' + i.serial),
+          btn('Preview', () => modal(h(i.label), preview(i, shopArtwork), txt(i.equipped ? 'Currently equipped' : 'In your inventory'))),
           btn(i.equipped ? 'Unequip' : 'Equip', () =>
             act(i.equipped ? 'unequip' : 'equip', { id: i.id }, 'Appearance updated'),
           ),
@@ -626,7 +818,7 @@ function catalogue() {
           free ? pill('Free for founder') : bits(i.price),
           btn('Preview', () => {
             const nodes = [
-              preview(i),
+              preview(i, shopArtwork),
               h(i.label),
               free ? txt('Founder benefit · 0 Bits. Your balance and rank stay the same.')
                 : txt('Balance after purchase: ' + (state.wallet.balance - i.price) + ' Bits'),
@@ -650,20 +842,32 @@ function catalogue() {
       }
       c.append(concernButton(call, 'item', i.id, i.label));
       list.append(c);
+      previews.push(c.firstElementChild);
     }
+    hydrate(visible, () => previews.forEach((node, i) => {
+      if (node.isConnected) node.replaceWith(preview(visible[i], shopArtwork));
+    }));
+    more.hidden = matches.length <= limit;
     if (!list.children.length) list.append(txt('No matching items.'));
   }
-  slot.onchange = rarity.onchange = draw;
+  rarity.onchange = reset;
+  slot.onchange = () => {
+    if (!inventory) shopCategory = slot.lastChild.value;
+    reset();
+  };
+  collection.onchange = () => {
+    if (!inventory) shopCollection = collection.lastChild.value;
+    reset();
+  };
   draw();
   return stack(
+    group('cluster shop-tabs', ...tabs, btn('Fitting room', fittingRoom)),
     free && !inventory && pill('∞ Unlimited founder shopping · Supply limits still apply'),
-    line(cluster(slot, rarity), jump(inventory ? 'shop' : 'inventory')),
-    inventory
-      ? btn('Restore defaults', () => act('reset', {}, 'Defaults restored'))
-      : txt('Featured collections alternate on Mondays at 00:00 UTC. Your collection stays with you.'),
-    list,
+    inventory && btn('Restore defaults', () => act('reset', {}, 'Defaults restored')),
+    body,
   );
 }
+
 async function rankings() {
   const panels = [];
   for (const gaming of state.features.play ? [false, true] : [false]) {
@@ -1172,9 +1376,12 @@ async function memberProfile(subject) {
   avatar.className = 'avatar';
   const activity = m.activity;
   if (cosmetics.border) avatar.style.border = '4px double ' + hues[cosmetics.border.design];
+  const pieces = cosmeticProfilePieces(Object.fromEntries(Object.entries(cosmetics)
+    .map(([slot, item]) => [slot, cosmeticSource(item, userArt, slot)])));
   const view = stack(
     cover,
-    line(avatar, pill(m.primary)),
+    line(group('profile-cosmetic-avatar', avatar, ...pieces.filter(i => i.alt === '')), pill(m.primary)),
+    cluster(...pieces.filter(i => i.alt !== '')),
     name,
     txt('@' + m.username),
     cluster(...Object.values(cosmetics).map((i) => pill(i.label))),
@@ -1373,24 +1580,10 @@ async function render() {
       if (ticket !== revision) return;
       navigation();
     }
-    const shopSlots = [
-      'title',
-      'theme',
-      'badge',
-      'border',
-      'portrait',
-      'banner',
-      'name',
-      ...(state?.shop || [])
-        .filter((i) => (page === 'inventory' ? i.serial : i.available))
-        .map((i) => 'item-' + i.id),
-    ];
     const extras = {
       wallet: Object.keys(achievements).map((k) => 'award-' + k),
       departments: Object.values(spaces).map((k) => 'department-' + k),
       play: ['three', 'chess', 'stack', 'switchboard', 'pairs'],
-      shop: shopSlots,
-      inventory: shopSlots,
       radio: ['radio'],
       event: ['event'],
       announcement: ['announcement'],

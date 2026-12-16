@@ -1,3 +1,4 @@
+import { cultureAdmin } from './culture-shop.js';
 import { concernsQueue } from './concerns.js';
 import { studioTools } from './learning.js';
 import { reviewMedia } from './media.js';
@@ -226,6 +227,28 @@ export async function management(ctx) {
     ),
   );
   const info = await call('manage', 'overview');
+  if (state.features.shop_collections) {
+    const collections = await call('shop_groups', 'manage');
+    const collectionForm = (entry = {}) => form([
+      field('label', 'Collection name', 'text', entry.label),
+      field('description', 'Description', 'textarea', entry.description, false),
+      field('published', 'Visible to members when items are available', 'checkbox', entry.published),
+    ], entry.id ? 'Save collection' : 'Create collection', p =>
+      change('shop_groups', 'save', { ...p, id: entry.id }, 'Collection saved'));
+    const groups = [['', 'No collection'], ...collections.map(c => [c.id, c.label])];
+    const mapping = new Map(collections.flatMap(c => c.items.map(id => [id, c.id])));
+    const selectedGroup = field('collection', 'Collection', groups, '', false);
+    const item = field('item', 'Shop item', [['', 'Choose an item'], ...info.items.map(i => [i.id, i.label + ' · ' + i.slot])]);
+    item.lastChild.onchange = () => { selectedGroup.lastChild.value = mapping.get(item.lastChild.value) || ''; };
+    root.append(details('Shop collections',
+      txt('Save a draft, assign existing items, then publish. Item availability still follows the shop schedule.'),
+      collectionForm(),
+      ...collections.map(c => details(c.label + (c.published ? ' · Published' : ' · Draft'), collectionForm(c))),
+      form([item, selectedGroup], 'Assign item', p => change('shop_groups', 'assign', p, 'Item assignment saved')),
+      state.features.culture_shop && await cultureAdmin(ctx, collections),
+    ));
+  }
+
   if (state.features.founder_gifts) {
     const amount = field('amount', 'Bits to give', 'number', 25);
     amount.lastChild.min = 1;
@@ -316,7 +339,7 @@ export async function management(ctx) {
       form(
         [
           field('label', 'Item name'),
-          field('slot', 'Category', ['badge', 'border', 'theme', 'title', 'portrait', 'banner', 'name']),
+          field('slot', 'Category', ['badge', 'border', 'theme', 'title', 'portrait', 'banner', 'name', ...Object.keys(profileCosmeticTypes)]),
           field('design', 'Finish', ['silver', 'ice', 'orchid', 'ember']),
           field(
             'rarity',
@@ -358,6 +381,10 @@ export async function management(ctx) {
             [
               field('price', 'Price in Bits', 'number', i.price),
               field('minimum', 'Minimum level', 'number', i.minimum),
+              ...(Object.hasOwn(i, 'description') ? [
+                field('description', 'Description', 'textarea', i.description || '', false),
+                field('rarity', 'Item rarity', Object.entries(state.rarities).map(([k, t]) => [k, t.label]), i.rarity),
+              ] : []),
               ...(i.sold ? [] : [field('supply', 'Optional supply', 'number', i.supply || '', false)]),
             ],
             'Update item',

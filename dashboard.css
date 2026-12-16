@@ -629,3 +629,57 @@ main:has(.seasonal) .feature {border-color:var(--accent)}
 .word-tile[data-mark="G"] { border-color: #71a78f; }
 .word-tile[data-mark="Y"] { border-color: #b89950; }
 .word-tile small { line-height: 1; }
+
+.collection-cover {
+  min-height: 8rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  color: var(--text);
+  background: linear-gradient(135deg, var(--hover), var(--bg));
+  font-size: 2.4rem;
+}
+.collection-cover img { width: 100%; height: 8rem; object-fit: cover; border-radius: inherit; }
+.fit-profile { padding: 0; overflow: hidden; background: var(--panel); color: var(--text); }
+.fit-profile > img { display: block; width: 100%; height: 7rem; object-fit: cover; }
+.fit-body { display: grid; gap: .5rem; justify-items: start; padding: 1rem; }
+.fit-body img, .fit-body > span {
+  width: 5rem; height: 5rem; object-fit: cover; border-radius: 50%;
+  display: grid; place-items: center; background: var(--hover);
+}
+.shop-tabs button[aria-pressed="true"],
+.shop-tabs .btn[aria-current="page"] {
+  color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.collection-cover {
+  border-top-color: var(--collection-accent, var(--line));
+}
+.collection-gallery-image { width: 100%; height: 9rem; object-fit: contain; }
+.culture-topics { min-width: 0; border: 1px solid var(--line); border-radius: .55rem; }
+.culture-topics label { display: flex; align-items: center; gap: .35rem; }
+
+.merge-board, .sudoku-board { display: grid; gap: 2px; width: min(100%, 32rem); }
+.merge-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sudoku-board { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.merge-board span, .sudoku-board input {
+  aspect-ratio: 1;
+  min-width: 0;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 0;
+  color: var(--text);
+}
+.merge-board span { display: grid; place-items: center; font-weight: 700; }
+.merge-board [data-level] { background: var(--hover); }
+.merge-board [data-level="4"], .merge-board [data-level="5"], .merge-board [data-level="6"] {
+  background: var(--accent); color: var(--ink);
+}
+.sudoku-board input { width: 100%; border-radius: 0; min-height: 0; font-size: 1rem; }
+.sudoku-board input[readonly] { font-weight: 750; background: var(--hover); }
+.sudoku-board .block-right { border-right: 2px solid var(--dim); }
+.sudoku-board .block-bottom { border-bottom: 2px solid var(--dim); }
+.sudoku-board input[aria-invalid] { border: 2px dashed #eb826d; }
