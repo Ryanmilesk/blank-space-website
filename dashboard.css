@@ -614,3 +614,18 @@ canvas {
 .seasonal > img {border-radius:12px;justify-self:end}
 html:not(.lite,.contrast) .seasonal:after {content:'';position:absolute;inset:-25%;z-index:-1;background:repeating-radial-gradient(ellipse at top right,transparent 0 18px,var(--accent) 19px,transparent 20px);opacity:.09;pointer-events:none}
 main:has(.seasonal) .feature {border-color:var(--accent)}
+
+.word-rows { display: grid; gap: .35rem; }
+.word-row { display: grid; grid-template-columns: repeat(5, minmax(0, 3rem)); gap: .35rem; }
+.word-tile {
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--hover);
+}
+.word-tile[data-mark="G"] { border-color: #71a78f; }
+.word-tile[data-mark="Y"] { border-color: #b89950; }
+.word-tile small { line-height: 1; }

@@ -1,6 +1,7 @@
 import { concernButton } from './concerns.js';
 import { challenge, pairs } from './challenges.js';
 import { Chess } from './vendor/chess.js';
+import { gameRoom } from './game-rooms.js';
 import {
   el,
   stack,
@@ -68,7 +69,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
     }
     draw();
   }
-  function chess() {
+  function chess(computer = false) {
     const game = new Chess(),
       board = el('div', '', 'boardgame'),
       status = txt('White to move'),
@@ -79,15 +80,37 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
         ['n', 'Knight'],
       ]);
     board.style.setProperty('--count', 8);
-    let from = null;
+    let from = null, timer;
     const symbols = { w: '♔♕♖♗♘♙', b: '♚♛♜♝♞♟' };
+    function computerMove() {
+      const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+      let best, bestScore = -Infinity;
+      for (const move of game.moves({ verbose: true })) {
+        game.move(move);
+        const piece = move.promotion || move.piece;
+        const centre = 7 - Math.abs(move.to.charCodeAt(0) - 100.5) - Math.abs(Number(move.to[1]) - 4.5);
+        const score = (move.san.endsWith('#') ? 100 : 0) + (values[move.captured] || 0)
+          + (move.promotion ? values[piece] - 1 : 0)
+          + (move.san.endsWith('+') ? 0.25 : 0) + centre / 24
+          - (game.isAttacked(move.to, 'w') ? values[piece] * 0.9 : 0);
+        game.undo();
+        if (score > bestScore) {
+          best = move;
+          bestScore = score;
+        }
+      }
+      if (best) game.move(best);
+      draw();
+    }
     function draw() {
+      const computerTurn = computer && game.turn() === 'b' && !game.isGameOver();
       board.replaceChildren();
       status.textContent = game.isCheckmate()
         ? 'Checkmate · ' + (game.turn() === 'w' ? 'Black' : 'White') + ' wins'
         : game.isDraw()
           ? 'Draw'
-          : (game.turn() === 'w' ? 'White' : 'Black') + ' to move' + (game.inCheck() ? ' · check' : '');
+          : computerTurn ? 'Computer is thinking…'
+            : (game.turn() === 'w' ? 'White' : 'Black') + ' to move' + (game.inCheck() ? ' · check' : '');
       const moves = from ? game.moves({ square: from, verbose: true }) : [];
       game
         .board()
@@ -98,7 +121,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
           const cell = btn(
             piece ? symbols[piece.color]['kqrbnp'.indexOf(piece.type)] : legal ? '·' : '',
             () => {
-              if (game.isGameOver()) return;
+              if (computerTurn || game.isGameOver()) return;
               if (legal) {
                 game.move({ from, to: square, promotion: promote.lastChild.value });
                 from = null;
@@ -117,10 +140,14 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
                 : '') +
               (legal ? ' legal move' : ''),
           );
+          cell.disabled = computerTurn || game.isGameOver();
           board.append(cell);
         });
+      if (computerTurn) timer = setTimeout(computerMove, 160);
     }
-    show(card(line(h('Chess · Local'), back), status, board, promote, btn('New game', chess)));
+    status.setAttribute('role', 'status');
+    local(card(line(h(computer ? 'Chess · Computer' : 'Chess · Local'), back), status, board,
+      promote, btn('New game', () => chess(computer))), () => clearTimeout(timer));
     draw();
   }
   function falling() {
@@ -275,8 +302,9 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
       custom('chess', 100),
       label('Local · Two players'),
       h('Chess'),
-      txt('Share a board and take turns. No ranked rewards.'),
-      btn('Play locally', chess),
+      txt('Play against the computer as White, or share a device with a friend.'),
+      btn('Play chess bot', () => chess(true), 'primary'),
+      btn('Play locally', () => chess()),
       !localOnly && concernButton(call, 'game', 'chess', 'Chess'),
     ),
     card(
@@ -313,6 +341,15 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
       !localOnly && concernButton(call, 'game', 'pairs', 'Pairs'),
     ),
   );
+  if (!localOnly && state.features.game_rooms)
+    menu.prepend(
+      card(label('Online · Two players'), h('Word Relay'),
+        txt('Race a friend to guess the same five-letter word. Share a room code to get started.'),
+        btn('Open Word Relay', () => gameRoom('words', call, local, back), 'primary')),
+      card(label('Online · Two players'), h('Three in a Row · Online'),
+        txt('Play X or O against a friend in a private room.'),
+        btn('Open online match', () => gameRoom('three', call, local, back))),
+    );
   if (!localOnly && state.features.learning)
     menu.append(
       card(
