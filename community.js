@@ -480,6 +480,10 @@ async function start() {
     if(['chat','code','project'].includes(key)) $('.channels').append(el('h3',key==='chat'?'Community chat':key==='code'?'Spaces':'Boards & members'));
     const node=button((Object.hasOwn(chats,key)?'#  ':'')+label,()=>openBoard(key)); node.dataset.key=key; $('.channels').append(node);
   }
+  if (flags.data?.some(flag=>flag.kind==='voice_rooms' && flag.enabled)) {
+    import('./lounge.js?v=rooms1').then(module=>module.mountRooms(client,report))
+      .catch(()=>status('Voice rooms are temporarily unavailable.'));
+  }
   member.id=self;
   await loadPortraits([member]);
   $('#identity').append(avatar(member),el('strong','@'+member.username));

@@ -87,3 +87,31 @@
 .attachment { position: relative; }
 .attachment > .busy-inline { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .attachment > .busy-inline + img { opacity: 0; }
+
+.community .room-panel {
+  background:#17171e;
+  color:#f4f4f7;
+  border-block:1px solid #383841;
+  padding:8px 16px;
+  max-height:36dvh;
+  overflow:auto;
+}
+.room-panel>div:first-child,.room-panel>div:last-child>div {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.room-panel strong {margin-right:auto}
+.room-panel small,.room-panel p {color:#bfbed1;font-size:.88rem}
+.room-panel p:empty {display:none}
+.community .room-panel input[type=range] {width:94px;accent-color:#d5c3ed;padding:0}
+.community .room-panel button {min-height:40px;padding:6px 12px}
+.community .room-panel>div:first-child button:last-child {color:#ffb5b5;background:#402329}
+.community .channels button:disabled {opacity:.65;cursor:default}
+@media(max-width:520px) {
+  .room-panel>div:first-child strong {width:100%}
+  .community .room-panel button {flex:1;min-height:44px}
+}
+
+.room-panel .room-speaking {color:#a4f5ce;text-decoration:underline;text-underline-offset:4px}

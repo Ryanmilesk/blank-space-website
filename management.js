@@ -40,9 +40,9 @@ export async function management(ctx) {
       field('visibility','Access',[['public','Public'],['department','Department'],['invitation','Invitation only']],room.visibility),
       field('department','Department for department rooms',[['','None'],...state.spaces.map(s=>[s.slug,s.name])],room.department||'',false),
       field('capacity','Participant limit (2–8)','number',room.capacity||8),
-    ],room.id?'Save room draft':'Create room draft',p=>change('voice','room_save',{
+    ],room.id?'Save room':'Create room',p=>change('voice','room_save',{
       ...p,id:room.id,department:p.visibility==='department'?p.department:'',
-    },'Voice room draft saved'));
+    },'Voice room saved'));
 
     root.append(details('Voice management',
       txt(voice.enabled ? 'Private calling enabled' : 'Private calling disabled'),
@@ -54,10 +54,10 @@ export async function management(ctx) {
         field('warning','Warn at this many calls','number',voice.limits.warning_calls),
       ],'Save voice limits',p=>change('voice','limits',p,'Voice limits saved')),
       founder && link('Voice feature switch','centre.html'),
-      details('Room drafts',
-        txt('Prepare room names and limits. Joining stays unavailable until an approved media server is configured.'),
+      details('Voice rooms',
+        txt('Public rooms appear in Community when voice_rooms is on. The direct audio pilot allows up to four adults. Other room types stay private drafts.'),
         roomForm(), ...voice.rooms.map(room=>details(room.title,roomForm(room),
-          btn('Archive draft',()=>change('voice','room_archive',{id:room.id},'Draft archived'))))),
+          btn('Archive room',()=>change('voice','room_archive',{id:room.id},'Room archived'))))),
       ...voice.reports.map(r=>card(h('@'+r.member),txt(r.reason),txt('Report by @'+r.reporter),
         form([field('hours','Restriction hours','number',24),field('reason','Reason for restriction')],
           'Restrict voice',p=>change('voice','restrict',{...p,id:r.subject},'Voice access restricted')),

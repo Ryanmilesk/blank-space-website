@@ -9,7 +9,7 @@ function audioDescription(description, expected) {
   return lines;
 }
 
-function directDescription(description, expected) {
+export function directDescription(description, expected) {
   const lines = audioDescription(description, expected);
   if (!lines.some(line => line.startsWith('a=candidate:'))) throw new Error('No direct route.');
   return { type:expected, sdp:lines.join('\r\n') };
@@ -29,7 +29,7 @@ export function relayDescription(description, expected) {
   }).join('\r\n') };
 }
 
-async function gathered(peer) {
+export async function gathered(peer) {
   if (peer.iceGatheringState === 'complete') return;
   await new Promise((resolve,reject) => {
     const finish = (error) => {
