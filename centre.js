@@ -96,7 +96,7 @@ async function library(){
   for(const [label,names] of Object.entries({
     'Wallet':['bits'],'Progression ranks':['origin','explorer','creator','architect','visionary','infinite'],
     'Public branding':['logo','favicon'],
-    'Game covers':['three','chess','stack','pairs','switchboard'],'Department icons':['code','ai','gaming','robotics','development','animation','anime','creative'].map(k=>'department-'+k),
+    'Game covers':['three','chess','stack','pairs','switchboard','words','tiles','signal','sudoku','merge'],'Department icons':['code','ai','gaming','robotics','development','animation','anime','creative'].map(k=>'department-'+k),
     'Achievements':['daily','tutorial','streak','game','lesson','mission','competition','puzzle','practice','milestone'].map(k=>'award-'+k),
     'Dashboard artwork':['event','announcement','lesson','radio'],'Shop category artwork':['badge','title','border','theme','portrait','banner','name'],
     'Voice participant artwork':['voice-default'],'Seasonal missions':['season'],'Reserved drafts':['frame','podcast'],'Profile and community avatars':['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator']
@@ -159,7 +159,7 @@ async function start(){
   await wallet();
   const voiceFlags=await db.from('bs_features').select('kind,enabled');
   if (voiceFlags.data?.some(f=>f.kind==='voice_rooms' && f.enabled))
-    import('./lounge.js?v=voice-nav1').then(module=>module.mountRooms(db)).catch(()=>notice('Voice menu unavailable.'));
+    import('./lounge.js?v=online1').then(module=>module.mountRooms(db)).catch(()=>notice('Voice menu unavailable.'));
   notice('');
   const art=await loadArtwork(db,['bits']);
   if(art.has('bits'))get('bits').src=art.get('bits');

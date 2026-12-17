@@ -1527,8 +1527,8 @@ const views = {
   mentions: inbox,
   radio,
   voice: () => voice.open(),
-  admin: async () => (await import('./management.js?v=voice-nav1')).management(context()),
-  play: async () => (await import('./play.js')).play(context()),
+  admin: async () => (await import('./management.js?v=online1')).management(context()),
+  play: async () => (await import('./play.js?v=online1')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.
 function watchCampaigns() {
@@ -1593,7 +1593,7 @@ async function render() {
     const extras = {
       wallet: Object.keys(achievements).map((k) => 'award-' + k),
       departments: Object.values(spaces).map((k) => 'department-' + k),
-      play: ['three', 'chess', 'stack', 'switchboard', 'pairs'],
+      play: ['three', 'chess', 'stack', 'switchboard', 'pairs', 'words', 'tiles', 'signal', 'sudoku', 'merge'],
       radio: ['radio'],
       event: ['event'],
       announcement: ['announcement'],
@@ -1650,13 +1650,13 @@ async function start() {
   if (!member.suspended) {
     await refresh();
     if (state.features.voice_rooms && state.features.chat) {
-      import('./lounge.js?v=voice-nav1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
+      import('./lounge.js?v=online1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
     }
     window.addEventListener('storage',event=>{
       if (event.key==='bs-profile-change') refresh().catch(()=>notify('Refresh to see profile changes.'));
     });
     if (state.adult && state.features.voice_private) {
-      const {voiceController}=await import('./voice.js?v=voice-nav1');
+      const {voiceController}=await import('./voice.js?v=online1');
       voice=voiceController({db,call,root:$('#voice-panel'),user,direct:true});
     }
     art = await loadArtwork(db, [

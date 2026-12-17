@@ -1,6 +1,6 @@
 import { musicPlayer } from './beats.js?v=beats1';
 import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=voice-nav1';
-import { directDescription, gathered } from './voice.js?v=voice-nav1';
+import { directDescription, gathered } from './voice.js?v=online1';
 import { btn, el, txt } from './ui.js';
 
 function connectPair(db, local, person, report, moderate) {
@@ -18,10 +18,22 @@ function connectPair(db, local, person, report, moderate) {
   volume.value = 100;
   volume.setAttribute('aria-label', 'Volume for ' + person.handle);
   volume.oninput = () => { audio.volume = Number(volume.value) / 100; };
-  const play = btn('Play audio', async () => {
-    try { await audio.play(); play.hidden = true; }
-    catch { status.textContent = 'Playback blocked'; }
-  });
+  async function playIncoming() {
+    if (!audio.srcObject) return false;
+    try {
+      await audio.play();
+      play.hidden = true;
+      if (status.textContent === 'Audio needs a tap') status.textContent = '';
+      return true;
+    } catch {
+      if (!closed && audio.srcObject) {
+        play.hidden = false;
+        status.textContent = 'Audio needs a tap';
+      }
+      return false;
+    }
+  }
+  const play = btn('Play audio', playIncoming);
   play.hidden = true;
   const mic = el('small', person.muted ? 'Muted' : 'Mic on');
   const title = el('small', person.title || '', 'voice-member-title');
@@ -43,6 +55,10 @@ function connectPair(db, local, person, report, moderate) {
     audio.muted = locallyMuted || local.deafened;
   }
   menu.append(volumeLabel, localMute);
+  if (audio.setSinkId) menu.append(btn('Use default audio output', async () => {
+    await audio.setSinkId('');
+    await playIncoming();
+  }));
   if (person.id) {
     if (person.name && person.handle) {
       const profile = el('a', 'View profile');
@@ -92,7 +108,7 @@ function connectPair(db, local, person, report, moderate) {
       previousDuration = duration;
       previousEnergy = energy;
       receivingAudio = elapsed > 0;
-      if (receivingAudio) status.textContent = '';
+      if (receivingAudio && !audio.paused) status.textContent = '';
       const speaking = receivingAudio && !audio.muted && mic.textContent !== 'Muted' &&
         Math.max(level, streamStats?.audioLevel || 0) > local.threshold;
       row.classList.toggle('room-speaking', speaking);
@@ -122,12 +138,13 @@ function connectPair(db, local, person, report, moderate) {
   peer.ontrack = event => {
     if (closed || event.track.kind !== 'audio') return;
     audio.srcObject = new MediaStream([event.track]);
-    audio.play().catch(() => { play.hidden = false; });
+    playIncoming();
+    event.track.onunmute = () => { if (!closed && audio.paused) playIncoming(); };
   };
   peer.onconnectionstatechange = () => {
     if (closed) return;
     if (peer.connectionState === 'failed') return fail();
-    status.textContent = ({connected:'', disconnected:'Reconnecting…'})[peer.connectionState] ?? 'Connecting…';
+    status.textContent = ({connected:play.hidden ? '' : 'Audio needs a tap', disconnected:'Reconnecting…'})[peer.connectionState] ?? 'Connecting…';
   };
   async function send(event, payload = {}) {
     if (closed || channel.state !== 'joined') return;
@@ -183,7 +200,7 @@ function connectPair(db, local, person, report, moderate) {
     }
     if (['CHANNEL_ERROR','CLOSED','TIMED_OUT'].includes(state)) fail();
   });
-  return {row, close, audio, mic, updatePlayback, get speaker() { return row.classList.contains('room-speaking'); },
+  return {row, close, audio, mic, updatePlayback, playIncoming, get speaker() { return row.classList.contains('room-speaking'); },
     async quality() {
       const stats = await peer.getStats?.().catch(() => null);
       const pair = [...(stats?.values() || [])].find(item => item.type === 'candidate-pair' && item.nominated && item.state === 'succeeded');
@@ -448,7 +465,10 @@ export async function mountRooms(db, report, moderate) {
       }));
       deafenControls.push(voiceButton('headphones', 'Deafen', () => {
         current.deafened = !current.deafened;
-        for (const link of links.values()) link.updatePlayback();
+        for (const link of links.values()) {
+          link.updatePlayback();
+          if (!current.deafened && link.audio.paused) link.playIncoming();
+        }
         deafenControls.forEach(button => labelVoiceControl(button, current.deafened ? 'deafened' : 'headphones',
           current.deafened ? 'Undeafen' : 'Deafen'));
       }));
@@ -471,11 +491,25 @@ export async function mountRooms(db, report, moderate) {
       if (active === current && url) header.style.setProperty('--room-art', 'url("' + url + '")');
     });
     header.replaceChildren(minimize, titleGroup, quality);
-    toolbar.replaceChildren(muteControls[0], deafenControls[0], settingsButton, leaveButton());
+    function playbackControl() {
+      return voiceButton('sound', 'Enable incoming audio', async () => {
+        if (current.deafened) {
+          info.textContent = 'Turn off deafen to hear incoming audio.';
+          return;
+        }
+        if (![...links.values()].some(link => link.audio.srcObject)) {
+          info.textContent = 'Waiting for audio from another participant.';
+          return;
+        }
+        const results = await Promise.all([...links.values()].map(link => link.playIncoming()));
+        if (!results.some(Boolean)) info.textContent = 'Audio playback is blocked. Check your browser or speaker settings.';
+      });
+    }
+    toolbar.replaceChildren(muteControls[0], deafenControls[0], playbackControl(), settingsButton, leaveButton());
     const opener = btn('', () => showStage(true));
     opener.setAttribute('aria-label', 'Expand');
     opener.append(voiceIcon('sound'), stripTitle, stripStatus);
-    strip.replaceChildren(opener, muteControls[1], deafenControls[1], leaveButton());
+    strip.replaceChildren(opener, muteControls[1], deafenControls[1], playbackControl(), leaveButton());
     const hold = btn('Hold to talk', () => {});
     hold.hidden = true;
     function holdMic(value) {

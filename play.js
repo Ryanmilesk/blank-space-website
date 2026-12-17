@@ -2,7 +2,7 @@ import { mergeGrid, sudoku } from './puzzle-games.js';
 import { concernButton } from './concerns.js';
 import { challenge, pairs } from './challenges.js';
 import { Chess } from './vendor/chess.js';
-import { gameRoom } from './game-rooms.js';
+import { gameRoom } from './game-rooms.js?v=online1';
 import {
   el,
   stack,
@@ -20,11 +20,12 @@ import {
   field,
   progress,
 } from './ui.js';
-export function play({ state, custom, rpc, refresh, dispose, call, localOnly = false }) {
+export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly = false }) {
   const { games, rewards } = state;
   let current = games;
   const area = stack(),
     menu = grid();
+  menu.classList.add('play-catalogue-grid');
   let stop = () => {};
   dispose(() => stop());
   function show(...children) {
@@ -36,7 +37,15 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
     show(node);
     stop = end;
   };
-  const back = btn('Game library', () => show(menu));
+  const back = btn('Game library', () => show(catalogue));
+  async function submitChess(move) {
+    const {data,error} = await db.functions.invoke('chess-move',{body:move});
+    if (!error && data?.ok) return;
+    let message;
+    try { message = (await error.context.json()).error; } catch {}
+    throw Object.assign(new Error('Online chess move failed'), {publicMessage:message || 'Chess could not save that move. The board will refresh.'});
+  }
+  const online = mode => gameRoom(mode, call, local, back, db?.functions ? submitChess : null);
   async function ranked() {
     let game = await rpc('game');
     const board = el('div', '', 'boardgame'),
@@ -305,11 +314,13 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
       btn('Play Merge Grid', () => mergeGrid(show, back))),
     card(
       custom('chess', 100),
-      label('Local · Two players'),
+      label(!localOnly && state.features.game_rooms && state.features.online_chess ? 'Online or local · Two players' : 'Local · Two players'),
       h('Chess'),
       txt('Play against the computer as White, or share a device with a friend.'),
       btn('Play chess bot', () => chess(true), 'primary'),
       btn('Play locally', () => chess()),
+      !localOnly && state.features.game_rooms && state.features.online_chess &&
+        btn('Play chess online', () => online('chess')),
       !localOnly && concernButton(call, 'game', 'chess', 'Chess'),
     ),
     card(
@@ -350,10 +361,16 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
     menu.prepend(
       card(label('Online · Two players'), h('Word Relay'),
         txt('Race a friend to guess the same five-letter word. Share a room code to get started.'),
-        btn('Open Word Relay', () => gameRoom('words', call, local, back), 'primary')),
+        btn('Open Word Relay', () => online('words'), 'primary')),
       card(label('Online · Two players'), h('Three in a Row · Online'),
         txt('Play X or O against a friend in a private room.'),
-        btn('Open online match', () => gameRoom('three', call, local, back))),
+        btn('Open online match', () => online('three'))),
+      card(label('Online · 3–4 players'), h('Fourline'),
+        txt('Claim four tiles in a row, column or diagonal.'),
+        btn('Open Fourline', () => online('tiles'))),
+      card(label('Online · 3–4 players'), h('Number Signal'),
+        txt('Pick a secret number. The guess nearest the hidden signal wins.'),
+        btn('Open Number Signal', () => online('signal'))),
     );
   if (!localOnly && state.features.learning)
     menu.append(
@@ -363,6 +380,58 @@ export function play({ state, custom, rpc, refresh, dispose, call, localOnly = f
         link('Open exercises', '#learning'),
       ),
     );
-  show(menu);
+  const covers = {
+    'Chess':'chess','Word Relay':'words','Three in a Row · Online':'three','Three in a row':'three',
+    'Fourline':'tiles','Number Signal':'signal','Stack':'stack','Sudoku':'sudoku',
+    'Merge Grid':'merge','Pairs':'pairs','Switchboard':'switchboard','Code practice':'code',
+  };
+  const search = el('input');
+  search.type = 'search';
+  search.placeholder = 'Find a game';
+  search.setAttribute('aria-label','Search games');
+  const filter = el('select');
+  filter.setAttribute('aria-label','Filter games');
+  for (const [value,title] of [['all','All modes'],['online','Online rooms'],['local','Local play'],['ranked','Ranked']])
+    filter.append(new Option(title,value));
+  for (const entry of menu.children) {
+    const name = entry.querySelector('h2')?.textContent || '';
+    const mode = entry.querySelector('.label')?.textContent || '';
+    const availableModes = mode.startsWith('Online or local') ? ['online','local'] : mode.startsWith('Online') ? ['online'] : mode.startsWith('Ranked') ? ['ranked'] : ['local'];
+    if (name === 'Chess' && !localOnly && state.features.game_rooms && state.features.online_chess) availableModes.push('online');
+    entry.dataset.modes = availableModes.join(' ');
+    entry.dataset.search = [name,mode,entry.querySelector('p')?.textContent].join(' ').toLowerCase();
+    const cover = el('div','','play-cover');
+    cover.dataset.cover = covers[name] || 'merge';
+    const existing = entry.querySelector(':scope > img') || custom(covers[name], 512);
+    if (existing) {
+      existing.alt = name + ' artwork';
+      existing.loading = 'lazy';
+      cover.append(existing);
+    } else {
+      cover.setAttribute('aria-hidden','true');
+      if (cover.dataset.cover === 'switchboard' || cover.dataset.cover === 'code') {
+        cover.append(el('span', cover.dataset.cover === 'code' ? '</>' : '0 1 0 1'));
+      }
+    }
+    entry.prepend(cover);
+  }
+  const empty = txt('No games match your search.');
+  empty.hidden = true;
+  empty.setAttribute('role','status');
+  function filterGames() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const entry of menu.children) {
+      const modes = entry.dataset.modes.split(' ');
+      entry.hidden = !entry.dataset.search.includes(query) || (filter.value !== 'all' && !modes.includes(filter.value));
+      if (!entry.hidden) count++;
+    }
+    empty.hidden = count > 0;
+  }
+  search.addEventListener('input',filterGames);
+  filter.addEventListener('change',filterGames);
+  const catalogue = stack(line(search,filter),menu,empty);
+  catalogue.classList.add('play-catalogue');
+  show(catalogue);
   return stack(!localOnly && stats, area, link('Safety & reporting', 'guidelines.html'));
 }

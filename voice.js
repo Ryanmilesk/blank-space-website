@@ -56,6 +56,24 @@ export function voiceController({ db, call, root, direct = false }) {
   media.autoplay = true;
   media.playsInline = true;
   media.hidden = true;
+  let playbackBlocked = false;
+  async function playIncoming() {
+    if (!media.srcObject) return false;
+    const source = media.srcObject;
+    try {
+      await media.play();
+      if (source !== media.srcObject) return false;
+      playbackBlocked = false;
+      status.textContent = lastStatus;
+      return true;
+    } catch {
+      if (source === media.srcObject) {
+        playbackBlocked = true;
+        status.textContent = 'Tap Enable incoming audio to hear the call.';
+      }
+      return false;
+    }
+  }
   root.append(pane, media);
   const stage = el('dialog', '', 'voice-stage private-voice-stage');
   stage.setAttribute('aria-label', 'Private voice call');
@@ -152,6 +170,7 @@ export function voiceController({ db, call, root, direct = false }) {
     peer?.close();
     if (room) db.removeChannel(room).catch(()=>{});
     stream?.getTracks().forEach(track => track.stop());
+    playbackBlocked=false;
     media.srcObject=null;
     peer=room=stream=null;
     session=null;
@@ -250,6 +269,7 @@ export function voiceController({ db, call, root, direct = false }) {
           }), voiceButton(deafened ? 'deafened' : 'headphones', deafened ? 'Undeafen' : 'Deafen', () => {
             deafened = !deafened;
             media.muted = deafened;
+            if (!deafened && media.paused) playIncoming();
             renderPane();
           }));
           if (inStage) {
@@ -260,7 +280,12 @@ export function voiceController({ db, call, root, direct = false }) {
             audioSettings.setAttribute('aria-expanded', String(settingsOpen));
             dock.append(audioSettings);
           } else dock.append(voiceButton('expand', 'Expand controls', () => { expanded = true; renderPane(); }));
-          dock.append(end);
+          dock.append(voiceButton('sound','Enable incoming audio',async () => {
+            if (deafened) return setStatus('Turn off deafen to hear incoming audio.');
+            if (!media.srcObject) return setStatus('Waiting for audio from the other caller.');
+            await playIncoming();
+          }), end);
+          if (playbackBlocked) status.textContent = 'Tap Enable incoming audio to hear the call.';
           contents.push(dock);
           if (inStage && settingsOpen) {
             const sheet = controls();
@@ -280,7 +305,11 @@ export function voiceController({ db, call, root, direct = false }) {
   function controls() {
     const volume = field('volume','Participant volume','range',String(Math.round(media.volume*100)));
     volume.lastChild.addEventListener('input', e=>{media.volume=Number(e.target.value)/100});
-    const startAudio=btn('Play call sound',async()=>{try{await media.play()}catch{setStatus('Your browser blocked playback. Check audio permissions.')}});
+    const startAudio=btn('Play call sound',playIncoming);
+    const defaultOutput=typeof media.setSinkId === 'function' && btn('Use default audio output',async()=>{
+      await media.setSinkId('');
+      await playIncoming();
+    });
     const ptt=btn('Hold to talk',()=>{});
     ptt.disabled=!push;
     ptt.onpointerdown=e=>{ptt.setPointerCapture(e.pointerId);savePress(true)};
@@ -309,7 +338,7 @@ export function voiceController({ db, call, root, direct = false }) {
       window.appearance?.save?.({voiceSounds:enabled});
       if (enabled) voiceCue('join');
     };
-    return stack(volume, toggle, ptt, bandwidth, sensitivity, sounds, chooseOutput, startAudio);
+    return stack(volume, toggle, ptt, bandwidth, sensitivity, sounds, chooseOutput, defaultOutput, startAudio);
   }
   async function act(action,data) {
     setStatus('');
@@ -414,10 +443,12 @@ export function voiceController({ db, call, root, direct = false }) {
       for(const track of stream.getAudioTracks()) peer.addTrack(track,stream);
       audioRate();
       peer.ontrack=e=>{
-        media.srcObject=e.streams[0] || new MediaStream([e.track]);
+        if (!current() || e.track.kind !== 'audio') return;
+        media.srcObject = new MediaStream([e.track]);
         attachMeter(media.srcObject);
-        media.muted=deafened;
-        media.play().catch(()=>{setStatus('Tap Play call sound under Expand controls.');renderPane()});
+        media.muted = deafened;
+        playIncoming();
+        e.track.onunmute = () => { if (current() && media.paused) playIncoming(); };
       };
       peer.onconnectionstatechange=()=>{
         if(!current())return;
