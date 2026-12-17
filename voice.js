@@ -1,11 +1,22 @@
 import { btn, card, cluster, el, field, form, h, link, stack, txt, when } from './ui.js';
 
-export function relayDescription(description, expected) {
+function audioDescription(description, expected) {
   if (description?.type !== expected || typeof description.sdp !== 'string' || description.sdp.length > 14000) {
     throw new Error('Invalid voice connection description.');
   }
   const lines = description.sdp.split(/\r?\n/);
   if (lines.some(line => /^m=(?!audio )/.test(line))) throw new Error('The call only supports audio.');
+  return lines;
+}
+
+function directDescription(description, expected) {
+  const lines = audioDescription(description, expected);
+  if (!lines.some(line => line.startsWith('a=candidate:'))) throw new Error('No direct route.');
+  return { type:expected, sdp:lines.join('\r\n') };
+}
+
+export function relayDescription(description, expected) {
+  const lines = audioDescription(description, expected);
   const safe = lines.filter(line => !line.startsWith('a=remote-candidates:') &&
     (!line.startsWith('a=candidate:') || /(?:^| )typ relay(?: |$)/i.test(line)));
   if (!safe.some(line => line.startsWith('a=candidate:'))) throw new Error('No relay candidate. Check your connection.');
@@ -27,14 +38,16 @@ async function gathered(peer) {
       if (error) reject(error); else resolve();
     };
     const check = () => { if (peer.iceGatheringState === 'complete') finish(); };
-    const timer = setTimeout(() => finish(new Error('The voice relay took too long to connect.')), 10000);
+    const timer = setTimeout(() => finish(new Error('The voice connection timed out.')), 10000);
     peer.addEventListener('icegatheringstatechange',check);
     check();
   });
 }
 
 // This controller stays alive across hash navigation in the dashboard.
-export function voiceController({ db, call, root }) {
+export function voiceController({ db, call, root, direct = false }) {
+  const describe = direct ? directDescription : relayDescription;
+  const disclosure = 'Direct calls can reveal your IP address and approximate location to the other person. Only connect with someone you trust.';
   const pane = card();
   pane.className = 'voice-pane';
   const media = el('audio');
@@ -136,7 +149,10 @@ export function voiceController({ db, call, root }) {
         const quality=txt(recentQuality);
         quality.dataset.voiceQuality='';
         contents.push(quality);
-        if (!stream) contents.push(btn('Connect microphone',()=>connect(active),'primary'));
+        if (!stream) {
+          if (direct) contents.push(txt(disclosure));
+          contents.push(btn(direct ? 'Agree and connect microphone' : 'Connect microphone',()=>connect(active),'primary'));
+        }
         else {
           contents.push(cluster(
             btn(muted?'Unmute':'Mute',()=>{muted=!muted;trackState();renderPane()}),
@@ -213,7 +229,7 @@ export function voiceController({ db, call, root }) {
         const stats=await peer.getStats().catch(()=>null);
         let rtt;
         stats?.forEach(row=>{if(row.type==='candidate-pair' && row.nominated)rtt=row.currentRoundTripTime});
-        recentQuality=Number.isFinite(rtt) ? 'Relay round trip · '+Math.round(rtt*1000)+' ms' : '';
+        recentQuality=Number.isFinite(rtt) ? 'Round trip · '+Math.round(rtt*1000)+' ms' : '';
         const quality=pane.querySelector('[data-voice-quality]');
         if (quality) quality.textContent=recentQuality;
       }
@@ -240,7 +256,7 @@ export function voiceController({ db, call, root }) {
       renderPane();
     },Math.max(0,Date.parse(active.expires_at)-Date.now()));
     const current=()=>session===active.id && !stopped;
-    setStatus('Checking relay access…');
+    setStatus(direct ? 'Preparing direct audio…' : 'Checking relay access…');
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection)
         throw new Error('Unsupported browser');
@@ -251,13 +267,17 @@ export function voiceController({ db, call, root }) {
       if (!current()) { capture.getTracks().forEach(t=>t.stop());return; }
       stream=capture;
       trackState();
-      const grant=await db.functions.invoke('voice-turn',{body:{id:active.id}});
-      if (!current()) return;
-      if (grant.error || !grant.data?.iceServers?.length) throw new Error('Relay unavailable');
-      if (!grant.data.iceServers.every(server=>Array.isArray(server.urls) && server.urls.length &&
-        server.urls.every(url=>typeof url==='string' && /^turns?:/i.test(url))))
-        throw new Error('Invalid relay response');
-      peer=new RTCPeerConnection({iceServers:grant.data.iceServers,iceTransportPolicy:'relay'});
+      if (direct) {
+        peer = new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]});
+      } else {
+        const grant=await db.functions.invoke('voice-turn',{body:{id:active.id}});
+        if (!current()) return;
+        if (grant.error || !grant.data?.iceServers?.length) throw new Error('Relay unavailable');
+        if (!grant.data.iceServers.every(server=>Array.isArray(server.urls) && server.urls.length &&
+          server.urls.every(url=>typeof url==='string' && /^turns?:/i.test(url))))
+          throw new Error('Invalid relay response');
+        peer=new RTCPeerConnection({iceServers:grant.data.iceServers,iceTransportPolicy:'relay'});
+      }
       for(const track of stream.getAudioTracks()) peer.addTrack(track,stream);
       audioRate();
       peer.ontrack=e=>{
@@ -282,6 +302,7 @@ export function voiceController({ db, call, root }) {
       room=topic;
       const signal=async (event,payload={})=>{
         if(!current())return;
+        if (topic.state && topic.state !== 'joined') return;
         const outcome=await topic.send({type:'broadcast',event,payload});
         if(outcome!=='ok' && current())setStatus('Waiting for a voice signaling connection…');
       };
@@ -299,19 +320,19 @@ export function voiceController({ db, call, root }) {
               await sessionPeer.setLocalDescription(await sessionPeer.createOffer());
               await gathered(sessionPeer);
             }
-            await signal('offer',relayDescription(sessionPeer.localDescription,'offer'));
+            await signal('offer',describe(sessionPeer.localDescription,'offer'));
           } else if (!active.outgoing && action==='offer') {
             if (!sessionPeer.remoteDescription) {
-              await sessionPeer.setRemoteDescription(relayDescription(payload,'offer'));
+              await sessionPeer.setRemoteDescription(describe(payload,'offer'));
               await sessionPeer.setLocalDescription(await sessionPeer.createAnswer());
               await gathered(sessionPeer);
             }
-            await signal('answer',relayDescription(sessionPeer.localDescription,'answer'));
+            await signal('answer',describe(sessionPeer.localDescription,'answer'));
           } else if (active.outgoing && action==='answer' && sessionPeer.localDescription && !sessionPeer.remoteDescription) {
-            await sessionPeer.setRemoteDescription(relayDescription(payload,'answer'));
+            await sessionPeer.setRemoteDescription(describe(payload,'answer'));
           }
         } catch {
-          if (current()) setStatus('Could not establish a relay-only audio link. End the call and try again.');
+          if (current()) setStatus('Could not connect audio. End the call and try another network.');
         } finally {
           negotiating=false;
           if (queuedAnswer) {
@@ -341,7 +362,7 @@ export function voiceController({ db, call, root }) {
     } catch(error) {
       if (!current()) return;
       stopMedia();
-      setStatus(reason(error,'Could not connect to the voice relay. End this call and start another.'));
+      setStatus(reason(error,'Could not connect audio. End this call and try again.'));
       renderPane();
     }
   }
@@ -397,7 +418,7 @@ export function voiceController({ db, call, root }) {
   }
   function renderView() {
     const set=field('incoming','Allow eligible adults to call me','checkbox',list.incoming);
-    view.replaceChildren(card(h('Voice settings'),form([set],'Save voice settings',p=>act('preferences',p)),
+    view.replaceChildren(card(h('Voice settings'),direct && txt(disclosure + ' Calls last up to five minutes.'),form([set],'Save voice settings',p=>act('preferences',p)),
       btn('Test microphone permission',micTest),info),
     card(h('Private call history'), ...(list.calls.length ? list.calls.map(row=>card(
       txt((row.outgoing?'Outgoing':'Incoming')+(row.handle?' · @'+row.handle:'')+' · '+row.status),

@@ -1649,8 +1649,8 @@ async function start() {
   if (!member.suspended) {
     await refresh();
     if (state.adult && state.features.voice_private) {
-      const {voiceController}=await import('./voice.js');
-      voice=voiceController({db,call,root:$('#voice-panel'),user});
+      const {voiceController}=await import('./voice.js?v=direct1');
+      voice=voiceController({db,call,root:$('#voice-panel'),user,direct:true});
     }
     art = await loadArtwork(db, [
       'logo',
