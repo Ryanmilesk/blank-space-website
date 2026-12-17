@@ -15,6 +15,131 @@ const props = {lobby:'Waiting for players',clue:'Give clues',vote:'Private vote'
   prompt:'Prompt in play',guess:'Guess the answer',cards:'Card battle',arena:'Arena round',reveal:'Round over',finished:'Game over'};
 const errorText = error => error?.publicMessage || error?.message || 'Activity unavailable.';
 
+const arenaMoves = {
+  left:['Step left',-1], right:['Step right',1],
+  'jump-left':['Jump left',-2], 'jump-right':['Jump right',2],
+  'strike-left':['Strike left',-1], 'strike-right':['Strike right',1],
+  guard:['Guard',0],
+};
+const arenaTiles = Array.from({length:9}, (_,i)=>i-4);
+
+function fighterAt(fighters, x) {
+  return Object.entries(fighters).find(([,fighter])=>fighter.lives>0 && fighter.x===x);
+}
+function arenaLegal(fighters, seat, move) {
+  const fighter = fighters[seat];
+  if (!fighter?.lives || !Object.hasOwn(arenaMoves,move)) return false;
+  if (move==='guard') return true;
+  const target = fighter.x + arenaMoves[move][1];
+  const occupied = Boolean(fighterAt(fighters,target));
+  return move.startsWith('strike') ? occupied : Math.abs(target)<=4 && !occupied;
+}
+function arenaBoard(fighters, name) {
+  const stage = el('div','','party-arena');
+  for (const x of arenaTiles) {
+    const tile = el('div','','party-platform');
+    const entry = fighterAt(fighters,x);
+    if (entry) {
+      const [seat,fighter] = entry;
+      const mark = el('span',seat,'party-fighter');
+      mark.dataset.fighter = seat;
+      mark.dataset.guard = String(fighter.guard);
+      mark.setAttribute('aria-label',name(seat)+', '+fighter.lives+' lives'+(fighter.guard?', guarding':''));
+      tile.append(mark);
+    } else tile.append(el('span','·'));
+    stage.append(tile);
+  }
+  const lives = Object.entries(fighters).map(([seat,fighter])=>name(seat)+' · '+fighter.lives+' lives');
+  const board = el('div');
+  board.append(stage,txt(lives.join(' / ')));
+  return board;
+}
+function arenaControls(fighters, seat, disabled, onMove) {
+  const controls = el('div','','party-actions');
+  for (const [move,[label]] of Object.entries(arenaMoves)) {
+    const control = btn(label,()=>onMove(move));
+    control.disabled = disabled || !arenaLegal(fighters,seat,move);
+    controls.append(control);
+  }
+  return controls;
+}
+function arenaRules() {
+  const rules=el('details');
+  rules.append(el('summary','Arena rules'),txt('Step one tile or jump two. Strike an adjacent rival to knock them back two tiles. Guard blocks one strike until your next action. A ring-out costs one life. The last fighter standing wins. After 72 turns, the fighter with more lives wins. Equal lives draw.'));
+  return rules;
+}
+
+export function soloKnockout(back) {
+  const page = el('section','','party-page');
+  const arena = el('div','','party-body');
+  const status = el('p');
+  status.setAttribute('role','status');
+  const name = seat => Number(seat)===1 ? 'You' : 'Bot';
+  let fighters, turn, moves, timer;
+
+  function paint(event='') {
+    const finished = !turn;
+    const result = fighters[1].lives === fighters[2].lives ? 'Draw.' :
+      fighters[1].lives > fighters[2].lives ? 'You win!' : 'The bot wins.';
+    status.textContent = [event,finished?result:turn===1?'Your turn.':'Bot’s turn.'].filter(Boolean).join(' ');
+    arena.replaceChildren(arenaBoard(fighters,name));
+    if (!finished) arena.append(arenaControls(fighters,1,turn!==1,playMove));
+  }
+  function playMove(move) {
+    if (!turn || !arenaLegal(fighters,turn,move)) return;
+    const actor = fighters[turn], otherSeat = 3-turn, rival = fighters[otherSeat];
+    const offset = arenaMoves[move][1];
+    const actorName = turn===1?'You':'The bot';
+    let event = turn===1?'You moved.':'The bot moved.';
+    actor.guard = move==='guard';
+    if (actor.guard) {
+      event = actorName+' guarded.';
+    } else if (!move.startsWith('strike')) {
+      actor.x += offset;
+    } else if (rival.guard) {
+      rival.guard = false;
+      event = otherSeat===1?'You blocked the strike.':'The bot blocked the strike.';
+    } else {
+      rival.x += 2*offset;
+      if (Math.abs(rival.x)>4) {
+        rival.lives--;
+        rival.x = actor.x===0 ? -1 : 0;
+        event = otherSeat===1?'You lost a life.':'The bot lost a life.';
+      } else {
+        event = actorName+' landed a strike.';
+      }
+    }
+    moves++;
+    turn = !rival.lives || moves>=72 ? 0 : otherSeat;
+    paint(event);
+    if (turn===2) timer = setTimeout(botMove,360);
+  }
+  function botMove() {
+    const bot = fighters[2], player = fighters[1];
+    const legal = Object.keys(arenaMoves).filter(move=>arenaLegal(fighters,2,move));
+    const strike = legal.find(move=>move.startsWith('strike'));
+    if (strike) {
+      playMove(strike);
+      return;
+    }
+    const distance = move => Math.abs(bot.x+arenaMoves[move][1]-player.x);
+    const approach = legal.filter(move=>distance(move)<distance('guard')).sort((a,b)=>distance(a)-distance(b));
+    playMove(approach[0] || 'guard');
+  }
+  function restart() {
+    clearTimeout(timer);
+    fighters = {1:{x:-3,lives:3,guard:false},2:{x:3,lives:3,guard:false}};
+    turn = 1;
+    moves = 0;
+    paint();
+  }
+  const header = el('header');
+  header.append(el('h2','Knockout · Solo'),back,btn('Restart',restart));
+  page.append(header,status,arena,arenaRules());
+  restart();
+  return {page,dispose:()=>clearTimeout(timer)};
+}
+
 export function activities(db, options = {}) {
   const page = el('section', '', 'party-page');
   const heading = el('h2', 'Activities');
@@ -272,42 +397,14 @@ export function activities(db, options = {}) {
   }
   function drawArena() {
     if (!game.board.fighters) return;
-    const stage = el('div','','party-arena');
-    const fighters = Object.entries(game.board.fighters).filter(([,fighter])=>fighter.lives>0);
-    for (let x=-4;x<=4;x++) {
-      const tile = el('div','','party-platform');
-      const entry = fighters.find(([,fighter])=>fighter.x===x);
-      if (entry) {
-        const [seat,fighter] = entry;
-        const mark = el('span',seat,'party-fighter');
-        mark.dataset.fighter = seat;
-        mark.dataset.guard = String(fighter.guard);
-        mark.setAttribute('aria-label','Player '+seat+', '+fighter.lives+' lives'+(fighter.guard?', guarding':''));
-        tile.append(mark);
-      } else tile.append(el('span','·'));
-      stage.append(tile);
+    const active = game.stage==='arena';
+    content.append(arenaBoard(game.board.fighters, seat=>'Player '+seat),txt(game.board.event));
+    if (active) {
+      const yourTurn = game.turn===game.seat;
+      content.append(txt(yourTurn?'Your turn':'Player '+game.turn+'’s turn'),
+        arenaControls(game.board.fighters,game.seat,!yourTurn,turnMove));
     }
-    content.append(stage,txt(Object.entries(game.board.fighters).map(([seat,f])=>'P'+seat+' · '+f.lives+' lives').join('  /  ')),
-      txt(game.board.event));
-    if (game.stage==='arena') {
-      const yourTurn=game.turn===game.seat;
-      const controls = el('div','','party-actions');
-      const actor=game.board.fighters[String(game.seat)];
-      for (const [label,move] of [['Step left','left'],['Step right','right'],['Jump left','jump-left'],['Jump right','jump-right'],
-        ['Strike left','strike-left'],['Strike right','strike-right'],['Guard','guard']]) {
-        const control = btn(label,()=>turnMove(move));
-        const distance = move.endsWith('left') ? -1 : 1;
-        const landing = actor.x + distance*(move.startsWith('jump')?2:1);
-        const occupied=fighters.some(([,fighter])=>fighter.x===landing);
-        control.disabled = !yourTurn || (move.startsWith('strike') ? !occupied :
-          move!=='guard' && (Math.abs(landing)>4 || occupied));
-        controls.append(control);
-      }
-      content.append(txt(yourTurn?'Your turn':'Player '+game.turn+'’s turn'),controls);
-    }
-    const rules=el('details');
-    rules.append(el('summary','Arena rules'),txt('Step one tile or jump two. Strike an adjacent rival to knock them back two tiles. Guard blocks one strike until your next action. Falling off costs one life and respawns you on a free tile. The last fighter standing wins. If the fight reaches 72 moves, the most lives wins. Equal lives draw.'));
-    content.append(rules);
+    content.append(arenaRules());
   }
   function lineCode() {
     const row = el('div','','party-actions');

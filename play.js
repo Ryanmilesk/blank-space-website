@@ -1,4 +1,4 @@
-import { activities } from './activities.js?v=duel1';
+import { activities, soloKnockout } from './activities.js?v=knockout-solo1';
 import { mergeGrid, sudoku } from './puzzle-games.js';
 import { concernButton } from './concerns.js';
 import { challenge, pairs } from './challenges.js';
@@ -309,6 +309,12 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
       ),
     );
   menu.append(
+    card(label('Local · Solo'),h('Knockout'),
+      txt('Jump, guard and knock the bot off the arena. Each fighter has three lives.'),
+      btn('Play against bot', () => {
+        const solo = soloKnockout(back);
+        local(solo.page,solo.dispose);
+      }, 'primary')),
     card(label('Local · Solo'), h('Sudoku'), txt('Complete a nine-by-nine number puzzle.'),
       btn('Play Sudoku', () => sudoku(show, back))),
     card(label('Local · Solo'), h('Merge Grid'), txt('Combine matching tiles and make 192 in 30 moves.'),
@@ -384,7 +390,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
   const covers = {
     'Chess':'chess','Word Relay':'words','Three in a Row · Online':'three','Three in a row':'three',
     'Fourline':'tiles','Number Signal':'signal','Stack':'stack','Sudoku':'sudoku',
-    'Merge Grid':'merge','Pairs':'pairs','Switchboard':'switchboard','Code practice':'code',
+    'Merge Grid':'merge','Knockout':'activity-knockout','Pairs':'pairs','Switchboard':'switchboard','Code practice':'code',
   };
   const search = el('input');
   search.type = 'search';
@@ -410,6 +416,11 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
       cover.append(existing);
     } else {
       cover.setAttribute('aria-hidden','true');
+      if (cover.dataset.cover === 'activity-knockout') {
+        cover.classList.add('party-cover');
+        cover.dataset.game = 'knockout';
+        cover.append(el('span','✶'));
+      }
       if (cover.dataset.cover === 'switchboard' || cover.dataset.cover === 'code') {
         cover.append(el('span', cover.dataset.cover === 'code' ? '</>' : '0 1 0 1'));
       }

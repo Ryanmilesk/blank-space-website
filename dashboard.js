@@ -1528,7 +1528,7 @@ const views = {
   radio,
   voice: () => voice.open(),
   admin: async () => (await import('./management.js?v=duel1')).management(context()),
-  play: async () => (await import('./play.js?v=duel1')).play(context()),
+  play: async () => (await import('./play.js?v=knockout-solo1')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.
 function watchCampaigns() {
@@ -1593,7 +1593,7 @@ async function render() {
     const extras = {
       wallet: Object.keys(achievements).map((k) => 'award-' + k),
       departments: Object.values(spaces).map((k) => 'department-' + k),
-      play: ['three', 'chess', 'stack', 'switchboard', 'pairs', 'words', 'tiles', 'signal', 'sudoku', 'merge'],
+      play: ['three', 'chess', 'stack', 'switchboard', 'pairs', 'words', 'tiles', 'signal', 'sudoku', 'merge', 'activity-knockout'],
       radio: ['radio'],
       event: ['event'],
       announcement: ['announcement'],
