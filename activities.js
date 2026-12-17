@@ -7,11 +7,12 @@ const info = {
   sketch:['Draw a secret prompt while your friends guess.','Drawing relay','✎'],
   translation:['Pass drawings and descriptions, then reveal each chain.','Creative relay','↪'],
   agent:['Trade limited clues to uncover your team’s objectives.','Team deduction','◇'],
-  colour:['Match a colour or symbol and play special effects.','Card battle','▱'],
+  colour:['Match a colour or rune, then use action cards to empty your hand.','Card battle','▱'],
+  knockout:['Jump, guard and knock rivals off a floating platform.','Turn-based arena','✶'],
 };
 
 const props = {lobby:'Waiting for players',clue:'Give clues',vote:'Private vote',choose:'Choose a prompt',
-  prompt:'Prompt in play',guess:'Guess the answer',reveal:'Round over',finished:'Game over'};
+  prompt:'Prompt in play',guess:'Guess the answer',cards:'Card battle',arena:'Arena round',reveal:'Round over',finished:'Game over'};
 const errorText = error => error?.publicMessage || error?.message || 'Activity unavailable.';
 
 export function activities(db, options = {}) {
@@ -165,7 +166,8 @@ export function activities(db, options = {}) {
         row.append(image);
       }
       row.append(el('strong',person.name),el('small',[person.host?'Host':'',!person.connected?'Away':'',
-        game.stage==='lobby'?(person.ready?'Ready':'Waiting'):person.score+' pts'].filter(Boolean).join(' · ')));
+        game.stage==='lobby'?(person.ready?'Ready':'Waiting'):person.score+' pts',
+        game.game==='colour' && game.stage!=='lobby' ? person.cards+' cards' : ''].filter(Boolean).join(' · ')));
       list.append(row);
     }
     return list;
@@ -212,6 +214,10 @@ export function activities(db, options = {}) {
     if (game.board.ended) content.append(txt('A participant left the match.'));
     if (game.board.prompt) content.append(el('h3',game.board.prompt));
     if (game.board.answer) content.append(txt('Answer · '+game.board.answer));
+    if (game.board.winner) content.append(txt('Round winner · Player '+game.board.winner));
+    if (game.board.draw) content.append(txt('Round drawn.'));
+    if (game.game==='colour') drawCards();
+    if (game.game==='knockout') drawArena();
     if (game.game==='impostor') drawImpostor();
     if (game.game==='truth' && game.turn===game.seat) {
       if (game.stage==='choose') addActions([['Truth','truth'],['Dare','dare'],['Skip','skip']]);
@@ -224,6 +230,84 @@ export function activities(db, options = {}) {
     }
     if (game.stage==='reveal' && game.isHost) content.append(btn('Next round',()=>request('next'),'primary'));
     if (game.stage==='finished' && game.isHost) content.append(btn('Rematch',()=>request('rematch'),'primary'));
+  }
+  const marks = {spark:'✦',leaf:'❧',wave:'≈',reverse:'↶',surge:'⚡',shield:'⬡',shift:'✧'};
+  const colours = ['coral','mint','violet','gold'];
+  function cardFace(card, onClick) {
+    const [colour,rune] = card.split(':');
+    const face = onClick ? btn('',onClick,'party-card') : el('div','','party-card');
+    face.dataset.colour = colour;
+    face.append(el('strong',marks[rune] || '✦'),el('span',colour === 'wild' ? 'Spectrum' : colour),el('small',rune));
+    if (onClick) face.setAttribute('aria-label',[colour,rune].join(' '));
+    return face;
+  }
+  function turnMove(value, data={}) {
+    return request('play',{value,step:game.board.step,roundKey:game.board.roundKey,...data});
+  }
+  function drawCards() {
+    if (!game.board.top) return;
+    const choice = field('colour','Colour for Spectrum Shift',colours,game.board.colour);
+    const yourTurn = game.stage==='cards' && game.turn===game.seat;
+    const table = el('div','','party-card-table');
+    table.append(cardFace(game.board.top),txt('Active colour · '+game.board.colour),
+      txt(game.stage==='cards' ? (yourTurn?'Your turn':'Player '+game.turn+'’s turn'):'Round complete'),
+      txt(game.board.event));
+    content.append(table);
+    if (game.stage==='cards') {
+      const hand = el('div','','party-hand');
+      for (const [i,card] of (game.mine.hand || []).entries()) {
+        const [colour,rune] = card.split(':');
+        const face = cardFace(card,()=>turnMove('play:'+i,{colour:choice.lastChild.value}));
+        face.disabled = !yourTurn || (colour!=='wild' && colour!==game.board.colour && rune!==game.board.rune);
+        hand.append(face);
+      }
+      const draw = btn('Draw one and pass',()=>turnMove('draw'),'primary');
+      draw.disabled = !yourTurn;
+      if (game.mine.shield) content.append(txt('Shield armed · blocks one Surge.'));
+      content.append(hand,choice,draw);
+    }
+    const rules = el('details');
+    rules.append(el('summary','Card rules'),txt('Match the active colour or rune. Spark, Leaf and Wave have no extra effect. Reverse changes turn direction. Surge makes the next player draw two cards. Shield blocks a future Surge. Spectrum Shift changes the active colour. Empty your hand to win. If the round reaches 120 moves, the smallest hand wins. Equal smallest hands draw.'));
+    content.append(rules);
+  }
+  function drawArena() {
+    if (!game.board.fighters) return;
+    const stage = el('div','','party-arena');
+    const fighters = Object.entries(game.board.fighters).filter(([,fighter])=>fighter.lives>0);
+    for (let x=-4;x<=4;x++) {
+      const tile = el('div','','party-platform');
+      const entry = fighters.find(([,fighter])=>fighter.x===x);
+      if (entry) {
+        const [seat,fighter] = entry;
+        const mark = el('span',seat,'party-fighter');
+        mark.dataset.fighter = seat;
+        mark.dataset.guard = String(fighter.guard);
+        mark.setAttribute('aria-label','Player '+seat+', '+fighter.lives+' lives'+(fighter.guard?', guarding':''));
+        tile.append(mark);
+      } else tile.append(el('span','·'));
+      stage.append(tile);
+    }
+    content.append(stage,txt(Object.entries(game.board.fighters).map(([seat,f])=>'P'+seat+' · '+f.lives+' lives').join('  /  ')),
+      txt(game.board.event));
+    if (game.stage==='arena') {
+      const yourTurn=game.turn===game.seat;
+      const controls = el('div','','party-actions');
+      const actor=game.board.fighters[String(game.seat)];
+      for (const [label,move] of [['Step left','left'],['Step right','right'],['Jump left','jump-left'],['Jump right','jump-right'],
+        ['Strike left','strike-left'],['Strike right','strike-right'],['Guard','guard']]) {
+        const control = btn(label,()=>turnMove(move));
+        const distance = move.endsWith('left') ? -1 : 1;
+        const landing = actor.x + distance*(move.startsWith('jump')?2:1);
+        const occupied=fighters.some(([,fighter])=>fighter.x===landing);
+        control.disabled = !yourTurn || (move.startsWith('strike') ? !occupied :
+          move!=='guard' && (Math.abs(landing)>4 || occupied));
+        controls.append(control);
+      }
+      content.append(txt(yourTurn?'Your turn':'Player '+game.turn+'’s turn'),controls);
+    }
+    const rules=el('details');
+    rules.append(el('summary','Arena rules'),txt('Step one tile or jump two. Strike an adjacent rival to knock them back two tiles. Guard blocks one strike until your next action. Falling off costs one life and respawns you on a free tile. The last fighter standing wins. If the fight reaches 72 moves, the most lives wins. Equal lives draw.'));
+    content.append(rules);
   }
   function lineCode() {
     const row = el('div','','party-actions');

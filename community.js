@@ -561,7 +561,7 @@ async function start() {
       await query(client.rpc('bs_safety', {action:'mute', p:{id, hours:24, reason}}));
       window.memberFeedback?.('Moderation mute applied.', 'success');
     } : undefined;
-    import('./lounge.js?v=party1').then(module=>module.mountRooms(client,report,moderateVoice))
+    import('./lounge.js?v=duel1').then(module=>module.mountRooms(client,report,moderateVoice))
       .catch(()=>status('Voice rooms are temporarily unavailable.'));
   }
   window.addEventListener('storage',async event=>{

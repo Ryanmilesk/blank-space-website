@@ -1,4 +1,4 @@
-import { activities } from './activities.js?v=party1';
+import { activities } from './activities.js?v=duel1';
 import { mergeGrid, sudoku } from './puzzle-games.js';
 import { concernButton } from './concerns.js';
 import { challenge, pairs } from './challenges.js';

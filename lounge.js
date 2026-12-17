@@ -1,4 +1,4 @@
-import { activities } from './activities.js?v=party1';
+import { activities } from './activities.js?v=duel1';
 import { musicPlayer } from './beats.js?v=beats1';
 import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=party1';
 import { directDescription, gathered } from './voice.js?v=online1';

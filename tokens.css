@@ -272,3 +272,26 @@ html[data-mode] body.profile-page dialog.voice-stage {background:#101115;color:#
   .party-page button,.party-invite button {min-height:44px}
   .voice-stage .voice-dock {flex-wrap:wrap}
 }
+
+.party-cover[data-game=knockout] {background:linear-gradient(145deg,#315878,#3c2857)}
+.party-cover[data-game=colour] {background:linear-gradient(145deg,#934542,#34325e)}
+.party-card-table,.party-hand {display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.party-card {
+  display:grid;place-content:center;gap:3px;min-width:70px;min-height:88px;
+  border-radius:9px;border:1px solid #9b9daf;text-align:center;color:#fff;background:#535267;padding:5px;
+}
+.party-page .party-card strong {font-size:1.4rem}
+.party-page .party-card span {text-transform:capitalize;font-size:.78rem}
+.party-page .party-card small {font-size:.66rem}
+.party-page .party-card[data-colour=coral] {background:#8b3d50}
+.party-page .party-card[data-colour=mint] {background:#256552}
+.party-page .party-card[data-colour=violet] {background:#614892}
+.party-page .party-card[data-colour=gold] {background:#7a531e}
+.party-page .party-card[data-colour=wild] {background:linear-gradient(140deg,#86475e,#3c6089,#426343)}
+.party-arena {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;align-items:end;padding:32px 7px 15px;border-radius:12px;background:linear-gradient(#26243f,#192a3f)}
+.party-platform {display:grid;place-items:center;min-height:42px;border-bottom:7px solid #7878a0;color:#c5c3dc}
+.party-fighter {display:grid;place-items:center;width:min(100%,30px);aspect-ratio:1;border-radius:50%;background:#98566b;color:white;font-weight:700}
+.party-fighter[data-fighter="2"] {background:#236f63}
+.party-fighter[data-fighter="3"] {background:#6552a8}
+.party-fighter[data-fighter="4"] {background:#8a5e2c}
+.party-fighter[data-guard=true] {outline:2px solid #a2f5d1}
