@@ -115,3 +115,5 @@
 }
 
 .room-panel .room-speaking {color:#a4f5ce;text-decoration:underline;text-underline-offset:4px}
+
+.voice-directory p {font-size:.9rem;line-height:1.5;margin:8px 12px;color:#c3c3ce}

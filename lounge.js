@@ -204,8 +204,39 @@ export async function mountRooms(db, report) {
         'Could not join. Check microphone access and room availability, then retry.');
     } finally { joining = false; }
   }
+  async function showAccess(error) {
+    const heading = el('h3','Voice rooms');
+    const retry = btn('Retry',()=>location.reload());
+    rooms.replaceChildren(heading,txt('Could not load rooms.'),retry);
+    if (error.message !== 'Voice is unavailable for this account' && error.message !== 'Voice unavailable') return;
+    const {data:profile} = await db.rpc('bs_dashboard');
+    if (!profile) return;
+    if (profile.teen || profile.adult) {
+      rooms.replaceChildren(heading,txt(profile.teen ? 'Voice rooms are for members aged 18 and older.' : 'Voice access is currently restricted for this account.'));
+      return;
+    }
+    const message = txt('Your account predates the age question. Choose your age range once. This applies across blank.space. Voice rooms are for adults only.');
+    message.setAttribute('role','status');
+    const choose = async (selection, label) => {
+      if (!confirm('Save '+label+' as your age range? You cannot change this selection yourself.')) return;
+      const result = await db.rpc('bs_declare_age',{selection});
+      if (result.error) {
+        message.textContent = 'Could not save. Check your email verification and refresh Community.';
+        return;
+      }
+      location.reload();
+    };
+    rooms.replaceChildren(heading,message,
+      btn('I’m 13–17',()=>choose('teen','13–17')),
+      btn('I’m 18 or older',()=>choose('adult','18 or older')));
+  }
   async function refresh() {
-    const list = await request('list').catch(()=>[]);
+    let list;
+    try { list = await request('list'); }
+    catch (error) {
+      await showAccess(error);
+      return false;
+    }
     const search = document.querySelector('#search')?.value.trim().toLowerCase() || '';
     const buttons = list.map(room=>{
       const here = active?.room===room.id;
@@ -216,7 +247,8 @@ export async function mountRooms(db, report) {
       return button;
     });
     rooms.replaceChildren(el('h3','Voice rooms'),...buttons);
-    rooms.hidden = !buttons.length;
+    if (!buttons.length) rooms.append(txt('No rooms available right now.'));
+    return true;
   }
   async function sync() {
     const current = active;
@@ -232,10 +264,10 @@ export async function mountRooms(db, report) {
     } catch { if (active===current) leave('Room unavailable. You have been disconnected.'); }
     finally { syncing=false; }
   }
-  await refresh();
-  if (rooms.hidden) return;
-  panel.append(controls,info,people);
+  rooms.className = 'voice-directory';
   document.querySelector('.channels').prepend(rooms);
+  if (!await refresh()) return;
+  panel.append(controls,info,people);
   document.querySelector('#workspace').before(panel);
   const heartbeat = setInterval(sync,3500);
   const directory = setInterval(()=>{if (!document.hidden) refresh();},12000);
