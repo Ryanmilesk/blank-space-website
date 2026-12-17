@@ -1,3 +1,4 @@
+import { activities } from './activities.js?v=party1';
 import { mergeGrid, sudoku } from './puzzle-games.js';
 import { concernButton } from './concerns.js';
 import { challenge, pairs } from './challenges.js';
@@ -430,7 +431,11 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
   }
   search.addEventListener('input',filterGames);
   filter.addEventListener('change',filterGames);
-  const catalogue = stack(line(search,filter),menu,empty);
+  const partyButton = !localOnly && state.features.game_rooms && db && btn('Party activities', () => {
+    const launcher = activities(db);
+    local(stack(back,launcher.page),launcher.dispose);
+  }, 'primary');
+  const catalogue = stack(partyButton,line(search,filter),menu,empty);
   catalogue.classList.add('play-catalogue');
   show(catalogue);
   return stack(!localOnly && stats, area, link('Safety & reporting', 'guidelines.html'));

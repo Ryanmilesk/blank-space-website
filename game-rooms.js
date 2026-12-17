@@ -17,8 +17,12 @@ export function gameRoom(mode, call, mount, back, submitChess) {
   status.setAttribute('role', 'status');
   root.append(status, stage);
   let stopped = false, pending = false, code, game, selected, presented = '';
+  const memoryKey = 'bs-game-room:' + mode;
+  let lastCode;
+  try { lastCode = sessionStorage.getItem(memoryKey); } catch {}
   stage.append(
     txt(games[mode][1]),
+    lastCode && btn('Reopen room ' + lastCode.toUpperCase(), () => request('state', {code:lastCode})),
     btn('Create room', () => request('create', { mode })),
     form([field('code', 'Room code')], 'Join room', p => request('join', { code: p.code.trim().toLowerCase() })),
   );
@@ -35,6 +39,7 @@ export function gameRoom(mode, call, mount, back, submitChess) {
         action === 'chessMove' ? {code} : data);
       if (stopped) return;
       code = next.code;
+      try { sessionStorage.setItem('bs-game-room:' + next.mode, code); } catch {}
       game = next;
       const snapshot = JSON.stringify(next);
       if (action !== 'state' || snapshot !== presented) {

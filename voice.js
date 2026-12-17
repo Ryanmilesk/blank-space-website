@@ -1,4 +1,4 @@
-import { face, voiceCue, claimVoice, releaseVoice, voiceButton, voiceIcon, participantAppearance, isVoiceView } from './voice-ui.js?v=voice-nav1';
+import { face, voiceCue, claimVoice, releaseVoice, voiceButton, voiceIcon, participantAppearance, isVoiceView } from './voice-ui.js?v=party1';
 import { btn, card, cluster, el, field, form, h, link, stack, txt, when } from './ui.js';
 
 function audioDescription(description, expected) {

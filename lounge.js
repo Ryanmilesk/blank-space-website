@@ -1,5 +1,6 @@
+import { activities } from './activities.js?v=party1';
 import { musicPlayer } from './beats.js?v=beats1';
-import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=voice-nav1';
+import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=party1';
 import { directDescription, gathered } from './voice.js?v=online1';
 import { btn, el, txt } from './ui.js';
 
@@ -246,6 +247,33 @@ export async function mountRooms(db, report, moderate) {
   strip.setAttribute('aria-label', 'Current voice call');
   const header = el('header', '', 'voice-stage-head');
   const toolbar = el('div', '', 'voice-dock');
+  const inlineInvites = el('div','','party-voice-invites');
+  const quickInvites = el('div','','party-quick-invites');
+  let gamePanel;
+  function party() {
+    return gamePanel ||= activities(db, {
+      modal:true,
+      voice:()=>active?.room,
+      invites:[inlineInvites,quickInvites],
+      beforeOpen() {
+        if (active) showStage(false);
+        menu.open = false;
+      },
+      returnToCall() { if (active) showStage(true); },
+      callControls() {
+        return [0,1].flatMap(i=>{
+          const control=active?.activityVoice?.[i];
+          if (!control) return [];
+          const copy=btn(control.getAttribute('aria-label'),()=>{
+            control.click();
+            copy.textContent=control.getAttribute('aria-label');
+          });
+          return [copy];
+        });
+      },
+    });
+  }
+  const activityButton = () => voiceButton('activities','Activities',()=>party().open());
   const settings = el('section', '', 'voice-settings');
   settings.hidden = true;
   let micMeter, micContext;
@@ -281,6 +309,9 @@ export async function mountRooms(db, report, moderate) {
 
   const people = el('div', '', 'voice-people');
   const info = txt('');
+  const stageFeedback = el('div','','voice-stage-feedback');
+  stageFeedback.setAttribute('role','status');
+  stageFeedback.append(info,inlineInvites);
   info.setAttribute('role','status');
   const mainMusic = el('section', '', 'beats-player');
   const quickMusic = el('section', '', 'beats-player');
@@ -307,6 +338,8 @@ export async function mountRooms(db, report, moderate) {
     for (const link of links.values()) link.close();
     links.clear();
     people.replaceChildren();
+    inlineInvites.replaceChildren();
+    quickInvites.replaceChildren();
     header.replaceChildren();
     toolbar.replaceChildren();
     settings.replaceChildren();
@@ -429,11 +462,11 @@ export async function mountRooms(db, report, moderate) {
       group.append(title, count);
       quality.textContent = 'Listening lounge';
       header.replaceChildren(minimize, group, quality);
-      toolbar.replaceChildren(end());
+      toolbar.replaceChildren(activityButton(),end());
       const opener = btn('', () => showStage(true));
       opener.setAttribute('aria-label', 'Expand');
       opener.append(voiceIcon('sound'), stripTitle, stripStatus);
-      strip.replaceChildren(opener, end());
+      strip.replaceChildren(opener, activityButton(), end());
       showStage(true);
       reconcile(members, true);
       return;
@@ -505,11 +538,12 @@ export async function mountRooms(db, report, moderate) {
         if (!results.some(Boolean)) info.textContent = 'Audio playback is blocked. Check your browser or speaker settings.';
       });
     }
-    toolbar.replaceChildren(muteControls[0], deafenControls[0], playbackControl(), settingsButton, leaveButton());
+    current.activityVoice = [muteControls[0],deafenControls[0]];
+    toolbar.replaceChildren(muteControls[0], deafenControls[0], playbackControl(), settingsButton, activityButton(), leaveButton());
     const opener = btn('', () => showStage(true));
     opener.setAttribute('aria-label', 'Expand');
     opener.append(voiceIcon('sound'), stripTitle, stripStatus);
-    strip.replaceChildren(opener, muteControls[1], deafenControls[1], playbackControl(), leaveButton());
+    strip.replaceChildren(opener, muteControls[1], deafenControls[1], activityButton(), leaveButton());
     const hold = btn('Hold to talk', () => {});
     hold.hidden = true;
     function holdMic(value) {
@@ -690,6 +724,7 @@ export async function mountRooms(db, report, moderate) {
         current.musicPlayer = musicPlayer(db, current.room, current.seat, current.title, [mainMusic, quickMusic], () => current.sink);
         current.nextMusicSync = Date.now() + 30000;
       }
+      party().discover();
       voiceCue('join');
       info.textContent = active.music === 'music' ? 'Joined · music only' : 'Joined · microphone muted';
       refresh();
@@ -874,7 +909,7 @@ export async function mountRooms(db, report, moderate) {
   const close = voiceButton('minimize', 'Close voice menu', () => { menu.open = false; toggle.focus(); });
   const quickHeader = el('header');
   quickHeader.append(el('strong', 'Voice rooms'), close);
-  popover.append(quickHeader, quickMusic, quickRooms, link);
+  popover.append(quickHeader, activityButton(), quickInvites, quickMusic, quickRooms, link);
   menu.append(toggle, popover);
   menu.ontoggle = () => { if (menu.open) refresh(); };
   menu.onkeydown = event => {
@@ -904,7 +939,7 @@ export async function mountRooms(db, report, moderate) {
   const host = document.querySelector('#identity') || document.querySelector('.profile-header nav, main>header');
   if (host?.id === 'identity') host.after(menu);
   else host?.append(menu);
-  panel.append(header, info, people, mainMusic, settings, toolbar);
+  panel.append(header, stageFeedback, people, mainMusic, settings, toolbar);
   document.body.append(panel, strip);
   if (channels && !await refresh()) return;
   if (db.channel && db.supabaseUrl) {
@@ -927,6 +962,7 @@ export async function mountRooms(db, report, moderate) {
     clearInterval(heartbeat);
     clearInterval(fallback);
     clearTimeout(refreshTimer);
+    gamePanel?.dispose();
     if (directory) db.removeChannel(directory).catch(()=>{});
     leave();
   },{once:true});

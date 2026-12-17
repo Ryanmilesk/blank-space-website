@@ -1,5 +1,5 @@
 import { btn, el } from './ui.js';
-import { voiceArtwork } from './voice-ui.js?v=voice-nav1';
+import { voiceArtwork } from './voice-ui.js?v=party1';
 
 export function nowPlaying(snapshot, time) {
   const { tracks, epoch } = snapshot;

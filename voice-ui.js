@@ -136,6 +136,7 @@ export function voiceCue(event, remote=false) {
 }
 
 const iconPaths = {
+  activities:'M8 7h8c3 0 4 3 5 7s-2 6-5 2H8c-3 4-6 2-5-2s2-7 5-7z M8 10v4 M6 12h4 M15 12h1 M18 11h1',
   sound: 'M3 9h4l5-4v14l-5-4H3z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12',
   mic: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M9 22h6',
   muted: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M3 3l18 18',
