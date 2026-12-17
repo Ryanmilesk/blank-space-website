@@ -1,3 +1,4 @@
+import { musicPlayer } from './beats.js?v=beats1';
 import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork } from './voice-ui.js?v=voice-workspace1';
 import { directDescription, gathered } from './voice.js?v=voice-workspace1';
 import { btn, el, txt } from './ui.js';
@@ -263,6 +264,9 @@ export async function mountRooms(db, report, moderate) {
   const people = el('div', '', 'voice-people');
   const info = txt('');
   info.setAttribute('role','status');
+  const mainMusic = el('section', '', 'beats-player');
+  const quickMusic = el('section', '', 'beats-player');
+  mainMusic.hidden = quickMusic.hidden = true;
   const links = new Map();
   let active, pending, directory, stopped=false, revision=0, refreshTimer;
   const sessionKey = 'bs-room-seat:' + (db.supabaseUrl || 'local');
@@ -278,6 +282,7 @@ export async function mountRooms(db, report, moderate) {
   }
   function clearMedia() {
     if (active) {
+      active.musicPlayer?.close();
       active.stream.getTracks().forEach(track=>track.stop());
       active=null;
     }
@@ -327,6 +332,11 @@ export async function mountRooms(db, report, moderate) {
         links.delete(seat);
         if (!active.deafened) voiceCue('leave',true);
       }
+    }
+    if (active.music === 'music') {
+      people.dataset.count = '1';
+      active.count.textContent = members.length + (members.length === 1 ? ' listener' : ' listeners');
+      return;
     }
     for (const person of members) {
       if (person.seat===active.seat) continue;
@@ -379,6 +389,27 @@ export async function mountRooms(db, report, moderate) {
     participantAppearance(tile, self);
     tile.append(face(db, self), el('strong', self.name || 'You'), el('small', self.title || '', 'voice-member-title'), mic);
     people.prepend(tile);
+    if (current.music === 'music') {
+      mic.textContent = 'Music only';
+      const minimize = voiceButton('minimize', 'Minimize', () => showStage(false));
+      const end = () => {
+        const control = voiceButton('leave', 'Leave room', () => leave());
+        control.classList.add('voice-end');
+        return control;
+      };
+      const group = el('div');
+      group.append(title, count);
+      quality.textContent = 'Listening lounge';
+      header.replaceChildren(minimize, group, quality);
+      toolbar.replaceChildren(end());
+      const opener = btn('', () => showStage(true));
+      opener.setAttribute('aria-label', 'Expand');
+      opener.append(voiceIcon('sound'), stripTitle, stripStatus);
+      strip.replaceChildren(opener, end());
+      showStage(true);
+      reconcile(members, true);
+      return;
+    }
     let held = false;
     let push = false;
     let manuallyMuted = true;
@@ -553,6 +584,7 @@ export async function mountRooms(db, report, moderate) {
           if (current !== active) return;
           current.sink = device.deviceId;
           await Promise.all([...links.values()].map(link => link.audio.setSinkId(current.sink)));
+          await current.musicPlayer?.setOutput(current.sink);
         } catch { info.textContent = 'Use device settings to choose your speaker.'; }
       }));
     }
@@ -562,13 +594,15 @@ export async function mountRooms(db, report, moderate) {
   }
   async function join(room,retry=false) {
     if (pending || (!retry && active?.room===room.id) || stopped) return;
-    if (!confirm('Join '+room.title+'? Current and future participants can see your username and may see your IP address and approximate location. Your microphone starts muted.')) return;
+    if (room.music !== 'music' && !confirm('Join '+room.title+'? Current and future participants can see your username and may see your IP address and approximate location. Your microphone starts muted.')) return;
     if (!claimVoice(panel)) return feedback('End your other call first.','warning');
     window.appearance?.enableAudio?.(true);
     const operation={seat:crypto.randomUUID()};
     pending=operation;
     const prior=active;
-    const streamRequest=prior ? Promise.resolve(prior.stream) : navigator.mediaDevices?.getUserMedia({
+    const reusable = prior?.stream.getAudioTracks()[0];
+    const streamRequest = room.music === 'music' ? Promise.resolve(new MediaStream()) :
+      reusable ? Promise.resolve(prior.stream) : navigator.mediaDevices?.getUserMedia({
       audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false
     });
     const cancel=btn('Cancel',()=>operation.cancel());
@@ -587,28 +621,35 @@ export async function mountRooms(db, report, moderate) {
     try {
       if (!streamRequest) throw new Error('Microphone unavailable');
       stream=await Promise.race([streamRequest,cancelled]);
-      if (!prior) stream.getAudioTracks()[0].enabled=false;
+      if (!reusable && stream.getAudioTracks()[0]) stream.getAudioTracks()[0].enabled = false;
       const {data:{session}}=await Promise.race([db.auth.getSession(),cancelled]);
       await Promise.race([db.realtime.setAuth(session.access_token),cancelled]);
       cancel.disabled=true;
       const previous=prior?.seat || previousSeat();
-      admission=request('join',{room:room.id,seat:operation.seat,consent:true,previous});
+      admission=request('join',{room:room.id,seat:operation.seat,consent:true,previous,mode:room.music});
       const data=await Promise.race([admission,cancelled]);
       if (pending!==operation || stopped) throw new Error('Cancelled');
       if (prior) {
+        prior.musicPlayer?.close();
         for (const link of links.values()) link.close();
         links.clear();
         people.replaceChildren();
+        if (prior.stream !== stream) prior.stream.getTracks().forEach(track => track.stop());
       }
-      stream.getAudioTracks()[0].enabled=false;
-      active={room:room.id,title:room.title,seat:data.seat,stream,last:Date.now(),grace:data.grace||24, threshold:0.04, leave, retry:()=>join(room,true)};
+      if (stream.getAudioTracks()[0]) stream.getAudioTracks()[0].enabled = false;
+      active={room:room.id,title:room.title,seat:data.seat,stream,music:data.music,last:Date.now(),grace:data.grace||24, threshold:0.04, leave, retry:()=>join(room,true)};
       remember(active.seat);
       showCall(active,data.people);
+      if (active.music) {
+        const current = active;
+        current.musicPlayer = musicPlayer(db, current.room, current.seat, current.title, [mainMusic, quickMusic], () => current.sink);
+        current.nextMusicSync = Date.now() + 30000;
+      }
       voiceCue('join');
-      info.textContent = 'Joined · microphone muted';
+      info.textContent = active.music === 'music' ? 'Joined · music only' : 'Joined · microphone muted';
       refresh();
     } catch(error) {
-      if (!prior) streamRequest?.then(s=>s.getTracks().forEach(t=>t.stop())).catch(()=>{});
+      streamRequest?.then(s => { if (s !== prior?.stream && s !== active?.stream) s.getTracks().forEach(t => t.stop()); }).catch(()=>{});
       if (admission) {
         admission.then(data=>retire(data.seat)).catch(()=>{
           if (!error.code) retire(operation.seat);
@@ -694,7 +735,7 @@ export async function mountRooms(db, report, moderate) {
       button.setAttribute('aria-label', label + ' · ' + room.title + '  ' + occupancy);
       button.title = label + ' · ' + room.title;
       button.disabled = room.locked || (!here && full);
-      button.append(voiceIcon(room.locked ? 'lock' : 'sound'), el('span', room.title, 'room-name'),
+      button.append(voiceIcon(room.locked ? 'lock' : 'sound'), el('span', room.title + (room.music ? ' · ♫' : ''), 'room-name'),
         el('span', occupancy, 'room-count'));
       if (!room.locked) {
         voiceArtwork(db, 'voice-icon-' + room.id).then(url => {
@@ -730,7 +771,7 @@ export async function mountRooms(db, report, moderate) {
         if ([...links.values()].some(link => link.row.dataset.member === member.id && link.speaker)) line.classList.add('room-speaking');
         line.append(face(db, member), el('span', member.name || member.handle || 'Private member', 'room-name'));
         if (member.title) line.append(el('small', member.title, 'voice-member-title'));
-        line.append(mic);
+        if (room.music !== 'music') line.append(mic);
         roster.append(line);
       }
       return entry;
@@ -748,12 +789,16 @@ export async function mountRooms(db, report, moderate) {
     if (current.syncing || !navigator.onLine || pending) return;
     current.syncing=true;
     try {
-      const muted=!current.stream.getAudioTracks()[0].enabled;
+      const muted = !current.stream.getAudioTracks()[0]?.enabled;
       const data=await request('sync',{room:current.room,seat:current.seat,muted});
       if (active!==current) return;
       current.last=Date.now();
       current.grace=data.grace||current.grace;
       reconcile(data.people);
+      if (current.musicPlayer && Date.now() >= current.nextMusicSync) {
+        current.nextMusicSync = Date.now() + 30000;
+        current.musicPlayer.sync();
+      }
       const latency = (await Promise.all([...links.values()].map(link => link.quality()))).filter(Number.isFinite);
       if (active === current) {
         current.quality.textContent = latency.length ? Math.max(...latency) + ' ms' : 'Room connected';
@@ -784,7 +829,7 @@ export async function mountRooms(db, report, moderate) {
   const close = voiceButton('minimize', 'Close voice menu', () => { menu.open = false; toggle.focus(); });
   const quickHeader = el('header');
   quickHeader.append(el('strong', 'Voice rooms'), close);
-  popover.append(quickHeader, quickRooms, link);
+  popover.append(quickHeader, quickMusic, quickRooms, link);
   menu.append(toggle, popover);
   menu.ontoggle = () => { if (menu.open) refresh(); };
   menu.onkeydown = event => {
@@ -814,12 +859,15 @@ export async function mountRooms(db, report, moderate) {
   const host = document.querySelector('#identity') || document.querySelector('.profile-header nav, main>header');
   if (host?.id === 'identity') host.after(menu);
   else host?.append(menu);
-  panel.append(header, info, people, settings, toolbar);
+  panel.append(header, info, people, mainMusic, settings, toolbar);
   document.body.append(panel, strip);
   if (channels && !await refresh()) return;
   if (db.channel && db.supabaseUrl) {
     directory=db.channel('room-directory',{config:{private:true}});
     directory.on('broadcast',{event:'refresh'},()=>{
+      if (active || (!document.hidden && (channels || menu.open))) invalidate();
+    }).on('broadcast', {event:'beats'}, () => {
+      active?.musicPlayer?.sync();
       if (active || (!document.hidden && (channels || menu.open))) invalidate();
     }).subscribe();
   }

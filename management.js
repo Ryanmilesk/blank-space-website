@@ -1,6 +1,7 @@
 import { cultureAdmin } from './culture-shop.js';
 import { concernsQueue } from './concerns.js';
 import { studioTools } from './learning.js';
+import { beatsAdmin } from './beats-admin.js?v=beats1';
 import { reviewMedia } from './media.js';
 import {
   stack,
@@ -28,6 +29,10 @@ export async function management(ctx) {
     admin = founder || role === 'administrator';
   const root = stack(label(role), link('Community & members', 'community.html#admin'));
   root.append(await studioTools(ctx));
+  if (founder) {
+    const music = await beatsAdmin(ctx);
+    if (music) root.append(music);
+  }
   const manage = (action, p) => change('manage', action, p, 'Change saved');
   const safety = (action, id) => {
     const reason = prompt('Reason for this action (3–500 characters)')?.trim();

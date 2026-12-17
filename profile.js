@@ -209,7 +209,7 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       if(data){
         if (!menuMounted && data.features?.voice_rooms && data.features.chat) {
           menuMounted=true;
-          import('./lounge.js?v=voice-workspace1').then(module=>module.mountRooms(client)).catch(()=>{menuMounted=false;});
+          import('./lounge.js?v=beats1').then(module=>module.mountRooms(client)).catch(()=>{menuMounted=false;});
         }
         const worn=(data.shop||[]).filter(i=>i.equipped);
         const assets=await loadArtwork(client,['portrait','banner',...worn.map(i=>'item-'+i.id)]);

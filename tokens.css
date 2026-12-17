@@ -206,3 +206,23 @@ html[data-mode] body.profile-page dialog.voice-stage {background:#101115;color:#
 .voice-participant-menu a {color:#a6e8d2;font-size:.78rem;padding:6px;text-decoration:underline}
 .voice-joining {position:absolute;z-index:5;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;background:#101115f5}
 .voice-joining button {border:1px solid #545865;border-radius:9px;padding:8px 14px;background:#262934;color:white;cursor:pointer}
+
+.voice-stage[open]:has(.beats-player:not([hidden])) {
+  grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+}
+.voice-stage:has(.beats-player:not([hidden])) .voice-settings {grid-row:5}
+.voice-stage:has(.beats-player:not([hidden])) .voice-dock {grid-row:6}
+.beats-player {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:5px 12px;border:1px solid #35554e;border-radius:12px;background:#192622;color:#edf5f1}
+.beats-cover {width:36px;height:36px;border-radius:6px;object-fit:cover}
+.beats-track {flex:1;min-width:110px;display:grid;gap:3px}
+.beats-track small {font-size:.75rem;color:#becfc7}
+.beats-track progress {width:100%;height:5px;accent-color:#8be6b8}
+.beats-controls {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.beats-controls button {min-height:36px;padding:4px 8px;border:1px solid #527267;border-radius:8px;background:#263a32;color:#fff}
+.beats-controls input {width:80px;accent-color:#8be6b8}
+.voice-quick .beats-player {margin:0 0 8px}
+@media(max-width:540px) {
+  .beats-controls {width:100%}
+  .beats-controls button {min-height:42px}
+  .beats-controls input {flex:1;min-width:48px;max-width:100px}
+}

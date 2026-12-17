@@ -699,3 +699,18 @@ main:has(.seasonal) .feature {border-color:var(--accent)}
 .voice-pane button { min-height: 42px; }
 .voice-pane p:empty { display: none; }
 .voice-pane[data-speaking="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Match the Community sidebar and panel treatment on the default theme. */
+html[data-mode='dark'] #rail {background:#14151a;border-color:#292d34}
+html[data-mode='dark'] #navigation a[aria-current] {
+  background:#203a35;color:#a8efd1;box-shadow:inset 2px 0 #75d9b4;
+}
+html[data-mode='dark'] .wordmark {color:#f1f3f6}
+#rail .wordmark {padding:1.05rem 1.15rem}
+#navigation {padding-inline:.65rem}
+#navigation a {min-height:40px;padding:.47rem .72rem;border-radius:8px}
+#navigation small {margin:.95rem .72rem .35rem;font-size:.66rem;letter-spacing:.09em}
+html[data-mode='dark'] main article:not(.feature) {border-color:#2d3038}
+@media(max-width:720px) {
+  #navigation a {min-height:44px}
+}

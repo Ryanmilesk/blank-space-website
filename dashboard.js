@@ -1527,7 +1527,7 @@ const views = {
   mentions: inbox,
   radio,
   voice: () => voice.open(),
-  admin: async () => (await import('./management.js?v=rooms1')).management(context()),
+  admin: async () => (await import('./management.js?v=beats1')).management(context()),
   play: async () => (await import('./play.js')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.
@@ -1650,13 +1650,13 @@ async function start() {
   if (!member.suspended) {
     await refresh();
     if (state.features.voice_rooms && state.features.chat) {
-      import('./lounge.js?v=voice-workspace1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
+      import('./lounge.js?v=beats1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
     }
     window.addEventListener('storage',event=>{
       if (event.key==='bs-profile-change') refresh().catch(()=>notify('Refresh to see profile changes.'));
     });
     if (state.adult && state.features.voice_private) {
-      const {voiceController}=await import('./voice.js?v=voice-workspace1');
+      const {voiceController}=await import('./voice.js?v=beats1');
       voice=voiceController({db,call,root:$('#voice-panel'),user,direct:true});
     }
     art = await loadArtwork(db, [
