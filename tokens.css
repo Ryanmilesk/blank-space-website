@@ -226,3 +226,13 @@ html[data-mode] body.profile-page dialog.voice-stage {background:#101115;color:#
   .beats-controls button {min-height:42px}
   .beats-controls input {flex:1;min-width:48px;max-width:100px}
 }
+
+.voice-navigation-view {
+  position:fixed;
+  inset:0;
+  z-index:34;
+  width:100%;
+  height:calc(100dvh - 72px - env(safe-area-inset-bottom));
+  border:0;
+  background:var(--bg,#101115);
+}

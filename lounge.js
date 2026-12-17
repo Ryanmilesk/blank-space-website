@@ -1,6 +1,6 @@
 import { musicPlayer } from './beats.js?v=beats1';
-import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork } from './voice-ui.js?v=voice-workspace1';
-import { directDescription, gathered } from './voice.js?v=voice-workspace1';
+import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=voice-nav1';
+import { directDescription, gathered } from './voice.js?v=voice-nav1';
 import { btn, el, txt } from './ui.js';
 
 function connectPair(db, local, person, report, moderate) {
@@ -209,6 +209,7 @@ function connectPair(db, local, person, report, moderate) {
 }
 
 export async function mountRooms(db, report, moderate) {
+  if (isVoiceView()) return;
   if (!report) report=async (_,member_id)=>{
     const reason=prompt('Report this voice participant. Describe the issue.');
     if (!reason?.trim()) return;
@@ -299,10 +300,20 @@ export async function mountRooms(db, report, moderate) {
     strip.hidden = true;
     releaseVoice(panel);
   }
-  async function retire(seat) {
+  function sendLeave(seat, accessToken) {
+    if (!accessToken || !db.supabaseUrl || !db.supabaseKey) return request('leave', {seat});
+    return fetch(db.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/bs_lounge', {
+      method:'POST', keepalive:true,
+      headers:{apikey:db.supabaseKey,Authorization:'Bearer ' + accessToken,'Content-Type':'application/json'},
+      body:JSON.stringify({action:'leave',p:{seat}}),
+    }).then(response => {
+      if (!response.ok) throw new Error('Room leave failed');
+    });
+  }
+  async function retire(seat, accessToken) {
     if (!seat) return;
     try {
-      await request('leave',{seat});
+      await sendLeave(seat, accessToken);
       if (previousSeat()===seat) remember(null);
       if (!active && !pending && !stopped) feedback('Left voice room.','success');
     } catch {
@@ -319,7 +330,7 @@ export async function mountRooms(db, report, moderate) {
     clearMedia();
     if (old) {
       if (!stopped) voiceCue('leave');
-      retire(old.seat);
+      retire(old.seat, old.accessToken);
     }
     if (message) feedback(message,'warning');
     if (!old && !stopped) refresh();
@@ -637,7 +648,7 @@ export async function mountRooms(db, report, moderate) {
         if (prior.stream !== stream) prior.stream.getTracks().forEach(track => track.stop());
       }
       if (stream.getAudioTracks()[0]) stream.getAudioTracks()[0].enabled = false;
-      active={room:room.id,title:room.title,seat:data.seat,stream,music:data.music,last:Date.now(),grace:data.grace||24, threshold:0.04, leave, retry:()=>join(room,true)};
+      active={room:room.id,title:room.title,seat:data.seat,stream,accessToken:session.access_token,music:data.music,last:Date.now(),grace:data.grace||24, threshold:0.04, leave, retry:()=>join(room,true)};
       remember(active.seat);
       showCall(active,data.people);
       if (active.music) {

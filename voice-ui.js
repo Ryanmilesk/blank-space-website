@@ -56,25 +56,73 @@ export async function voiceArtwork(db, slot) {
 }
 
 let owner;
-export function claimVoice(manager) {
-  if (owner && owner!==manager) return false;
-  owner=manager;
-  return true;
-}
-export function releaseVoice(manager) {
-  if (owner===manager) owner=null;
+let view;
+let originPage;
+const memberPages = /\/(community|dashboard|profile|centre)\.html$/;
+
+export function isVoiceView() {
+  return typeof window !== 'undefined' && window.frameElement?.dataset.voiceView === 'true';
 }
 
-// Full document navigations destroy WebRTC. Keep the active document open.
-document.addEventListener('click',event=>{
-  if (!owner || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const link=event.target.closest('a[href]');
-  if (!link || link.target || link.download || link.origin!==location.origin || link.pathname===location.pathname) return;
-  link.target='_blank';
-  link.rel='noopener';
-  setTimeout(()=>link.removeAttribute('target'),0);
-  window.memberFeedback?.('Your call stays in this tab. Keep it open.','info');
-},true);
+export function claimVoice(manager) {
+  if (isVoiceView() || (owner && owner !== manager)) return false;
+  owner = manager;
+  return true;
+}
+
+export function releaseVoice(manager) {
+  if (owner !== manager) return;
+  owner = null;
+  if (!view) return;
+  let destination = view.src;
+  try { destination = view.contentWindow.location.href; } catch {}
+  view.remove();
+  view = null;
+  originPage = null;
+  // Let leave requests start before replacing the host document.
+  setTimeout(() => location.replace(destination), 0);
+}
+
+function showVoiceView(url) {
+  view?.remove();
+  view = document.createElement('iframe');
+  view.dataset.voiceView = 'true';
+  view.className = 'voice-navigation-view';
+  view.title = 'blank.space ' + url.pathname.split('/').at(-1).replace('.html', '');
+  view.src = url.href;
+  view.onload = () => {
+    try { view.contentDocument.addEventListener('click', navigateDuringVoice); } catch {}
+  };
+  document.body.append(view);
+}
+
+function navigateDuringVoice(event) {
+  if (!owner || event.defaultPrevented || event.button !== 0 ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href]');
+  if (!link || link.target || link.download || link.origin !== location.origin ||
+      !memberPages.test(link.pathname) || link.pathname === new URL(link.ownerDocument.URL).pathname) return;
+  event.preventDefault();
+  if (!originPage) originPage = location.href;
+  const url = new URL(link.href);
+  history.pushState({voiceView:true}, '', url);
+  if (url.pathname === new URL(originPage).pathname && !url.hash) {
+    view?.remove();
+    view = null;
+  } else showVoiceView(url);
+}
+if (!isVoiceView()) {
+  document.addEventListener('click', navigateDuringVoice);
+  globalThis.window?.addEventListener('popstate', event => {
+    if (!owner || !originPage) return;
+    if (event.state?.voiceView) showVoiceView(new URL(location.href));
+    else {
+      view?.remove();
+      view = null;
+      originPage = null;
+    }
+  });
+}
 
 // Local two-note cues use the voice sound preference and shared volume setting.
 const tones = {join:[523,784], leave:[659,392], mute:[440,330], unmute:[440,587]};

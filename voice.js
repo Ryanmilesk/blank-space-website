@@ -1,4 +1,4 @@
-import { face, voiceCue, claimVoice, releaseVoice, voiceButton, voiceIcon, participantAppearance } from './voice-ui.js?v=voice-workspace1';
+import { face, voiceCue, claimVoice, releaseVoice, voiceButton, voiceIcon, participantAppearance, isVoiceView } from './voice-ui.js?v=voice-nav1';
 import { btn, card, cluster, el, field, form, h, link, stack, txt, when } from './ui.js';
 
 function audioDescription(description, expected) {
@@ -47,6 +47,7 @@ export async function gathered(peer) {
 
 // This controller stays alive across hash navigation in the dashboard.
 export function voiceController({ db, call, root, direct = false }) {
+  if (isVoiceView()) return null;
   const describe = direct ? directDescription : relayDescription;
   const disclosure = 'Direct calls can reveal your IP address and approximate location to the other person. Only connect with someone you trust.';
   const pane = card();

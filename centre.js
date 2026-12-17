@@ -159,7 +159,7 @@ async function start(){
   await wallet();
   const voiceFlags=await db.from('bs_features').select('kind,enabled');
   if (voiceFlags.data?.some(f=>f.kind==='voice_rooms' && f.enabled))
-    import('./lounge.js?v=beats1').then(module=>module.mountRooms(db)).catch(()=>notice('Voice menu unavailable.'));
+    import('./lounge.js?v=voice-nav1').then(module=>module.mountRooms(db)).catch(()=>notice('Voice menu unavailable.'));
   notice('');
   const art=await loadArtwork(db,['bits']);
   if(art.has('bits'))get('bits').src=art.get('bits');
