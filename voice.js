@@ -1,4 +1,4 @@
-import { face, voiceCue, claimVoice, releaseVoice } from './voice-ui.js';
+import { face, voiceCue, claimVoice, releaseVoice, voiceButton, voiceIcon, participantAppearance } from './voice-ui.js?v=voice-workspace1';
 import { btn, card, cluster, el, field, form, h, link, stack, txt, when } from './ui.js';
 
 function audioDescription(description, expected) {
@@ -55,7 +55,20 @@ export function voiceController({ db, call, root, direct = false }) {
   media.autoplay = true;
   media.playsInline = true;
   media.hidden = true;
-  root.append(pane,media);
+  root.append(pane, media);
+  const stage = el('dialog', '', 'voice-stage private-voice-stage');
+  stage.setAttribute('aria-label', 'Private voice call');
+  document.body.append(stage);
+  stage.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (settingsOpen) settingsOpen = false;
+    else if (pane.querySelector('.voice-participant-menu[open]')) {
+      pane.querySelector('.voice-participant-menu[open]').open = false;
+      return;
+    } else expanded = false;
+    renderPane();
+  });
+  let settingsOpen = false;
   const info = txt('');
   info.setAttribute('role','status');
   const status = txt('');
@@ -125,6 +138,7 @@ export function voiceController({ db, call, root, direct = false }) {
     faces=[];
     remoteMuted=null;
     expanded=false;
+    settingsOpen=false;
     clearInterval(signalTimer);
     clearTimeout(deadline);
     clearInterval(meterTimer);
@@ -146,11 +160,27 @@ export function voiceController({ db, call, root, direct = false }) {
   function releasePress() { savePress(false); }
   function renderPane() {
     const active = list.calls.find(row => ['ringing','accepted'].includes(row.status));
+    const inStage = Boolean(active?.status === 'accepted' && stream && expanded);
+    if (inStage && !stage.open) {
+      stage.append(pane);
+      stage.showModal();
+    } else if (!inStage && stage.open) {
+      stage.close();
+      root.prepend(pane);
+    }
+    pane.classList.toggle('private-voice-compact', Boolean(stream && !expanded));
     pane.hidden=!active && !lastStatus;
     const contents = [];
     if (active) {
       const label = active.handle ? '@'+active.handle : 'Voice call';
-      contents.push(h(active.status==='ringing' ? (active.outgoing ? 'Calling '+label : 'Incoming call from '+label) : 'Voice · '+label));
+      const title = h(active.status === 'ringing' ? (active.outgoing ? 'Calling ' + label : 'Incoming call from ' + label) : 'Voice · ' + label);
+      if (inStage) {
+        const heading = el('header', '', 'voice-stage-head');
+        const titleGroup = el('div');
+        titleGroup.append(title, el('small', '2 participants'));
+        heading.append(voiceButton('minimize', 'Minimize', () => { expanded = false; renderPane(); }), titleGroup);
+        contents.push(heading);
+      } else contents.push(title);
       if (active.status==='ringing') {
         contents.push(cluster(
           !active.outgoing && btn('Accept',()=>act('accept',{id:active.id}),'primary'),
@@ -166,11 +196,36 @@ export function voiceController({ db, call, root, direct = false }) {
           for (const own of [true,false]) {
             const person=faces.find(item=>item.own===own)||{};
             const tile=el('div');
+            participantAppearance(tile, {...person, name:person.name || (own ? 'You' : label)});
             const mic=el('small',own?(stream.getAudioTracks()[0].enabled?'Mic on':'Muted'):
               remoteMuted===null?'Connecting…':remoteMuted?'Muted':'Mic on');
             if (own) mic.dataset.localMic='';
             else { mic.dataset.remoteMic='';tile.className='remote-voice'; }
-            tile.append(face(db,person),el('strong',person.name||(own?'You':label)),mic);
+            tile.append(face(db,person),el('strong',person.name||(own?'You':label)));
+            if (person.title) tile.append(el('small', person.title, 'voice-member-title'));
+            tile.append(mic);
+            if (!own) {
+              const actions = el('details', '', 'voice-participant-menu');
+              const summary = el('summary');
+              summary.setAttribute('aria-label', 'Participant actions');
+              summary.append(voiceIcon('more'));
+              const options = el('div');
+              const volume = field('volume', 'Participant volume', 'range', String(Math.round(media.volume * 100)));
+              volume.lastChild.oninput = () => { media.volume = Number(volume.lastChild.value) / 100; };
+              options.append(volume);
+              if (person.id && person.handle) {
+                const profile = link('View profile', 'community.html#members/' + encodeURIComponent(person.id));
+                profile.target = '_blank';
+                profile.rel = 'noopener';
+                options.append(profile);
+              }
+              options.append(btn('Report call', () => {
+                const reason = prompt('Describe what happened. Your report goes to moderators.')?.trim();
+                if (reason) act('report', {id:active.id, reason});
+              }));
+              actions.append(summary, options);
+              tile.append(actions);
+            }
             tiles.append(tile);
           }
           contents.push(tiles);
@@ -183,17 +238,43 @@ export function voiceController({ db, call, root, direct = false }) {
           contents.push(btn(direct ? 'Agree and connect microphone' : 'Connect microphone',()=>connect(active),'primary'));
         }
         else {
-          contents.push(cluster(
-            btn(muted?'Unmute':'Mute',()=>{muted=!muted;trackState();voiceCue(muted?'mute':'unmute');renderPane()}),
-            btn(deafened?'Undeafen':'Deafen',()=>{deafened=!deafened;media.muted=deafened;renderPane()}),
-            btn(expanded?'Minimize':'Expand controls',()=>{expanded=!expanded;renderPane()}),
-          ));
-          if(expanded) contents.push(controls());
+          const dock = el('div', '', 'voice-dock');
+          const end = voiceButton('leave', 'End call', () => act('end', {id:active.id}));
+          end.classList.add('voice-end');
+          dock.append(voiceButton(muted ? 'muted' : 'mic', muted ? 'Unmute' : 'Mute', () => {
+            muted = !muted;
+            trackState();
+            voiceCue(muted ? 'mute' : 'unmute');
+            renderPane();
+          }), voiceButton(deafened ? 'deafened' : 'headphones', deafened ? 'Undeafen' : 'Deafen', () => {
+            deafened = !deafened;
+            media.muted = deafened;
+            renderPane();
+          }));
+          if (inStage) {
+            const audioSettings = voiceButton('settings', 'Audio settings', () => {
+              settingsOpen = !settingsOpen;
+              renderPane();
+            });
+            audioSettings.setAttribute('aria-expanded', String(settingsOpen));
+            dock.append(audioSettings);
+          } else dock.append(voiceButton('expand', 'Expand controls', () => { expanded = true; renderPane(); }));
+          dock.append(end);
+          contents.push(dock);
+          if (inStage && settingsOpen) {
+            const sheet = controls();
+            sheet.classList.add('voice-settings');
+            contents.push(sheet);
+          }
         }
-        contents.push(btn('End call',()=>act('end',{id:active.id})));
+        if (!stream) contents.push(btn('End call', () => act('end', {id:active.id})));
       }
     }
-    pane.replaceChildren(...contents,status);
+    const focusLabel = pane.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
+    pane.replaceChildren(...contents, status);
+    if (focusLabel) {
+      [...pane.querySelectorAll('button')].find(button => button.getAttribute('aria-label') === focusLabel)?.focus({preventScroll:true});
+    }
   }
   function controls() {
     const volume = field('volume','Participant volume','range',String(Math.round(media.volume*100)));
@@ -221,7 +302,13 @@ export function voiceController({ db, call, root, direct = false }) {
           setStatus('Audio output selection is unavailable. Use your device settings.');
         }
       });
-    return stack(volume,toggle,ptt,bandwidth,sensitivity,chooseOutput,startAudio);
+    const sounds = field('voiceSounds', 'Call sounds', 'checkbox', window.appearance?.value?.voiceSounds ?? true);
+    sounds.onchange = () => {
+      const enabled = sounds.lastChild.checked;
+      window.appearance?.save?.({voiceSounds:enabled});
+      if (enabled) voiceCue('join');
+    };
+    return stack(volume, toggle, ptt, bandwidth, sensitivity, sounds, chooseOutput, startAudio);
   }
   async function act(action,data) {
     setStatus('');
@@ -283,7 +370,7 @@ export function voiceController({ db, call, root, direct = false }) {
       renderPane();
       return;
     }
-    window.appearance?.enableAudio?.();
+    window.appearance?.enableAudio?.(true);
     session=active.id;
     expanded=true;
     connectTimer=setTimeout(()=>{

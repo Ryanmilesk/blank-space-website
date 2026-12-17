@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Community | blank.space</title>
-<link rel="icon" href="images/favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="community.css?v=rooms2">
-<script defer src="preferences.js?v=leases1"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="mentions.js"></script><script defer src="artwork.js?v=community-portraits-2"></script><script defer src="community.js?v=leases1"></script><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="mentions.css"><link rel="stylesheet" href="tokens.css?v=leases1"><link rel="stylesheet" href="member.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Community | blank.space</title>
+<link rel="icon" href="images/favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="community.css?v=voice-workspace1">
+<script defer src="preferences.js?v=voice-workspace1"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="supabase-config.js"></script><script defer src="mentions.js"></script><script defer src="artwork.js?v=community-portraits-2"></script><script defer src="community.js?v=voice-workspace1"></script><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="mentions.css"><link rel="stylesheet" href="tokens.css?v=voice-workspace1"><link rel="stylesheet" href="member.css">
   <link rel="stylesheet" href="loading.css">
 <script defer src="feedback.js"></script>
 </head>
 <body class="profile-page server"><header class="profile-header"><a href="index.html" aria-label="Home"><img width="42" height="42" src="images/favicon.svg" alt="Blank Space"></a><nav><a href="dashboard.html">Dashboard</a><a href="profile.html">My profile</a><a href="guidelines.html">Guidelines</a></nav></header>
 <main class="hub community"><p class="profile-kicker">BLANK.SPACE</p><h1>Community</h1><p id="notice" role="status"><span class="scene-loader">Opening the community…</span></p>
 <p id="entry" hidden><a href="index.html#join">Sign in</a> · <a href="profile.html">Finish your profile</a> · <a href="dashboard.html#safety">Appeal</a></p>
-<div id="workspace" hidden><aside><h2>Community</h2>
+<div id="workspace" hidden><nav class="space-rail" aria-label="Spaces"></nav><aside><div class="community-title"><span>blank.space</span><h2>Community</h2></div>
 <input type="search" id="search" placeholder="Search channels" aria-label="Search channels">
 <nav class="channels" aria-label="Community channels"></nav>
-<a id="identity" href="profile.html"></a></aside>
+<div class="community-account"><a id="identity" href="profile.html"></a></div></aside>
 <section class="board"><div class="bar"><button id="back" aria-label="Back to channels">←</button><h2 id="heading" tabindex="-1"></h2></div>
 <div id="feed"><button id="older" hidden>Load more</button><div id="items"></div></div><form id="compose" hidden>
 <label id="title-label">Title<input name="title" maxlength="100"></label><label id="date-label">Event date and time (your timezone)<input name="date" type="datetime-local"></label>

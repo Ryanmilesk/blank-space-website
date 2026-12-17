@@ -5,6 +5,7 @@ const chats = {chat:'general', code:'Code Space', development:'Game Development'
   gaming:'Gaming', anime:'Anime', animation:'Animation & CGI',
   ai:'Artificial Intelligence', robotics:'Robotics', creative:'Creative'};
 const boards = {...chats,project:'Projects & ideas',event:'Events',announcement:'Announcements',members:'Find members',admin:'Moderation'};
+let focusedMember;
 let board = 'chat', limit = 30, admin = false, self, client, revision = 0, target;
 const form = $('#compose');
 function el(tag, text) {
@@ -266,7 +267,9 @@ async function load(mode='refresh') {
   const version=++revision, current=board;
   let cards=[];
   if(current==='members') {
-    const members=await query(client.from('bs_members').select('*').eq('discoverable',true).eq('suspended',false).order('username').limit(limit));
+    let directory = client.from('bs_members').select('*').eq('discoverable',true).eq('suspended',false);
+    if (focusedMember) directory = directory.eq('id', focusedMember);
+    const members = await query(directory.order('username').limit(limit));
     await loadPortraits(members);
     cards=members.map(memberCard);
   } else if(current==='admin') {
@@ -311,6 +314,7 @@ async function load(mode='refresh') {
       if(!posts.length) cards.push(el('p','Start the conversation in #'+chats[current]+'.'));
       $('#older').hidden=posts.length<limit;
       $('#items').replaceChildren(...cards);
+      recordRead(current, posts);
       if(mode==='end'||(bottom && mode!=='older')) feed.scrollTop=feed.scrollHeight;
       else if(anchor){
         const match=cards.find(row=>row.dataset.id===anchor.dataset.id);
@@ -325,6 +329,45 @@ async function load(mode='refresh') {
   $('#older').hidden=cards.length<limit;
   $('#feed').append($('#older'));
 }
+let latestTags = [];
+let checkedTagsAt = 0;
+const lastRead = new Map();
+const readKey = key => 'bs-community-read:' + self + ':' + key;
+function readTime(key) {
+  if (!lastRead.has(key)) {
+    let stamp = 0;
+    try { stamp = Number(localStorage.getItem(readKey(key))) || 0; } catch {}
+    lastRead.set(key, stamp);
+  }
+  return lastRead.get(key);
+}
+function showUnread() {
+  for (const node of document.querySelectorAll('.channels button[data-key]')) {
+    const key = node.dataset.key;
+    const unread = latestTags.some(tag => (tag.title || 'chat') === key && Date.parse(tag.created_at) > readTime(key));
+    node.classList.toggle('has-unread', unread);
+    const label = (Object.hasOwn(chats, key) ? '# ' : '') + boards[key];
+    if (unread) node.setAttribute('aria-label', label + ', unread mentions');
+    else node.removeAttribute('aria-label');
+  }
+}
+async function refreshMentions() {
+  if (!showTags || original || document.hidden || Date.now() - checkedTagsAt < 30000) return;
+  checkedTagsAt = Date.now();
+  const {data, error} = await client.rpc('bs_tags', {action:'inbox', p:{}});
+  if (error || !Array.isArray(data)) return;
+  latestTags = data.filter(tag => tag.kind === 'chat');
+  showUnread();
+}
+function recordRead(key, posts) {
+  if (!$('.board').clientWidth || document.hidden || !posts.length) return;
+  const stamp = Math.max(readTime(key), ...posts.map(post => Date.parse(post.created_at) || 0));
+  if (stamp === readTime(key)) return;
+  lastRead.set(key, stamp);
+  try { localStorage.setItem(readKey(key), String(stamp)); } catch {}
+  showUnread();
+}
+
 const workspace=$('#workspace');
 const drafts=new Map(),audiences=new Map();
 $('#back').onclick=()=>{
@@ -332,10 +375,11 @@ $('#back').onclick=()=>{
   $('.channels [aria-pressed=true]')?.focus();
 };
 $('#search').oninput=e=>{
-  for(const node of $('.channels').querySelectorAll('button'))
+  for(const node of $('.channels').querySelectorAll('button[data-key]'))
     node.hidden=!node.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
 };
-async function openBoard(key,enter=true) {
+async function openBoard(key, enter = true, memberId) {
+  focusedMember = memberId;
   audiences.set(board,limited.checked);
   drafts.set(board,Object.fromEntries(new FormData(form)));
   board=key; limit=30; status(''); form.reset();
@@ -344,8 +388,10 @@ async function openBoard(key,enter=true) {
   limited.checked=audiences.get(key)||false;targeting();
   workspace.classList.toggle('inside',enter);
   workspace.classList.toggle('chat',chat);
-  for(const node of $('.channels').querySelectorAll('button')) node.setAttribute('aria-pressed',String(node.dataset.key===key));
+  for(const node of $('.channels').querySelectorAll('button[data-key]')) node.setAttribute('aria-pressed',String(node.dataset.key===key));
   $('#heading').textContent=(chat?'#  ':'')+boards[key];
+  if (chat) $('.community-title h2').textContent = key === 'chat' ? 'Community' : boards[key];
+  for (const space of $('.space-rail').children) space.setAttribute('aria-pressed', String(space.dataset.space === key));
   if(enter) $('#heading').focus();
   form.hidden=key==='members'||key==='admin'||(!admin && ['event','announcement'].includes(key));
   $('#title-label').hidden=chat; form.elements.title.required=!chat;
@@ -440,7 +486,7 @@ async function start() {
   if(!session){status('Sign in to join the conversation.');return;}
   self=session.user.id;
   client.auth.onAuthStateChange((event,updated)=>{if(updated?.user.id!==self) location.reload();});
-  const member=await query(client.from('bs_members').select('suspended,username,avatar').eq('id',self).maybeSingle());
+  const member=await query(client.from('bs_members').select('suspended,username,display_name,avatar').eq('id',self).maybeSingle());
   if(!member){status('Confirm your email, then save your profile to join the community.');return;}
   if(member.suspended){status('Your membership is suspended. Contact the moderator to appeal.');return;}
   admin=await query(client.rpc('bs_is_admin'));
@@ -469,37 +515,71 @@ async function start() {
     chats[d.slug]=d.name;boards[d.slug]=d.name;
   }
   const available=Object.keys(boards).filter(key=>!disabled.has(Object.hasOwn(chats,key)?'chat':key) && (key!=='admin'||admin));
-  if(!original)art=await loadArtwork(client,['logo','cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator']);
+  if (!original) art = await loadArtwork(client, [
+    'logo','cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator',
+    ...available.filter(key => key !== 'chat' && Object.hasOwn(chats, key)).map(key => 'department-' + key),
+  ]);
   if(art.has('logo')) $('.profile-header img').src=art.get('logo');
   if(!flags.error){
     const link=el('a',leader?'Bits & founder controls':'My Bits');
     link.href='centre.html';
     $('.channels').append(link);
   }
-  for(const [key,label] of Object.entries(boards)){
-    if(!available.includes(key))continue;
-    if(['chat','code','project'].includes(key)) $('.channels').append(el('h3',key==='chat'?'Community chat':key==='code'?'Spaces':'Boards & members'));
-    const node=button((Object.hasOwn(chats,key)?'#  ':'')+label,()=>openBoard(key)); node.dataset.key=key; $('.channels').append(node);
+  const categories = {text:el('details'), boards:el('details')};
+  categories.text.open = true;
+  categories.boards.open = true;
+  categories.text.append(el('summary', 'Text channels'));
+  categories.boards.append(el('summary', 'Boards & members'));
+  $('.channels').prepend(categories.text, categories.boards);
+  const icons = {chat:'◈', code:'⌘', gaming:'▣', robotics:'⬡', ai:'✳'};
+  for (const [key, label] of Object.entries(boards)) {
+    if (!available.includes(key)) continue;
+    const text = Object.hasOwn(chats, key);
+    const node = button((text ? '#  ' : '') + label, () => openBoard(key));
+    node.dataset.key = key;
+    categories[text ? 'text' : 'boards'].append(node);
+    if (text) {
+      const space = button(icons[key] || label.slice(0, 2).toUpperCase(), () =>
+        openBoard(key, matchMedia('(min-width: 721px)').matches));
+      const source = art.get(key === 'chat' ? 'logo' : 'department-' + key);
+      if (source) {
+        const icon = el('img');
+        icon.alt = '';
+        icon.src = source;
+        space.replaceChildren(icon);
+      }
+      space.dataset.space = key;
+      space.title = label;
+      space.setAttribute('aria-label', label + ' Space');
+      $('.space-rail').append(space);
+    }
   }
   if (flags.data?.some(flag=>flag.kind==='voice_rooms' && flag.enabled)) {
-    import('./lounge.js?v=leases1').then(module=>module.mountRooms(client,report))
+    const moderateVoice = admin ? async id => {
+      const reason = prompt('Reason for the 24-hour moderation mute (3–500 characters)')?.trim();
+      if (!reason || reason.length < 3 || reason.length > 500) return;
+      await query(client.rpc('bs_safety', {action:'mute', p:{id, hours:24, reason}}));
+      window.memberFeedback?.('Moderation mute applied.', 'success');
+    } : undefined;
+    import('./lounge.js?v=voice-workspace1').then(module=>module.mountRooms(client,report,moderateVoice))
       .catch(()=>status('Voice rooms are temporarily unavailable.'));
   }
   window.addEventListener('storage',async event=>{
     if (event.key!=='bs-profile-change') return;
-    const {data}=await client.from('bs_members').select('id,username,avatar').eq('id',self).maybeSingle();
+    const {data}=await client.from('bs_members').select('id,username,display_name,avatar').eq('id',self).maybeSingle();
     if (data) {
       await loadPortraits([data]);
-      $('#identity').replaceChildren(avatar(data),el('strong','@'+data.username));
+      $('#identity').replaceChildren(avatar(data),el('strong',data.display_name || '@'+data.username));
     }
   });
   member.id=self;
   await loadPortraits([member]);
-  $('#identity').append(avatar(member),el('strong','@'+member.username));
+  $('#identity').append(avatar(member),el('strong',member.display_name || '@'+member.username));
   $('.community').classList.add('ready');
   $('#entry').hidden=true; $('#workspace').hidden=false;
   const [initial,anchor,intent]=location.hash.slice(1).split('/');
-  await openBoard(available.includes(initial)?initial:available[0],Boolean(initial));
+  const requestedMember = initial === 'members' && /^[0-9a-f-]{36}$/.test(anchor || '') ? anchor : undefined;
+  await openBoard(available.includes(initial) ? initial : available[0], Boolean(initial), requestedMember);
   if(anchor&&/^[0-9a-f-]{36}$/.test(anchor)&&Object.hasOwn(chats,board)){
     const row=$('[data-id="'+anchor+'"]');
     if(row){row.tabIndex=-1;row.focus();row.scrollIntoView({block:'center'});}
@@ -510,7 +590,12 @@ async function start() {
       else status('Reply unavailable. No message was sent.');
     }
   }
-  setInterval(()=>{if(Object.hasOwn(chats,board)&&$('.board').clientWidth&&!$('.message details[open]')&&!document.hidden&&!$('#report-dialog').open)load().catch(e=>status(e.message));},document.documentElement.classList.contains("lite")?60000:15000);
+  refreshMentions().catch(() => {});
+  setInterval(() => {
+    refreshMentions().catch(() => {});
+    if (Object.hasOwn(chats, board) && $('.board').clientWidth && !$('.message details[open]') &&
+        !document.hidden && !$('#report-dialog').open) load().catch(error => status(error.message));
+  }, document.documentElement.classList.contains('lite') ? 60000 : 15000);
 }
 start().catch(e=>status('Community unavailable. '+e.message)).finally(()=>{
   $('#entry').hidden=!workspace.hidden;

@@ -99,7 +99,7 @@ async function library(){
     'Game covers':['three','chess','stack','pairs','switchboard'],'Department icons':['code','ai','gaming','robotics','development','animation','anime','creative'].map(k=>'department-'+k),
     'Achievements':['daily','tutorial','streak','game','lesson','mission','competition','puzzle','practice','milestone'].map(k=>'award-'+k),
     'Dashboard artwork':['event','announcement','lesson','radio'],'Shop category artwork':['badge','title','border','theme','portrait','banner','name'],
-    'Seasonal missions':['season'],'Reserved drafts':['frame','podcast'],'Profile and community avatars':['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator']
+    'Voice participant artwork':['voice-default'],'Seasonal missions':['season'],'Reserved drafts':['frame','podcast'],'Profile and community avatars':['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator']
   })){
     const group=document.createElement('optgroup');
     group.label=label;
@@ -159,7 +159,7 @@ async function start(){
   await wallet();
   const voiceFlags=await db.from('bs_features').select('kind,enabled');
   if (voiceFlags.data?.some(f=>f.kind==='voice_rooms' && f.enabled))
-    import('./lounge.js?v=leases1').then(module=>module.mountRooms(db)).catch(()=>notice('Voice menu unavailable.'));
+    import('./lounge.js?v=voice-workspace1').then(module=>module.mountRooms(db)).catch(()=>notice('Voice menu unavailable.'));
   notice('');
   const art=await loadArtwork(db,['bits']);
   if(art.has('bits'))get('bits').src=art.get('bits');

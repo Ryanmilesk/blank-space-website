@@ -10,6 +10,7 @@
     contrast: false,
     motion: false,
     sound: false,
+    voiceSounds: true,
     volume: 25,
   };
   try {
@@ -23,22 +24,26 @@
     root.style.fontSize = Math.min(150, Math.max(100, Number(p.size))) + '%';
   }
   let audio;
-  function enableAudio() {
-    if (!value.sound || !Number(value.volume) || !window.AudioContext) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  function soundsEnabled(voice) {
+    return (voice ? value.voiceSounds : value.sound) && Number(value.volume) > 0 && Audio;
+  }
+  function enableAudio(voice = false) {
+    if (!soundsEnabled(voice)) return;
     try {
-      audio ??= new AudioContext();
+      audio ??= new Audio();
       if (audio.state === 'suspended') audio.resume().catch(()=>{});
     } catch {}
   }
-  function chime(hz = 440, delay = 0) {
-    if (!value.sound || !value.volume || !window.AudioContext) return;
+  function chime(hz = 440, delay = 0, voice = false) {
+    if (!soundsEnabled(voice)) return;
     try {
-      enableAudio();
+      enableAudio(voice);
       const start = audio.currentTime + delay;
       const osc = audio.createOscillator(),
         amp = audio.createGain();
       osc.frequency.value = hz;
-      amp.gain.setValueAtTime(value.volume / 1500, start);
+      amp.gain.setValueAtTime(value.volume / (voice ? 530 : 1500), start);
       amp.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
       osc.connect(amp).connect(audio.destination);
       osc.start(start);

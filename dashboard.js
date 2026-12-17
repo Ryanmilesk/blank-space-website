@@ -1196,6 +1196,7 @@ async function settings() {
       field('motion', 'Reduce motion', 'checkbox', v.motion),
       field('contrast', 'High contrast', 'checkbox', v.contrast),
       field('sound', 'Enable interface sounds', 'checkbox', v.sound),
+      field('voiceSounds', 'Enable call sounds', 'checkbox', v.voiceSounds),
       field('volume', 'Sound volume', 'range', v.volume),
     ],
     'Save appearance',
@@ -1649,13 +1650,13 @@ async function start() {
   if (!member.suspended) {
     await refresh();
     if (state.features.voice_rooms && state.features.chat) {
-      import('./lounge.js?v=leases1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
+      import('./lounge.js?v=voice-workspace1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
     }
     window.addEventListener('storage',event=>{
       if (event.key==='bs-profile-change') refresh().catch(()=>notify('Refresh to see profile changes.'));
     });
     if (state.adult && state.features.voice_private) {
-      const {voiceController}=await import('./voice.js?v=leases1');
+      const {voiceController}=await import('./voice.js?v=voice-workspace1');
       voice=voiceController({db,call,root:$('#voice-panel'),user,direct:true});
     }
     art = await loadArtwork(db, [
