@@ -418,7 +418,8 @@ form.onsubmit=async e=>{
       return;
     }
     if(form.elements.body.value.trim()===body){form.reset();limited.checked=directed;targeting();}
-    status(chat?'':'Published.');
+    status('');
+    window.memberFeedback?.(chat?'Message sent.':'Published.','success');
     await load('end');
   }catch(error){status(error.message);}finally{$('#send').disabled=false;}
 };
@@ -481,9 +482,17 @@ async function start() {
     const node=button((Object.hasOwn(chats,key)?'#  ':'')+label,()=>openBoard(key)); node.dataset.key=key; $('.channels').append(node);
   }
   if (flags.data?.some(flag=>flag.kind==='voice_rooms' && flag.enabled)) {
-    import('./lounge.js?v=rooms2').then(module=>module.mountRooms(client,report))
+    import('./lounge.js?v=leases1').then(module=>module.mountRooms(client,report))
       .catch(()=>status('Voice rooms are temporarily unavailable.'));
   }
+  window.addEventListener('storage',async event=>{
+    if (event.key!=='bs-profile-change') return;
+    const {data}=await client.from('bs_members').select('id,username,avatar').eq('id',self).maybeSingle();
+    if (data) {
+      await loadPortraits([data]);
+      $('#identity').replaceChildren(avatar(data),el('strong','@'+data.username));
+    }
+  });
   member.id=self;
   await loadPortraits([member]);
   $('#identity').append(avatar(member),el('strong','@'+member.username));

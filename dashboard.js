@@ -1648,8 +1648,14 @@ async function start() {
   if(support.error)throw new Error('Unable to verify site features');
   if (!member.suspended) {
     await refresh();
+    if (state.features.voice_rooms && state.features.chat) {
+      import('./lounge.js?v=leases1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
+    }
+    window.addEventListener('storage',event=>{
+      if (event.key==='bs-profile-change') refresh().catch(()=>notify('Refresh to see profile changes.'));
+    });
     if (state.adult && state.features.voice_private) {
-      const {voiceController}=await import('./voice.js?v=direct1');
+      const {voiceController}=await import('./voice.js?v=leases1');
       voice=voiceController({db,call,root:$('#voice-panel'),user,direct:true});
     }
     art = await loadArtwork(db, [

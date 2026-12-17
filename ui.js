@@ -37,6 +37,7 @@ export function image(src, size = 32, alt = '') {
 let timer;
 export function notify(text) {
   clearTimeout(timer);
+  if (!$('#status')) return window.memberFeedback?.(text,'error');
   $('#status').textContent = text;
   timer = setTimeout(() => ($('#status').textContent = ''), 5500);
 }

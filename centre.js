@@ -145,7 +145,8 @@ async function library(){
     await request(db.from('bs_art').insert({slot:get('slot').value,png}));
     reset();
     await versions();
-    notice('Draft saved. Wait five seconds between uploads.');
+    window.memberFeedback?.('Artwork draft saved.','success');
+    notice('Wait five seconds between uploads.');
   });
   await versions();
 }
@@ -156,6 +157,9 @@ async function start(){
   db.auth.onAuthStateChange((event,next)=>{if(next?.user.id!==session.user.id)location.reload();});
   bind(get('claim'),()=>wallet(true));
   await wallet();
+  const voiceFlags=await db.from('bs_features').select('kind,enabled');
+  if (voiceFlags.data?.some(f=>f.kind==='voice_rooms' && f.enabled))
+    import('./lounge.js?v=leases1').then(module=>module.mountRooms(db)).catch(()=>notice('Voice menu unavailable.'));
   notice('');
   const art=await loadArtwork(db,['bits']);
   if(art.has('bits'))get('bits').src=art.get('bits');

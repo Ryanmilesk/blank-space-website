@@ -1,3 +1,4 @@
+import { face, voiceCue, claimVoice, releaseVoice } from './voice-ui.js';
 import { btn, card, cluster, el, field, form, h, link, stack, txt, when } from './ui.js';
 
 function audioDescription(description, expected) {
@@ -61,6 +62,8 @@ export function voiceController({ db, call, root, direct = false }) {
   status.setAttribute('role','status');
   let list = { calls:[], incoming:false };
   let view, session, peer, room, stream, checkTimer, signalTimer, deadline, lastOk = Date.now();
+  let sounded=false;
+  let faces=[], remoteMuted=null, publishMic, connectTimer;
   let muted=false, deafened=false, push=false, pressed=false, expanded=false, busy=false;
   let selectedDevice='', lastStatus='', phase='', stopped=false;
   let lowBandwidth=false, speakerThreshold=45, recentQuality='';
@@ -103,13 +106,25 @@ export function voiceController({ db, call, root, direct = false }) {
     status.textContent=message;
   }
   function trackState() {
-    stream?.getAudioTracks().forEach(track => { track.enabled = !muted && (!push || pressed); });
+    const transmitting=!muted && (!push || pressed);
+    stream?.getAudioTracks().forEach(track => { track.enabled = transmitting; });
+    publishMic?.(!transmitting);
+    const label=pane.querySelector('[data-local-mic]');
+    if (label) label.textContent=transmitting?'Mic on':'Muted';
   }
   function savePress(active) {
     pressed=active;
     trackState();
   }
   function stopMedia() {
+    if (sounded) voiceCue('leave');
+    sounded=false;
+    releaseVoice(pane);
+    clearTimeout(connectTimer);
+    publishMic=null;
+    faces=[];
+    remoteMuted=null;
+    expanded=false;
     clearInterval(signalTimer);
     clearTimeout(deadline);
     clearInterval(meterTimer);
@@ -146,6 +161,20 @@ export function voiceController({ db, call, root, direct = false }) {
         const duration=txt(phase==='connected' ? 'Connected · '+Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0') : 'Call accepted');
         duration.dataset.voiceDuration='';
         contents.push(duration);
+        if (expanded && stream) {
+          const tiles=el('div','','voice-tiles');
+          for (const own of [true,false]) {
+            const person=faces.find(item=>item.own===own)||{};
+            const tile=el('div');
+            const mic=el('small',own?(stream.getAudioTracks()[0].enabled?'Mic on':'Muted'):
+              remoteMuted===null?'Connecting…':remoteMuted?'Muted':'Mic on');
+            if (own) mic.dataset.localMic='';
+            else { mic.dataset.remoteMic='';tile.className='remote-voice'; }
+            tile.append(face(db,person),el('strong',person.name||(own?'You':label)),mic);
+            tiles.append(tile);
+          }
+          contents.push(tiles);
+        }
         const quality=txt(recentQuality);
         quality.dataset.voiceQuality='';
         contents.push(quality);
@@ -155,9 +184,9 @@ export function voiceController({ db, call, root, direct = false }) {
         }
         else {
           contents.push(cluster(
-            btn(muted?'Unmute':'Mute',()=>{muted=!muted;trackState();renderPane()}),
+            btn(muted?'Unmute':'Mute',()=>{muted=!muted;trackState();voiceCue(muted?'mute':'unmute');renderPane()}),
             btn(deafened?'Undeafen':'Deafen',()=>{deafened=!deafened;media.muted=deafened;renderPane()}),
-            btn(expanded?'Hide controls':'Expand controls',()=>{expanded=!expanded;renderPane()}),
+            btn(expanded?'Minimize':'Expand controls',()=>{expanded=!expanded;renderPane()}),
           ));
           if(expanded) contents.push(controls());
         }
@@ -249,7 +278,23 @@ export function voiceController({ db, call, root, direct = false }) {
 
   async function connect(active) {
     if (session || stopped) return;
+    if (!claimVoice(pane)) {
+      setStatus('Leave the group room before connecting this call.');
+      renderPane();
+      return;
+    }
+    window.appearance?.enableAudio?.();
     session=active.id;
+    expanded=true;
+    connectTimer=setTimeout(()=>{
+      if (session!==active.id || phase==='connected') return;
+      stopMedia();
+      setStatus('Connection timed out. Retry or end the call.');
+      renderPane();
+    },30000);
+    if (db.rpc) db.rpc('bs_voice_faces',{session_id:active.id}).then(({data})=>{
+      if (session===active.id && Array.isArray(data)) { faces=data;renderPane(); }
+    }).catch(()=>{});
     deadline=setTimeout(()=>{
       stopMedia();
       setStatus('This five-minute voice call has ended.');
@@ -289,6 +334,12 @@ export function voiceController({ db, call, root, direct = false }) {
       peer.onconnectionstatechange=()=>{
         if(!current())return;
         phase=peer.connectionState;
+        if (phase==='connected') {
+          clearTimeout(connectTimer);
+          if (!sounded) voiceCue('join');
+          sounded=true;
+          trackState();
+        }
         setStatus({connected:'',disconnected:'Connection interrupted. Waiting for audio to return.',
           failed:'Voice connection failed. End this call and try again.',connecting:'Connecting audio…'}[phase]||'');
         renderPane();
@@ -306,6 +357,15 @@ export function voiceController({ db, call, root, direct = false }) {
         const outcome=await topic.send({type:'broadcast',event,payload});
         if(outcome!=='ok' && current())setStatus('Waiting for a voice signaling connection…');
       };
+      publishMic=value=>signal('mic',{muted:value}).catch(()=>{});
+      topic.on('broadcast',{event:'mic'},({payload})=>{
+        if (!current() || typeof payload?.muted!=='boolean') return;
+        if (sounded && !deafened && remoteMuted!==null && remoteMuted!==payload.muted)
+          voiceCue(payload.muted?'mute':'unmute',true);
+        remoteMuted=payload.muted;
+        const label=pane.querySelector('[data-remote-mic]');
+        if (label) label.textContent=remoteMuted?'Muted':'Mic on';
+      });
       let negotiating=false, queuedAnswer;
       async function received(action,payload) {
         if (!current()) return;

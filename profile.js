@@ -74,14 +74,15 @@ function renderChoices(items, container, name, selected, onSelect) {
 }
 
 let wearable={};
+let approvedPhotos={};
 function updatePreview() {
   document.querySelector('#profile-preview-name').textContent = profileName.value.trim() || 'Your name';
   document.querySelector('#profile-preview-bio').textContent = profileBio.value.trim() || 'A little about you will appear here.';
   document.querySelector('#profile-preview-space').textContent = profileSpace.value || 'Choose a Space';
   portrait.replaceChildren();
-  if (wearable.portrait||selectedAvatar.image) {
+  if (wearable.portrait||approvedPhotos.avatar||selectedAvatar.image) {
     const image = document.createElement('img');
-    image.src = wearable.portrait||selectedAvatar.image;
+    image.src = wearable.portrait||approvedPhotos.avatar||selectedAvatar.image;
     image.alt = '';
     portrait.append(image);
   } else {
@@ -93,7 +94,7 @@ function updatePreview() {
   wrapper.replaceChildren(portrait, ...pieces.filter(i => i.alt === ''));
   showcase.replaceChildren(...pieces.filter(i => i.alt !== ''));
   showcase.hidden = showcase.childElementCount === 0;
-  cover.style.backgroundImage = wearable.banner?'url("'+wearable.banner+'")':selectedCover.image
+  cover.style.backgroundImage = (wearable.banner||approvedPhotos.cover)?'url("'+(wearable.banner||approvedPhotos.cover)+'")':selectedCover.image
     ? `url("${selectedCover.image}")`
     : selectedCover.background;
 }
@@ -117,7 +118,66 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
   profileStatus.textContent = 'The account service could not load. Please refresh and try again.';
 } else {
   const client = window.supabase.createClient(config.url, config.publishableKey);
-  let loadedUser = null;
+  let loadedUser = null, menuMounted=false;
+  let baseline, saving=false, pendingNavigation;
+  const save = document.querySelector('#profile-save');
+  const feedback = document.querySelector('#save-feedback');
+  const dialog = document.querySelector('#unsaved-profile');
+  function values() {
+    return {
+      handle:document.querySelector('#handle').value,nickname:profileName.value,about:profileBio.value,
+      topics:document.querySelector('#topics').value,icon:selectedAvatar.id,banner:selectedCover.id,
+      joined:Array.from(joined.querySelectorAll(':checked'),input=>input.value),favourite:profileSpace.value,
+      visible:document.querySelector('#visible').checked,accepted:document.querySelector('#eligible').checked
+    };
+  }
+  const dirty = () => baseline !== undefined && baseline !== JSON.stringify(values());
+  function feedbackText(message, kind) {
+    feedback.dataset.kind=kind;
+    feedback.textContent=message;
+    window.memberFeedback?.(message,kind);
+  }
+  function edit() {
+    if (saving || baseline===undefined) return;
+    save.disabled=!dirty();
+    save.textContent=dirty()?'Save changes':'Saved';
+    feedback.textContent=dirty()?'Unsaved changes':'';
+    if (dirty()) window.memberFeedback?.('');
+  }
+  profileForm.addEventListener('input',edit);
+  profileForm.addEventListener('change',edit);
+  window.addEventListener('beforeunload',event=>{
+    if (!dirty() && !saving) return;
+    event.preventDefault();
+    event.returnValue=true;
+  });
+  function guard(next) {
+    if (saving) return;
+    if (!dirty()) return next();
+    pendingNavigation=next;
+    dialog.showModal();
+  }
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');
+    if (!link || link.target || link.download || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+        event.shiftKey || link.href===location.href || (!dirty() && !saving)) return;
+    event.preventDefault();
+    guard(()=>location.assign(link.href));
+  });
+  dialog.oncancel=()=>{pendingNavigation=null;};
+  document.querySelector('#keep-editing').onclick=()=>{pendingNavigation=null;dialog.close();};
+  document.querySelector('#discard-profile').onclick=()=>{
+    const next=pendingNavigation;
+    pendingNavigation=null;
+    baseline=undefined;
+    dialog.close();
+    next();
+  };
+  document.querySelector('#save-before-leaving').onclick=()=>{
+    dialog.close();
+    if (profileForm.reportValidity()) profileForm.requestSubmit();
+    else pendingNavigation=null;
+  };
 
   async function loadProfile(user) {
     const {data:member,error}=await client.from('bs_members').select('*').eq('id',user.id).maybeSingle();
@@ -147,6 +207,10 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       const {data}=await client.rpc('bs_dashboard');
       if(loadedUser!==user.id)return;
       if(data){
+        if (!menuMounted && data.features?.voice_rooms && data.features.chat) {
+          menuMounted=true;
+          import('./lounge.js?v=leases1').then(module=>module.mountRooms(client)).catch(()=>{menuMounted=false;});
+        }
         const worn=(data.shop||[]).filter(i=>i.equipped);
         const assets=await loadArtwork(client,['portrait','banner',...worn.map(i=>'item-'+i.id)]);
         if(loadedUser!==user.id)return;
@@ -161,8 +225,28 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
         document.querySelector('#visible').disabled=data.teen===true;
       }
     }
-    const legacy=user.user_metadata;
+    approvedPhotos={};
+    applyMember(member,user.user_metadata || {});
+    if(member&&!original){
+      const {data:flag}=await client.from('bs_features').select('enabled').eq('kind','media').maybeSingle();
+      if(flag?.enabled){
+        for(const slot of ['avatar','cover']){
+          const {data:photo}=await client.rpc('bs_media',{action:'show',p:{id:user.id,slot}});
+          if(loadedUser!==user.id)return;
+          if(photo?.png) approvedPhotos[slot]='data:image/png;base64,'+photo.png;
+        }
+        updatePreview();
+      }
+    }
+    baseline=JSON.stringify(values());
+    save.disabled=Boolean(member);
+    save.textContent=member?'Saved':'Save profile';
     document.querySelector('#profile-email').textContent=user.email;
+    profileForm.hidden=false;
+    document.querySelector('#profile-summary').hidden=false;
+    profileStatus.textContent=member?'':(user.email_confirmed_at?'Email confirmed. ':'')+'Choose a unique username and save your profile to enter the community.';
+  }
+  function applyMember(member,legacy={}) {
     document.querySelector('#handle').value=member?.username||'';
     profileName.value=member?.display_name??legacy.display_name??'';
     profileBio.value=member?.bio??legacy.bio??'';
@@ -174,23 +258,6 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     selectedCover=covers.find(c=>c.id===(member?.cover||legacy.cover_choice))||covers[0];
     for(const input of joined.querySelectorAll('input')) input.checked=Boolean(member?.spaces.includes(input.value));
     syncPrimary(); showChoices();
-    if(member&&!original){
-      const {data:flag}=await client.from('bs_features').select('enabled').eq('kind','media').maybeSingle();
-      if(flag?.enabled){
-        for(const slot of ['avatar','cover']){
-          const {data:photo}=await client.rpc('bs_media',{action:'show',p:{id:user.id,slot}});
-          if(loadedUser!==user.id)return;
-          if(photo&&!(slot==='avatar'?wearable.portrait:wearable.banner)){
-            const src='data:image/png;base64,'+photo.png;
-            if(slot==='avatar'){
-              const pic=new Image();pic.alt=photo.caption;pic.src=src;portrait.replaceChildren(pic);
-            }else cover.style.backgroundImage='url('+src+')';
-          }
-        }
-      }
-    }
-    profileForm.hidden=false; document.querySelector('#profile-summary').hidden=false;
-    profileStatus.textContent=member?'':(user.email_confirmed_at?'Email confirmed. ':'')+'Choose a unique username and save your profile to enter the community.';
   }
   client.auth.onAuthStateChange((_event,session)=>{
     const user=session?.user;
@@ -200,7 +267,7 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       profileStatus.textContent=''; return;
     }
     if(loadedUser===user.id) return;
-    loadedUser=user.id;
+    baseline=undefined; wearable={}; loadedUser=user.id;
     setTimeout(()=>loadProfile(user).catch(error=>{profileStatus.textContent='Profile unavailable. '+error.message;}),0);
   });
   const handle = document.querySelector('#handle');
@@ -215,32 +282,63 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
   });
   profileForm.addEventListener('submit',async event=>{
     event.preventDefault();
-    const save=document.querySelector('#profile-save'); save.disabled=true;
-    profileStatus.classList.add('busy-inline');
-    profileStatus.textContent='Saving…';
-    try{
-      const {error}=await client.rpc('bs_save_profile',{
-        handle:document.querySelector('#handle').value,nickname:profileName.value,about:profileBio.value,
-        topics:document.querySelector('#topics').value,icon:selectedAvatar.id,banner:selectedCover.id,
-        joined:Array.from(joined.querySelectorAll(':checked'),input=>input.value),favourite:profileSpace.value,
-        visible:document.querySelector('#visible').checked,accepted:document.querySelector('#eligible').checked
-      });
+    if(saving || !loadedUser) return;
+    const userId=loadedUser;
+    const payload=values();
+    const controls=Array.from(profileForm.elements).filter(node=>!node.disabled);
+    saving=true;
+    controls.forEach(node=>node.disabled=true);
+    save.classList.add('busy-inline');
+    save.textContent='Saving…';
+    feedbackText('Saving…','loading');
+    let written=false;
+    let next;
+    try {
+      const {error}=await client.rpc('bs_save_profile',payload);
       if(error) throw error;
-      profileStatus.textContent='Profile saved. ';
-      const link=document.createElement('a'); link.href='dashboard.html';link.textContent='Open dashboard';profileStatus.append(link);
+      written=true;
+      const result=await client.from('bs_members').select('*').eq('id',userId).maybeSingle();
+      if(loadedUser!==userId) return;
+      if(result.error || !result.data) throw new Error('Readback failed');
+      const row=result.data;
+      if(row.username!==payload.handle.trim().toLowerCase() || row.display_name!==payload.nickname.trim() ||
+        row.bio!==payload.about.trim() || row.interests!==payload.topics.trim() ||
+        row.avatar!==payload.icon || row.cover!==payload.banner || row.primary_space!==payload.favourite ||
+        row.discoverable!==payload.visible || JSON.stringify([...row.spaces].sort())!==JSON.stringify([...payload.joined].sort()))
+        throw new Error('Saved values differ');
+      applyMember(row);
+      baseline=JSON.stringify(values());
+      profileStatus.textContent='';
+      feedbackText('Profile updated successfully.','success');
+      const link=document.createElement('a');
+      link.href='dashboard.html';
+      link.textContent='Open dashboard';
+      feedback.append(' ',link);
+      next=pendingNavigation;
+      try { localStorage.setItem('bs-profile-change',String(Date.now())); } catch {}
     } catch(error) {
+      feedbackText(written?'Save received, but the stored values could not be confirmed. Review and retry.':
+        error.code==='23505'?'Choose another username.':error.code==='P0001'?error.message:'Unable to save. Check the form and connection.','error');
       if(error.code==='23505') {
         profileStatus.textContent='';
         handle.setAttribute('aria-invalid','true');
         handleError.hidden=false;
         handleError.textContent='@'+handle.value+' is already taken. Choose a different username.';
-        handle.focus();
-      } else profileStatus.textContent=error.code==='P0001'?error.message:'Unable to save. Check the form and connection.';
+        queueMicrotask(()=>handle.focus());
+      }
+    } finally {
+      controls.forEach(node=>node.disabled=false);
+      syncPrimary();
+      saving=false;
+      pendingNavigation=null;
+      save.classList.remove('busy-inline');
+      save.disabled=!dirty();
+      save.textContent=dirty()?'Retry save':'Saved';
     }
-    finally{profileStatus.classList.remove('busy-inline');save.disabled=false;}
+    if(next) next();
   });
-  document.querySelector('#profile-signout').addEventListener('click', async event => {
-    const signout = event.currentTarget;
+  const signout=document.querySelector('#profile-signout');
+  signout.addEventListener('click',()=>guard(async()=>{
     signout.disabled = true;
     try {
       const { error } = await client.auth.signOut();
@@ -254,5 +352,5 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     } finally {
       signout.disabled = false;
     }
-  });
+  }));
 }

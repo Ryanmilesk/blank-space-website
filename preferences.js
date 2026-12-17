@@ -23,18 +23,26 @@
     root.style.fontSize = Math.min(150, Math.max(100, Number(p.size))) + '%';
   }
   let audio;
-  function chime(hz = 440) {
-    if (!value.sound || !value.volume || !window.AudioContext) return;
+  function enableAudio() {
+    if (!value.sound || !Number(value.volume) || !window.AudioContext) return;
     try {
       audio ??= new AudioContext();
+      if (audio.state === 'suspended') audio.resume().catch(()=>{});
+    } catch {}
+  }
+  function chime(hz = 440, delay = 0) {
+    if (!value.sound || !value.volume || !window.AudioContext) return;
+    try {
+      enableAudio();
+      const start = audio.currentTime + delay;
       const osc = audio.createOscillator(),
         amp = audio.createGain();
       osc.frequency.value = hz;
-      amp.gain.value = value.volume / 1500;
-      amp.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.14);
+      amp.gain.setValueAtTime(value.volume / 1500, start);
+      amp.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
       osc.connect(amp).connect(audio.destination);
-      osc.start();
-      osc.stop(audio.currentTime + 0.15);
+      osc.start(start);
+      osc.stop(start + 0.15);
     } catch {}
   }
   window.appearance = {
@@ -42,6 +50,7 @@
     apply,
     recommended,
     chime,
+    enableAudio,
     save(p) {
       Object.assign(value, p);
       apply();

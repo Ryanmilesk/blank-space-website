@@ -7,14 +7,15 @@
   <title>My profile | blank-space</title>
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <script defer src="preferences.js"></script>
+  <script defer src="preferences.js?v=leases1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
   <link rel="stylesheet" href="community.css">
   <script src="artwork.js" defer></script>
-  <script src="profile.js" defer></script>
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="member.css"><link rel="stylesheet" href="profile-cosmetics.css">
+  <script src="profile.js?v=leases1" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="tokens.css?v=leases1"><link rel="stylesheet" href="member.css"><link rel="stylesheet" href="profile-cosmetics.css">
   <link rel="stylesheet" href="loading.css">
+<script defer src="feedback.js"></script>
 </head>
 <body class="profile-page">
   <header class="profile-header">
@@ -94,10 +95,17 @@
             <p>Choose a cover for your page.</p>
             <div class="cover-options" id="cover-options"></div>
           </fieldset>
+          <p id="save-feedback"></p>
           <button class="join-submit" id="profile-save" type="submit">Save profile</button>
         </form>
       </div>
     </section>
+    <dialog id="unsaved-profile" aria-labelledby="unsaved-heading">
+      <h2 id="unsaved-heading">Save your profile changes?</h2>
+      <button type="button" id="save-before-leaving">Save changes</button>
+      <button type="button" id="discard-profile">Discard changes</button>
+      <button type="button" id="keep-editing" autofocus>Continue editing</button>
+    </dialog>
   </main>
   <footer class="site-footer">
     <a class="wordmark" href="index.html">blank-space</a>
