@@ -1,4 +1,4 @@
-import { face, voiceCue, claimVoice, releaseVoice, voiceButton, voiceIcon, participantAppearance, isVoiceView } from './voice-ui.js?v=call-faces1';
+import { face, voiceCue, claimVoice, releaseVoice, voiceButton, voiceIcon, participantAppearance, isVoiceView } from './voice-ui.js?v=call-recovery1';
 import { btn, card, cluster, el, field, form, h, link, stack, txt, when } from './ui.js';
 
 function audioDescription(description, expected) {
@@ -30,7 +30,7 @@ export function relayDescription(description, expected) {
   }).join('\r\n') };
 }
 
-export async function gathered(peer) {
+export async function gathered(peer, allowPartial = false) {
   if (peer.iceGatheringState === 'complete') return;
   await new Promise((resolve,reject) => {
     const finish = (error) => {
@@ -39,7 +39,10 @@ export async function gathered(peer) {
       if (error) reject(error); else resolve();
     };
     const check = () => { if (peer.iceGatheringState === 'complete') finish(); };
-    const timer = setTimeout(() => finish(new Error('The voice connection timed out.')), 10000);
+    const timer = setTimeout(() => {
+      const hasRoute = /^a=candidate:/m.test(peer.localDescription?.sdp || '');
+      finish(allowPartial && hasRoute ? undefined : new Error('The voice connection timed out.'));
+    }, 10000);
     peer.addEventListener('icegatheringstatechange',check);
     check();
   });

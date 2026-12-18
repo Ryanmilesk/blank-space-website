@@ -1,7 +1,7 @@
 import { activities } from './activities.js?v=duel1';
 import { musicPlayer } from './beats.js?v=beats1';
-import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=call-faces1';
-import { directDescription, gathered } from './voice.js?v=call-faces1';
+import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=call-recovery1';
+import { directDescription, gathered } from './voice.js?v=call-recovery1';
 import { btn, el, txt } from './ui.js';
 
 function connectPair(db, local, person, report, moderate) {
@@ -95,7 +95,19 @@ function connectPair(db, local, person, report, moderate) {
   let receivingAudio = false;
   let previousEnergy = 0;
   let previousDuration = 0;
-  const deadline = setTimeout(() => { if (peer.connectionState !== 'connected' && !receivingAudio) fail(); }, 20000);
+  let deadline, signalingDelayed = false;
+  function waitForAudio(milliseconds) {
+    clearTimeout(deadline);
+    deadline = setTimeout(() => {
+      if (peer.connectionState !== 'connected') {
+        fail(signalingDelayed
+          ? 'Call signaling timed out.'
+          : 'Could not establish a direct audio connection.');
+      }
+    }, milliseconds);
+  }
+  // Each peer can spend up to ten seconds gathering candidates before negotiation.
+  waitForAudio(35000);
   let meter;
   if (peer.getStats) {
     meter = setInterval(async () => {
@@ -131,9 +143,10 @@ function connectPair(db, local, person, report, moderate) {
     audio.srcObject = null;
     db.removeChannel(channel).catch(()=>{});
   }
-  function fail() {
+  function fail(message = 'Connection failed') {
+    if (closed) return;
     failed = true;
-    status.textContent = 'Connection failed';
+    status.textContent = message;
     retryButton.hidden=false;
     close();
   }
@@ -145,12 +158,18 @@ function connectPair(db, local, person, report, moderate) {
   };
   peer.onconnectionstatechange = () => {
     if (closed) return;
-    if (peer.connectionState === 'failed') return fail();
+    if (peer.connectionState === 'failed') return fail('Could not establish a direct audio connection.');
+    if (peer.connectionState === 'connected') clearTimeout(deadline);
+    if (peer.connectionState === 'disconnected') waitForAudio(15000);
     status.textContent = ({connected:play.hidden ? '' : 'Audio needs a tap', disconnected:'Reconnecting…'})[peer.connectionState] ?? 'Connecting…';
   };
   async function send(event, payload = {}) {
     if (closed || channel.state !== 'joined') return;
-    await channel.send({type:'broadcast',event,payload});
+    try {
+      signalingDelayed = await channel.send({type:'broadcast',event,payload}) !== 'ok';
+    } catch {
+      signalingDelayed = true;
+    }
   }
   async function receive(event, payload) {
     if (closed || peer.connectionState === 'connected') return;
@@ -163,14 +182,14 @@ function connectPair(db, local, person, report, moderate) {
       if (caller && event === 'ready' && !peer.remoteDescription) {
         if (!peer.localDescription) {
           await peer.setLocalDescription(await peer.createOffer());
-          await gathered(peer);
+          await gathered(peer, true);
         }
         await send('offer', directDescription(peer.localDescription,'offer'));
       } else if (!caller && event === 'offer') {
         if (!peer.remoteDescription) {
           await peer.setRemoteDescription(directDescription(payload,'offer'));
           await peer.setLocalDescription(await peer.createAnswer());
-          await gathered(peer);
+          await gathered(peer, true);
         }
         await send('answer', directDescription(peer.localDescription,'answer'));
       } else if (caller && event === 'answer' && peer.localDescription && !peer.remoteDescription) {
@@ -200,7 +219,10 @@ function connectPair(db, local, person, report, moderate) {
       ready();
       retry = setInterval(ready, 2500);
     }
-    if (['CHANNEL_ERROR','CLOSED','TIMED_OUT'].includes(state)) fail();
+    if (['CHANNEL_ERROR','CLOSED','TIMED_OUT'].includes(state)) {
+      signalingDelayed = true;
+      if (peer.connectionState !== 'connected') status.textContent = 'Reconnecting signaling…';
+    }
   });
   return {row, close, audio, mic, updatePlayback, playIncoming, get speaker() { return row.classList.contains('room-speaking'); },
     get audioState() { return failed ? 'failed' : peer.connectionState; },
