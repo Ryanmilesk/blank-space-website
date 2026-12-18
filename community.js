@@ -66,19 +66,24 @@ async function loadPortraits(members) {
   try {
     const keys=new Map();
     for(let start=0;start<ids.length;start+=64) {
-      const {data,error}=await client.rpc('bs_community_portraits',{members:ids.slice(start,start+64)});
+      const {data,error}=await client.rpc('bs_community_portrait_styles',{members:ids.slice(start,start+64)});
       if(error) {
         if(error.code==='PGRST202')portraitsEnabled=false;
         return;
       }
-      for(const [id,key] of Object.entries(data||{}))keys.set(id,key);
+      for(const [id,item] of Object.entries(data||{}))keys.set(id,item);
     }
     const now=Date.now();
-    const wanted=[...new Set(keys.values())];
+    const wanted=[...new Set([...keys.values()].map(item=>'item-'+item.id))];
     const fresh=wanted.filter(key=>(portraitCache.get(key)?.until||0)<=now);
     const loaded=await loadArtwork(client,fresh);
     for(const key of fresh)portraitCache.set(key,{source:loaded.get(key),until:now+(loaded.has(key)?180000:30000)});
-    for(const member of members)member.equippedPortrait=portraitCache.get(keys.get(member.id))?.source;
+    for(const member of members){
+      const item=keys.get(member.id);
+      const key='item-'+item?.id;
+      const custom=portraitCache.get(key)?.source;
+      member.equippedPortrait=cosmeticSource(item,custom?new Map([[key,custom]]):art,'portrait');
+    }
     for(const key of portraitCache.keys())if(portraitCache.size>96)portraitCache.delete(key);
   } catch {
     // The starter avatar remains available during a network or artwork failure.
@@ -516,7 +521,7 @@ async function start() {
   }
   const available=Object.keys(boards).filter(key=>!disabled.has(Object.hasOwn(chats,key)?'chat':key) && (key!=='admin'||admin));
   if (!original) art = await loadArtwork(client, [
-    'logo','cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator',
+    'logo','portrait','cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator',
     ...available.filter(key => key !== 'chat' && Object.hasOwn(chats, key)).map(key => 'department-' + key),
   ]);
   if(art.has('logo')) $('.profile-header img').src=art.get('logo');
