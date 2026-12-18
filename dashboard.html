@@ -8,13 +8,13 @@
     <link rel="icon" href="images/favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="tokens.css?v=duel1" />
-    <link rel="stylesheet" href="dashboard.css?v=duel1" />
+    <link rel="stylesheet" href="dashboard.css?v=panel-fix1" />
     <link rel="stylesheet" href="profile-cosmetics.css" />
     <script defer src="preferences.js?v=duel1"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="supabase-config.js"></script>
     <script defer src="mentions.js"></script><script defer src="artwork.js"></script>
-    <script type="module" src="dashboard.js?v=knockout-solo1"></script>
+    <script type="module" src="dashboard.js?v=panel-fix1"></script>
     <link rel="stylesheet" href="mentions.css">
     <link rel="stylesheet" href="loading.css">
   <script defer src="feedback.js"></script>
@@ -33,14 +33,12 @@
         <button id="menu" aria-label="Navigation" aria-controls="rail" aria-expanded="false" hidden>
           ☰
         </button>
-        <form id="search">
+        <form id="search" novalidate>
           <input
             aria-label="Search members, courses, projects and ideas"
             type="search"
             placeholder="Search blank.space"
-            minlength="2"
             maxlength="64"
-            required
           /><button aria-label="Search" disabled>↵</button>
         </form>
         <div id="quick"></div>

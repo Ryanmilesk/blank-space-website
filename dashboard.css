@@ -79,7 +79,7 @@ button:disabled {
 .skip:focus {
   top: 0;
 }
-aside {
+#rail {
   width: 15.5rem;
   background: var(--rail);
   border-right: 1px solid var(--line);
@@ -488,12 +488,12 @@ canvas {
   }
 }
 @media (max-width: 860px) {
-  aside {
+  #rail {
     display: none;
     width: min(85%, 18rem);
     box-shadow: 0 0 0 100vmax #0009;
   }
-  aside.open {
+  #rail.open {
     display: flex;
   }
   #shell {
@@ -684,7 +684,7 @@ main:has(.seasonal) .feature {border-color:var(--accent)}
 .sudoku-board .block-bottom { border-bottom: 2px solid var(--dim); }
 .sudoku-board input[aria-invalid] { border: 2px dashed #eb826d; }
 
-#voice-panel:empty, #voice-panel [hidden] { display: none; }
+#voice-panel:not(:has(> .voice-pane:not([hidden]))) { display: none; }
 #voice-panel {
   position: fixed;
   z-index: 20;

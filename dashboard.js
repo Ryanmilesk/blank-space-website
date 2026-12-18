@@ -1682,7 +1682,14 @@ async function start() {
   }
   search.onsubmit = (e) => {
     e.preventDefault();
-    query = search.querySelector('input').value.trim();
+    const input = search.querySelector('input');
+    const term = input.value.trim();
+    if (term.length < 2) {
+      input.focus();
+      notify('Enter two or more characters to search.');
+      return;
+    }
+    query = term;
     if (page === 'search') render();
     else location.hash = 'search';
   };
