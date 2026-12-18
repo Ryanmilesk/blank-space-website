@@ -1,6 +1,28 @@
 import {el} from './ui.js';
 
 const images = new Map();
+async function equippedVoicePortrait(db, person) {
+  const slot = person.art.portrait;
+  const uploaded = await voiceArtwork(db, slot);
+  if (uploaded) return uploaded;
+  if (!person.id || !window.cosmeticSource) return null;
+
+  const key = 'style:' + person.id + ':' + slot;
+  let entry = images.get(key);
+  if (!entry || Date.now() > entry.until) {
+    const request = Promise.resolve().then(async () => {
+      const {data} = await db.rpc('bs_community_portrait_styles', {members:[person.id]});
+      const item = data?.[person.id];
+      if (!item || 'item-' + item.id !== slot) return null;
+      const fallback = await voiceArtwork(db, 'portrait');
+      return window.cosmeticSource(item, new Map([['portrait',fallback]]), 'portrait');
+    }).catch(() => null);
+    entry = {until:Date.now() + 90000, request};
+    if (images.size > 48) images.delete(images.keys().next().value);
+    images.set(key, entry);
+  }
+  return entry.request;
+}
 export function face(db, person) {
   const node = el('span','','voice-face');
   const symbol = el('span',(person.name || person.handle || '•')[0].toUpperCase());
@@ -17,7 +39,12 @@ export function face(db, person) {
     const url = await voiceArtwork(db, slot);
     if (url) { image.hidden = false; image.src = url; }
   }
-  if (!person.art?.portrait && person.id && person.photo) {
+  if (person.art?.portrait) {
+    equippedVoicePortrait(db,person).then(source => {
+      if (source) { avatar.hidden = false; avatar.src = source; }
+      else apply(person.avatar || 'voice-default', avatar);
+    });
+  } else if (person.id && person.photo) {
     const slot = 'photo:' + person.photo;
     let entry = images.get(slot);
     if (!entry || Date.now() > entry.until) {
@@ -33,7 +60,7 @@ export function face(db, person) {
       if (source) { avatar.hidden = false; avatar.src = source; }
       else apply(person.avatar || 'voice-default', avatar);
     });
-  } else apply(person.art?.portrait || person.avatar || 'voice-default', avatar);
+  } else apply(person.avatar || 'voice-default', avatar);
   if (person.art?.decoration) {
     const decoration = new Image();
     decoration.alt='';

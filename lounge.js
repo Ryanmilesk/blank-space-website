@@ -1,7 +1,7 @@
 import { activities } from './activities.js?v=duel1';
 import { musicPlayer } from './beats.js?v=beats1';
-import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=party1';
-import { directDescription, gathered } from './voice.js?v=online1';
+import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=call-faces1';
+import { directDescription, gathered } from './voice.js?v=call-faces1';
 import { btn, el, txt } from './ui.js';
 
 function connectPair(db, local, person, report, moderate) {
@@ -88,7 +88,7 @@ function connectPair(db, local, person, report, moderate) {
   const seats = [local.seat, person.seat].sort();
   const caller = seats[0] === local.seat;
   const channel = db.channel('lounge:' + seats.join(':'), {config:{private:true,broadcast:{ack:true,self:false}}});
-  let closed = false, working = false, retry, pendingAnswer;
+  let closed = false, failed = false, working = false, retry, pendingAnswer;
   const retryButton=btn('Retry audio',()=>local.retry());
   retryButton.hidden=true;
   row.append(retryButton);
@@ -132,6 +132,7 @@ function connectPair(db, local, person, report, moderate) {
     db.removeChannel(channel).catch(()=>{});
   }
   function fail() {
+    failed = true;
     status.textContent = 'Connection failed';
     retryButton.hidden=false;
     close();
@@ -202,6 +203,7 @@ function connectPair(db, local, person, report, moderate) {
     if (['CHANNEL_ERROR','CLOSED','TIMED_OUT'].includes(state)) fail();
   });
   return {row, close, audio, mic, updatePlayback, playIncoming, get speaker() { return row.classList.contains('room-speaking'); },
+    get audioState() { return failed ? 'failed' : peer.connectionState; },
     async quality() {
       const stats = await peer.getStats?.().catch(() => null);
       const pair = [...(stats?.values() || [])].find(item => item.type === 'candidate-pair' && item.nominated && item.state === 'succeeded');
@@ -439,10 +441,10 @@ export async function mountRooms(db, report, moderate) {
     const tile = el('div');
     const mic = el('small', 'Muted');
     const count = el('small');
-    const quality = el('small', 'Room connected');
+    const quality = el('small', 'Connecting audio…');
     const title = el('h2', current.title);
     const stripTitle = el('strong', current.title);
-    const stripStatus = el('small', 'Voice connected');
+    const stripStatus = el('small', 'Connecting audio…');
     current.tile = tile;
     current.count = count;
     current.quality = quality;
@@ -881,8 +883,14 @@ export async function mountRooms(db, report, moderate) {
       }
       const latency = (await Promise.all([...links.values()].map(link => link.quality()))).filter(Number.isFinite);
       if (active === current) {
-        current.quality.textContent = latency.length ? Math.max(...latency) + ' ms' : 'Room connected';
-        current.stripStatus.textContent = 'Voice connected';
+        const media = [...links.values()].map(link => link.audioState);
+        const state = current.music === 'music' ? 'Listening lounge' :
+          !media.length ? 'Waiting for others' :
+          media.every(status => status === 'connected') ? 'Voice connected' :
+          media.every(status => status === 'failed') ? 'Voice unavailable' :
+          media.includes('failed') ? 'Some audio unavailable' : 'Connecting audio…';
+        current.quality.textContent = state === 'Voice connected' && latency.length ? Math.max(...latency) + ' ms' : state;
+        current.stripStatus.textContent = state;
       }
     } catch(error) {
       if (active!==current) return;
