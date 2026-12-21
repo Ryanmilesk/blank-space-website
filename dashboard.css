@@ -820,3 +820,8 @@ body.compact-rail .my-projects-menu{display:none}
 @media(max-width:860px){
  #voice-panel{bottom:calc(78px + env(safe-area-inset-bottom));max-height:calc(100dvh - 160px)}
 }
+
+.project-unread{display:inline-block;color:var(--accent);font-size:.8rem}
+.project-message-list{max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding:.5rem}
+.project-message-list>.stack{padding:.65rem 0;border-bottom:1px solid var(--line);gap:.3rem}
+.project-chat-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0}

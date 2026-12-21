@@ -1,3 +1,4 @@
+import {projectChat} from './project-chat.js';
 import {stack,grid,line,cluster,h,txt,label,pill,card,link,notify,btn,field,form,details,progress,when,el} from './ui.js';
 
 const modes=['Open','Apply','Invitation only','Closed'];
@@ -111,13 +112,16 @@ export async function directory(ctx,id){
   const room=await call('collab','open',{project:id});
   const notice=txt('');
   notice.setAttribute('role','status');
-  const root=stack(line(back,btn('Refresh',render)),notice,r.owner&&state.features.talia&&r.phase!=='Archived'&&btn('Draft with TALIA',async()=> (await import('./talia.js')).assistant(ctx.db,id)),workspace(r,room,me,save,report,decide(r)));
+  const body=workspace(ctx,r,room,me,save,report,decide(r));
+  const root=stack(line(back,btn('Refresh',render)),notice,r.owner&&state.features.talia&&r.phase!=='Archived'&&btn('Draft with TALIA',async()=> (await import('./talia.js')).assistant(ctx.db,id)),body);
   root.mountWorkspace=()=>{
     const [,,kind,target]=location.hash.split('/');
     if(['task','team'].includes(kind)&&/^[a-f0-9-]{36}$/.test(target||'')){
       const entry=root.querySelector('#'+kind+'-'+target);entry?.scrollIntoView({block:'center'});entry?.focus();
     }
-    return watchWorkspace(ctx,root,notice,id,initial);
+    body.mountChat();
+    const stop=watchWorkspace(ctx,root,notice,id,initial);
+    return ()=>{stop();body.stopChat()};
   };
   return root;
  }
@@ -174,7 +178,7 @@ export async function directory(ctx,id){
  return view;
 }
 
-function workspace(r,{team,work,repo},me,save,report,decisions){
+function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
  const send=(action,p={})=>save(action,{...p,project:r.id});
  const members=team.filter(t=>t.status==='Joined');
  const name=id=>members.find(t=>t.member===id)?.name||'Former member';
@@ -241,14 +245,22 @@ function workspace(r,{team,work,repo},me,save,report,decisions){
   entry.id='task-'+w.id;entry.tabIndex=-1;return entry;
  }
  const content=stack();
+ let stopChat=()=>{},startChat=()=>{};
  const tabs=cluster();
- const views=['Board','My tasks','List','Calendar','Discussions','Notes & files','Updates'];
+ const views=['Board',...(ctx.state.features.chat?['Chat']:[]),'My tasks','List','Calendar','Discussions','Notes & files','Updates'];
  function show(key,initial=false){
-  if(!initial)history.replaceState({...history.state,workspaceTab:key},'', '#workspaces/'+r.id+(key==='Discussions'?'/discussions':key==='Board'?'/board':''));
+  stopChat();stopChat=()=>{};startChat=()=>{};
+  if(!initial)history.replaceState({...history.state,workspaceTab:key},'', '#workspaces/'+r.id+(key==='Discussions'?'/discussions':key==='Board'?'/board':key==='Chat'?'/chat':''));
 
   if(key==='My tasks'&&!assigned.length)content.replaceChildren(txt('No open assignments.'));
 
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===key));
+  if(key==='Chat'){
+   const chat=stack();content.replaceChildren(chat);
+   startChat=()=>{stopChat=projectChat(ctx,r.id,chat)};
+   if(content.isConnected)startChat();
+   return;
+  }
   if(key==='Board'){
    const board=grid(...states.map(s=>{
     const rows=tasks.filter(t=>t.state===s);
@@ -270,8 +282,9 @@ function workspace(r,{team,work,repo},me,save,report,decisions){
  if(assigned.length&&edit)summary.append(line(txt(assigned[0].title+' · '+dueLabel(assigned[0])),
   btn('View assignments ('+assigned.length+')',()=>{show('My tasks');tabs.scrollIntoView({block:'start'})})));
  const targetTab=location.hash.split('/')[2];
- show(targetTab==='discussions'?'Discussions':['board','task','team'].includes(targetTab)?'Board':views.includes(history.state?.workspaceTab)?history.state.workspaceTab:'Board',true);
- return stack(summary,people,edit&&compose,tabs,content);
+ show(targetTab==='chat'&&ctx.state.features.chat?'Chat':targetTab==='discussions'?'Discussions':['board','task','team'].includes(targetTab)?'Board':views.includes(history.state?.workspaceTab)?history.state.workspaceTab:'Board',true);
+ const root=stack(summary,people,edit&&compose,tabs,content);
+ root.mountChat=()=>startChat();root.stopChat=()=>stopChat();return root;
 }
 
 export async function feed({rpc,state,focus}){

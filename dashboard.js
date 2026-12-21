@@ -251,7 +251,7 @@ function navigation() {
   }
   if(available('my_projects')){
     const joined=details('My Projects',jump('my_projects'),...state.joinedProjects.map(p=>stack(
-      txt(p.name),cluster(link('Board','#workspaces/'+p.id+'/board'),link('Discussions','#workspaces/'+p.id+'/discussions')))));
+      txt(p.name),projectUnread(p),cluster(link('Board','#workspaces/'+p.id+'/board'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')))));
     joined.className='my-projects-menu';nav.append(joined);
   }
   const tools=details('Account',profile(),jump('settings'),jump('alerts'),jump('safety'),state.role&&jump('admin'),
@@ -374,7 +374,7 @@ function rankPanel() {
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=actions1')).projectHome(context()); if(projects)result.prepend(projects); }
+    try { const projects=await (await import('./collaboration.js?v=chat1')).projectHome(context()); if(projects)result.prepend(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -1528,16 +1528,20 @@ function communityHub(){
   state.features.voice_rooms&&card(h('Voice rooms'),txt('Open the speaker menu beside your profile to browse rooms or return to your call.'),btn('Open voice menu',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice rooms are still loading. Try again shortly.')})),
   cluster(available('suggestion')&&jump('suggestion'),jump('settings')));
 }
+function projectUnread(p){
+ const dot=pill('●');dot.dataset.projectUnread=p.id;dot.hidden=!p.unread;
+ dot.className='project-unread';dot.setAttribute('aria-label','Unread project chat');return dot;
+}
 async function myProjects(){
  const joined=await rpc('my_projects');
- return stack(txt('Your joined workspaces'),...joined.map(p=>card(h(p.name),cluster(link('Board','#workspaces/'+p.id+'/board'),link('Discussions','#workspaces/'+p.id+'/discussions')))),
+ return stack(txt('Your joined workspaces'),...joined.map(p=>card(line(h(p.name),projectUnread(p)),cluster(link('Board','#workspaces/'+p.id+'/board'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')))),
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=actions1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=actions1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=chat1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=chat1')).feed(context()),
   home,
   explore,
   departments,
