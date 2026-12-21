@@ -339,7 +339,7 @@ function rankPanel() {
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
   if (available('workspaces')) {
-    try { result.prepend(await (await import('./collaboration.js')).projectHome(context())); }
+    try { result.prepend(await (await import('./collaboration.js?v=sync1')).projectHome(context())); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5)
@@ -1541,8 +1541,8 @@ function context() {
   };
 }
 const views = {
-  workspaces: async () => (await import('./collaboration.js')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=sync1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=sync1')).feed(context()),
   home,
   explore,
   departments,
@@ -1639,6 +1639,7 @@ async function render() {
     const result = await (views[page] || board)();
     if (ticket !== revision) return;
     loading.replaceWith(result);
+    if(result.mountWorkspace) dispose=result.mountWorkspace();
     if (page === 'home') watchCampaigns();
     main.focus({ preventScroll: true });
     window.scrollTo(0, 0);

@@ -21,8 +21,45 @@ export async function projectHome({call}) {
   !current.length&&txt('Start small. Explore open teams or share an idea for the community’s first browser game.'),starter());
 }
 
+// Only the active view polls. A stale request must never change a different page.
+function watchWorkspace(ctx,root,notice,id,initial){
+ let stopped=false,checking=false,dirty=false;
+ const delay=document.documentElement.classList.contains('lite')?60000:25000;
+ root.addEventListener('input',()=>{dirty=true});
+ const active=()=>!stopped&&root.isConnected&&location.hash==='#workspaces/'+id;
+ const check=async()=>{
+  if(!active()||checking||document.hidden)return;
+  checking=true;
+  try{
+   const current=await ctx.rpc('workspace_revision',{project_id:id});
+   if(!active())return;
+   if(current===null){
+    stop();
+    root.replaceChildren(card(txt('Workspace access ended.'),link('All teams','#workspaces')));
+   }else if(current!==initial){
+    if(dirty||root.contains(document.activeElement)||root.querySelector('details[open],button:disabled'))
+     notice.textContent='New team activity. Finish editing, then refresh.';
+    else await ctx.render();
+   }else notice.textContent='';
+  }catch{
+   if(active())notice.textContent='Updates paused. Retrying automatically.';
+  }finally{checking=false}
+ };
+ const timer=setInterval(check,delay);
+ function stop(){
+  stopped=true;
+  clearInterval(timer);
+  document.removeEventListener('visibilitychange',check);
+  window.removeEventListener('online',check);
+ }
+ document.addEventListener('visibilitychange',check);
+ window.addEventListener('online',check);
+ return stop;
+}
+
 export async function directory(ctx,id){
  const {call,state,render,report}=ctx;
+ const initial=id?await ctx.rpc('workspace_revision',{project_id:id}):null;
  const data=await call('collab','directory');
  if(data.restricted)return card(txt('Private teams are currently limited to eligible verified adults.'),btn('Opt out of the talent directory',async()=>{await call('collab','unlist');notify('Unlisted')}),starter());
  const {projects,me,admin,preferences:pref}=data;
@@ -69,8 +106,13 @@ export async function directory(ctx,id){
   }
   if(!r)return card(txt('Project no longer available.'),back);
   if(r.status!=='Joined'||['Review','Declined'].includes(r.phase))return stack(back,listing(r));
+  if(initial===null)return card(back,txt('Workspace unavailable.'),btn('Retry',render));
   const room=await call('collab','open',{project:id});
-  return stack(line(back,btn('Refresh',render)),r.owner&&state.features.talia&&r.phase!=='Archived'&&btn('Draft with TALIA',async()=> (await import('./talia.js')).assistant(ctx.db,id)),workspace(r,room,me,save,report,decide(r)));
+  const notice=txt('');
+  notice.setAttribute('role','status');
+  const root=stack(line(back,btn('Refresh',render)),notice,r.owner&&state.features.talia&&r.phase!=='Archived'&&btn('Draft with TALIA',async()=> (await import('./talia.js')).assistant(ctx.db,id)),workspace(r,room,me,save,report,decide(r)));
+  root.mountWorkspace=()=>watchWorkspace(ctx,root,notice,id,initial);
+  return root;
  }
  const view=stack();
  const tools=details('Skills, availability & permissions',form([
@@ -131,6 +173,11 @@ function workspace(r,{team,work,repo},me,save,report,decisions){
  const name=id=>members.find(t=>t.member===id)?.name||'Former member';
  const options=[['','Unassigned'],...members.map(t=>[t.member,t.name+' · '+t.job])];
  const tasks=work.filter(w=>w.kind==='Task');
+ const assigned=tasks.filter(t=>t.assigned===me&&t.state!=='Done')
+  .sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+ const now=new Date();
+ const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ const dueLabel=t=>!t.due?'No deadline':t.due===today?'Due today':t.due<today?'Overdue · '+t.due:'Due '+t.due;
  const done=tasks.filter(t=>t.state==='Done').length;
  const edit=r.phase!=='Archived', lead=r.owner&&edit;
  const summary=card(badge(r),h(r.name),txt(r.summary),
@@ -186,8 +233,11 @@ function workspace(r,{team,work,repo},me,save,report,decisions){
  }
  const content=stack();
  const tabs=cluster();
- const views=['Board','List','Calendar','Discussions','Notes & files','Updates'];
+ const views=['Board','My tasks','List','Calendar','Discussions','Notes & files','Updates'];
  function show(key){
+  if(location.hash==='#workspaces/'+r.id)history.replaceState({...history.state,workspaceTab:key},'');
+  if(key==='My tasks'&&!assigned.length)content.replaceChildren(txt('No open assignments.'));
+
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===key));
   if(key==='Board'){
    const board=grid(...states.map(s=>{
@@ -196,6 +246,10 @@ function workspace(r,{team,work,repo},me,save,report,decisions){
    }));
    board.classList.add('work-board');content.replaceChildren(board);return;
   }
+  if(key==='My tasks'){
+   if(assigned.length)content.replaceChildren(...assigned.map(t=>stack(pill(dueLabel(t)),entry(t))));
+   return;
+  }
   const rows=key==='Calendar'?work.filter(w=>w.due).sort((a,b)=>a.due.localeCompare(b.due)):
    work.filter(w=>({List:['Task'],Discussions:['Discussion'],'Notes & files':['Document','Note'],Updates:['Update','Meeting']})[key].includes(w.kind));
   content.replaceChildren(...rows.map(entry));
@@ -203,7 +257,9 @@ function workspace(r,{team,work,repo},me,save,report,decisions){
  }
  for(const key of views)tabs.append(btn(key,()=>show(key)));
  tabs.classList.add('work-tabs');
- show('Board');
+ if(assigned.length&&edit)summary.append(line(txt(assigned[0].title+' · '+dueLabel(assigned[0])),
+  btn('View assignments ('+assigned.length+')',()=>{show('My tasks');tabs.scrollIntoView({block:'start'})})));
+ show(views.includes(history.state?.workspaceTab)?history.state.workspaceTab:'Board');
  return stack(summary,people,edit&&compose,tabs,content);
 }
 
