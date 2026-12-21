@@ -830,3 +830,6 @@ body.compact-rail .my-projects-menu{display:none}
 .dm-message-list>article{margin:.5rem 0}
 .dm-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto}
 .dm-disclosure{padding:1rem;border-left:3px solid var(--accent)}
+
+.shared-code-text{white-space:pre;overflow:auto;tab-size:4;max-height:50dvh;font: .88rem/1.5 ui-monospace,monospace}
+.shared-code-input{white-space:pre;overflow:auto;tab-size:4;font:.88rem/1.5 ui-monospace,monospace;max-width:100%;min-height:16rem}

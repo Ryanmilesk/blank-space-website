@@ -474,3 +474,43 @@ publish matching runtime and policy files, verify grants/RLS and anonymous
 denial, then enable direct_messages with a release reason. Existing users
 remain opted out. Rollback disables the flag and restores prior runtime files;
 preserve inbox/review/audit records. No new paid service or provider key.
+
+## Verified inbox release
+Applied direct_messages on live Blank-Space and published ce824878d5c204aebd6775f70615afafe8334b16.
+All eleven runtime/policy files matched a8eb8bf. Verified seven RLS-protected
+tables, denied direct message/audit writes/reads for client roles, anonymous
+inbox/review HTTP 401 and the server founder gate. Then enabled direct_messages.
+At verification there were zero opted-in accounts, conversations, messages and
+safety reads. No real-member messages or sessions were used for testing.
+Actual member/device delivery and legal review remain unverified.
+
+## Shared project Python file
+Implemented one canonical main.py under each joined workspace's Notes & files.
+The lead and explicitly designated project code admins can create/save;
+founder status alone grants no access or editing. Current joined eligible
+members read/copy/download. Archived projects are read-only. Team removal
+resets explicit editor permission. Snippets continue through Chat/Discussions
+for manual merges. No execution, auto-merge, service, public file link or cost.
+
+Additive 202612210008_shared_project_code.sql adds private immutable revisions,
+team.code_admin, and authenticated bs_project_code. Every read/save/role change
+checks current membership, eligibility, blocking and feature switches. Locked
+project rows and expected_revision reject stale saves without overwriting.
+Revisions retain author/time, bounded to 64 KiB each and 500 per project;
+the UI lists the latest 50. Source is textContent and exact UTF-8 clipboard/
+local Blob download. Copy/download reauthorize. Failed saves retain the draft.
+
+Passed node tests/shared-code.mjs (SQL authorization/revision fixtures),
+node tests/shared-code-layout.cjs (360/1280px mocked component tests),
+BS_SHARED_CODE_ONLY=1 node tests/browser.cjs (actual workspace + local fixture
+RPC integration, including existing SQL regressions), node tests/project-chat.mjs,
+module syntax checks and git diff --check. Initial fixture rejoin attempted an
+unsupported direct join after removal; corrected fixture membership setup.
+Chromium needs execution outside the sandbox; no real sessions were used.
+No live Stormbound project data was read, modified or unarchived.
+
+Real devices, live multi-account Auth, and simultaneous separate database
+clients remain untested. Conflict behavior is tested with stale revisions.
+Previously authorized copies remain on the recipient's device. Navigating
+away from this simple editor can discard unsaved text; copy drafts before
+switching workspace tabs. No offline editor or automatic merge is promised.

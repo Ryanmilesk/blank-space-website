@@ -173,6 +173,25 @@ process.env.BS_BROWSER = '1';
       console.log('Inbox opt-in/disclosure, private founder request, acceptance, grouped bell links, Messages navigation, profile actions and phone/desktop layouts passed.');
       return;
     }
+    if(process.env.BS_SHARED_CODE_ONLY){
+      const project=await rpc('collab','propose',{name:'Code workspace',summary:'Fixture only',department:'Gaming',needs:'Tester',commitment:'Flexible',recruitment:'Open'});
+      await rpc('collab','phase',{project,status:'Team formation'});
+      for(const width of [1280,360]){
+        await page.setViewportSize({width,height:850});
+        await page.goto('http://localhost/dashboard.html#workspaces/'+project+'/board');
+        await page.reload();
+        await page.getByRole('button',{name:'Notes & files',exact:true}).click();
+        const input=page.getByLabel('Python source · plain text',{exact:true});
+        await input.fill('# fixture '+width+'\nif True:\n    print("café")\n');
+        await page.getByRole('button',{name:width===1280?'Create main.py':'Save new revision',exact:true}).click();
+        await page.locator('pre.shared-code-text').filter({hasText:'# fixture '+width}).waitFor();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Workspace code overflow');
+        await db.exec("reset role;update bs_private.cooldowns set touched=now()-interval '1 hour';set role authenticated");
+      }
+      assert.deepEqual(errors,[]);
+      console.log('Notes & files shared-code entry, create/save through actual workspace RPC and desktop/mobile layout passed.');
+      return;
+    }
     if(process.env.BS_PROJECT_CHAT_ONLY){
       const project=await rpc('collab','propose',{name:'Chat workspace',summary:'Fixture summary',department:'Gaming',needs:'Tester',commitment:'Flexible',recruitment:'Open'});
       await rpc('collab','phase',{project,status:'Team formation'});

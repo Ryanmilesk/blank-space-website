@@ -77,3 +77,12 @@ CSS and guidelines files. Verify new RPC grants, inbox RLS and anonymous denial
 before enabling direct_messages. Do not opt real members in or inspect their
 messages for testing. Rollback by disabling that flag and restoring the prior
 runtime. Preserve messages and access-audit records. No new secret or service.
+
+### Shared code release
+Apply 202612210008_shared_project_code.sql after direct_messages, then publish
+shared-code.js with collaboration.js, dashboard.js/html/css. No new service,
+secret, storage bucket or feature flag. Existing project/workspaces switches
+also gate this RPC. The additive migration creates an RLS-protected private
+revision table and an explicit team editor flag. It does not update existing
+projects or unarchive Stormbound. Rollback restores the previous static files;
+preserve revisions and editor permissions. Do not test on live projects.

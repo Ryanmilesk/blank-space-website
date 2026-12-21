@@ -145,3 +145,15 @@ each read. The case expires after seven days and can be closed earlier.
 Every read creates an audit reference and participant-visible notice.
 There is no transcript browsing/export tool. Ordinary admins and moderators
 cannot access this tool or other people's message content.
+
+### Shared project code
+Open a joined project → Notes & files → Shared code file. The lead can create
+main.py and designate joined Project code admins in that card. Descriptive team
+job labels do not grant this permission. The founder needs existing project
+access and either the lead or explicit code-admin role, with no global bypass.
+Members can view revisions, copy or download exact UTF-8 source. Submit snippets
+through existing Chat or Discussions for manual merging by an editor.
+Archived projects are read-only. Removal clears code-admin permission. A save
+from an older revision fails and keeps the draft; copy it before loading latest.
+Limits: 64 KiB per revision, 500 revisions per project; latest 50 revision
+entries in the interface. Code is inert text and is never run.

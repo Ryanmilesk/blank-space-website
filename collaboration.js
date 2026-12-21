@@ -1,3 +1,4 @@
+import {sharedCode} from './shared-code.js';
 import {projectChat} from './project-chat.js';
 import {stack,grid,line,cluster,h,txt,label,pill,card,link,notify,btn,field,form,details,progress,when,el} from './ui.js';
 
@@ -245,10 +246,11 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
   entry.id='task-'+w.id;entry.tabIndex=-1;return entry;
  }
  const content=stack();
- let stopChat=()=>{},startChat=()=>{};
+ let stopChat=()=>{},startChat=()=>{},codeTicket=0;
  const tabs=cluster();
  const views=['Board',...(ctx.state.features.chat?['Chat']:[]),'My tasks','List','Calendar','Discussions','Notes & files','Updates'];
  function show(key,initial=false){
+  const ticket=++codeTicket;
   stopChat();stopChat=()=>{};startChat=()=>{};
   if(!initial)history.replaceState({...history.state,workspaceTab:key},'', '#workspaces/'+r.id+(key==='Discussions'?'/discussions':key==='Board'?'/board':key==='Chat'?'/chat':''));
 
@@ -270,6 +272,14 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
   }
   if(key==='My tasks'){
    if(assigned.length)content.replaceChildren(...assigned.map(t=>stack(pill(dueLabel(t)),entry(t))));
+   return;
+  }
+  if(key==='Notes & files'){
+   const slot=stack(txt('Loading shared code…'));
+   content.replaceChildren(slot,...work.filter(w=>['Document','Note'].includes(w.kind)).map(entry));
+   sharedCode(ctx,r.id).then(node=>{if(ticket===codeTicket)slot.replaceChildren(node)}).catch(e=>{
+    if(ticket===codeTicket)slot.replaceChildren(txt(e.publicMessage||'Shared code unavailable.'),btn('Retry',()=>show(key)));
+   });
    return;
   }
   const rows=key==='Calendar'?work.filter(w=>w.due).sort((a,b)=>a.due.localeCompare(b.due)):

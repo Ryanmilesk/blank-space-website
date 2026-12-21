@@ -53,3 +53,15 @@ immutable client-side audit boundary and participant transparency notices.
 Local fixtures verified nonparticipant/moderator denial and case closure.
 No real-member safety read was performed. Service-role/database operators
 retain infrastructure authority. Policy drafts still need legal review.
+
+### Shared project code
+Fixture checks cover membership on each read/save/history request, explicit
+lead/code-admin authorization, founder without bypass, removed-member denial,
+editor permission reset on removal, archived read-only, direct-table/anonymous
+denial, stale-revision rejection and exact UTF-8/indentation. Code renders as
+textContent, clipboard text and a local download Blob; there is no execution,
+public object URL service or storage endpoint. Project row locks serialize
+saves and membership changes. Previously authorized text/downloads cannot be
+recalled; workspace polling clears revoked online views on its existing cycle.
+Existing Supabase advisory: leaked-password protection is disabled (unrelated
+to this release); see https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
