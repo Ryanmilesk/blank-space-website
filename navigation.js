@@ -2,7 +2,7 @@ import {link,icon,el} from './ui.js';
 export const primary=[['home','Home','home'],['community_hub','Community','community'],['create','Create','workspaces'],['play','blank.play','play'],['shop','Bits Shop','shop']];
 export const groups={
  home:['home','announcement','tutorial'],
- community_hub:['community_hub','activity_feed','departments','event','explore','voice'],
+ community_hub:['community_hub','messages','activity_feed','departments','event','explore','voice'],
  create:['create','my_projects','workspaces','idea','learning','project'],
  play:['play','radio'],
  shop:['shop','inventory','wallet','rankings'],

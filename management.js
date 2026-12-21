@@ -31,6 +31,7 @@ export async function management(ctx) {
   if(admin && state.features.workspaces && state.features.project)
     root.append(card(h('Project review'),txt('Manage proposal permissions under Skills, availability & permissions. Choose Review to approve teams and launches.'),cluster(link('Manage teams','#workspaces'),state.features.idea&&link('Review ideas','#idea'))));
   root.append(await studioTools(ctx));
+  if(founder&&state.features.direct_messages)root.append(await (await import('./messages.js')).dmSafety(ctx));
   if (founder) {
     const music = await beatsAdmin(ctx);
     if (music) root.append(music);

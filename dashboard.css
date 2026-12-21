@@ -825,3 +825,8 @@ body.compact-rail .my-projects-menu{display:none}
 .project-message-list{max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding:.5rem}
 .project-message-list>.stack{padding:.65rem 0;border-bottom:1px solid var(--line);gap:.3rem}
 .project-chat-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0}
+
+.dm-message-list{max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding:.4rem}
+.dm-message-list>article{margin:.5rem 0}
+.dm-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto}
+.dm-disclosure{padding:1rem;border-left:3px solid var(--accent)}

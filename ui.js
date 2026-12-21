@@ -107,6 +107,7 @@ export function progress(value, max, name) {
 }
 export const when = (v) => new Date(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const paths = {
+  messages:'M3 4H21V17H8L3 21Z M7 8H17 M7 12H14',
   profile:'M12 12A5 5 0 1 0 12 2A5 5 0 1 0 12 12 M3 22Q3 14 12 14Q21 14 21 22',
   workspaces:'M3 5H21V19H3Z M9 5V19 M15 5V19',
   activity_feed:'M2 12H7L10 5L14 19L17 12H22',

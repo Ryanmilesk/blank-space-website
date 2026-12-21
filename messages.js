@@ -1,0 +1,138 @@
+import {stack,card,line,cluster,h,txt,label,pill,link,btn,field,form,details,notify,when,el} from './ui.js';
+export const disclosure='Direct messages aren’t public. The founder may review reported messages or messages relevant to a specific safety investigation.';
+
+export async function messageAction({call},member){
+ try{
+  const state=await call('dm','status',{member});
+  const action=link('Message','dashboard.html#messages/'+(state.thread||'new/'+member));
+  action.title=state.status==='accepted'?'Open conversation':state.status==='pending'?'View pending request':'Request a conversation';
+  return action;
+ }catch{return null}
+}
+
+export async function messages(ctx){
+ const {call,render,state}=ctx;
+ const box=stack(),data=await call('dm','inbox');
+ const act=async(action,p={})=>{const result=await call('dm',action,p);notify('Messages updated');await render();return result};
+ const note=txt(disclosure);note.className='dm-disclosure';
+ box.append(note,txt('Opting in lets members find discoverable profiles for requests. The founder can also find opted-in private members by username and display name. Other private profile fields stay private.'),link('Direct messages and safety review','guidelines.html#terms'),
+  details('Message requests & privacy',form([
+   field('enabled','Receive direct message requests','checkbox',data.enabled),
+   field('acknowledged','I have read the safety review note','checkbox')
+  ],'Save message preferences',p=>act('preferences',p))));
+ if(data.safety.length)box.append(details('Safety access notices',...data.safety.map(r=>txt('The founder reviewed one message for safety · '+when(r.stamp)+' · review '+r.id+' · conversation '+r.thread))));
+ const parts=location.hash.split('/'),id=parts[1],member=parts[2];
+ if(id){
+  box.append(link('← Messages','#messages'));
+  if(id==='new'){
+   if(!/^[a-f0-9-]{36}$/.test(member||''))return stack(box,txt('Member unavailable.'));
+   const target=await call('dm','status',{member});
+   if(target.thread){box.append(link('Open existing conversation','#messages/'+target.thread));return box}
+   box.append(txt('No message text is sent with a request. They must accept before you can write to each other.'),
+    data.enabled?btn('Send message request',async()=>{const thread=await call('dm','request',{member});location.hash='messages/'+thread}):
+    txt('Enable requests above before sending one.'));
+   return box;
+  }
+  const thread=data.threads.find(t=>t.id===id);
+  if(!thread)return stack(box,txt('Conversation unavailable. Check opt-in, blocking or account restrictions.'));
+  box.append(h(thread.display_name||'@'+thread.username),txt('@'+thread.username),pill(thread.status));
+  if(thread.status==='pending'){
+   box.append(txt(thread.outgoing?'Request pending. You can write after they accept.':'Accept this request to allow messages.'),
+    !thread.outgoing&&cluster(btn('Accept request',()=>act('accept',{thread:id})),btn('Decline request',()=>act('decline',{thread:id}))));
+  }else if(['accepted','closed'].includes(thread.status)){
+   const area=stack(),status=txt('Loading messages…'),input=field('body','Message','textarea');
+   input.lastChild.maxLength=1200;input.lastChild.rows=2;
+   const log=stack();log.className='dm-message-list';status.setAttribute('role','status');
+   let stopped=false,busy=false,timer,nonce=null,pending='',first=null,historyOpen=false;
+   const active=()=>!stopped&&area.isConnected&&location.hash==='#messages/'+id;
+   const report=m=>{
+    const reason=field('reason','Reason for reporting · 8–500 characters','textarea');
+    reason.lastChild.maxLength=500;reason.lastChild.minLength=8;
+    return details('Report this message',form([reason],'Submit private report',async p=>{
+     await call('dm','report',{thread:id,message:m.id,...p});notify('Report sent to the founder');
+    }));
+   };
+   const entry=m=>card(label(m.own?'You':'@'+thread.username),el('p',m.body,'dm-text'),txt(when(m.stamp)),
+    label('Message reference · '+m.id),!m.own&&report(m));
+   const send=form([input],'Send message',async({body})=>{
+    if(!body.trim())return;
+    if(body!==pending||!nonce){nonce=crypto.randomUUID();pending=body}
+    await call('dm','send',{thread:id,body,nonce});
+    input.lastChild.value='';nonce=null;pending='';historyOpen=false;await load();
+   });
+   send.hidden=true;
+   const older=btn('Earlier messages',async()=>{
+    const rows=await call('dm','read',{thread:id,before:first});
+    if(!active())return;
+    if(rows.messages.length){historyOpen=true;log.prepend(...rows.messages.map(entry));first=rows.messages[0].id}
+    older.hidden=rows.messages.length<50;
+   });
+   async function load(){
+    if(!active()||document.hidden||busy)return;
+    busy=true;
+    try{
+     const content=await call('dm','read',{thread:id});
+     if(!active())return;
+     log.replaceChildren(...content.messages.map(entry));first=content.messages[0]?.id;
+     older.hidden=content.messages.length<50;send.hidden=!content.can_send;
+     status.replaceChildren(...content.reviews.map(r=>txt(r.note+' '+when(r.stamp)+' · '+r.id)));
+     if(!first)status.append(txt('No messages yet.'));
+     const last=content.messages.at(-1)?.id;
+     if(last&&active()&&!document.hidden)await call('dm','seen',{thread:id,cursor:last});
+    }catch(e){
+     if(active()){log.replaceChildren();send.hidden=true;status.textContent=e.publicMessage||'Conversation unavailable.'}
+    }finally{busy=false}
+   }
+   area.append(older,log,status,send,btn('Refresh messages',()=>{historyOpen=false;return load()}));box.append(area);
+   box.mountInbox=()=>{
+    timer=setInterval(()=>{if(!historyOpen)load()},document.documentElement.classList.contains('lite')?20000:10000);
+    const wake=()=>{historyOpen=false;load()};document.addEventListener('visibilitychange',wake);window.addEventListener('online',wake);load();
+    return ()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake)};
+   };
+  }
+  box.append(cluster(thread.status!=='closed'&&btn('Close conversation',()=>confirm('Close this conversation?')&&act('close',{thread:id})),
+   btn('Block member',async()=>{
+    if(!confirm('Block this member and stop contact?'))return;
+    const other=await call('dm','participant',{thread:id});
+    await ctx.change('safety','block',{id:other},'Blocked');location.hash='messages';
+   })));
+  return box;
+ }
+ if(data.enabled){
+  const results=stack();
+  box.append(details(data.founder?'Find opted-in members · founder outreach':'Find a discoverable member',
+   form([field('query','Username or display name · at least 3 characters')],'Find members',async p=>{
+    const rows=await call('dm','find',p);
+    results.replaceChildren(...rows.map(m=>line(txt(m.display_name+' · @'+m.username),link('Message','#messages/new/'+m.id))));
+    if(!rows.length)results.append(txt('No eligible opted-in members found.'));
+   }),results));
+ }else box.append(txt('Direct messages are optional. Enable requests to appear in recipient searches. This first release supports eligible verified adults aged 18 and older.'));
+ box.append(...data.threads.map(t=>card(line(h('@'+t.username),pill(t.status),t.unread&&pill('Unread')),
+  link(t.status==='pending'?'View request':'Open conversation','#messages/'+t.id))),
+  !data.threads.length&&txt('No conversations yet.'));
+ return box;
+}
+
+export async function dmSafety(ctx){
+ const root=stack(txt('Founder-only safety access. Every message read requires a reason, is audited and creates a notice visible to the participants. No transcript browsing or export.')),
+  result=stack(),queue=stack();
+ const call=(action,p)=>ctx.call('dm_review',action,p);
+ const reason=()=>{const f=field('reason','Specific review reason · at least 12 characters','textarea');f.lastChild.minLength=12;f.lastChild.maxLength=500;return f};
+ const read=async p=>{
+  const data=await call('read',p);
+  result.replaceChildren(label('Audited review · '+data.review),label('Message '+data.message+' · thread '+data.thread),txt(when(data.stamp)),el('pre',data.body,'dm-text'));
+ };
+ root.append(btn('Show report references',async()=>{
+  const rows=await call('reports');
+  queue.replaceChildren(...rows.map(r=>txt(r.id+' · '+when(r.created))));if(!rows.length)queue.append(txt('No message reports.'));
+ }),queue,details('Review one reported message',form([field('report','Report reference'),reason()],'Read reported message',read)),
+ details('Document a specific investigation',txt('Provide the exact conversation reference and a time window of at most 24 hours. The case expires after seven days.'),
+  form([field('reference','Existing safety case reference'),field('reason','Investigation reason · at least 20 characters','textarea'),field('thread','Exact conversation reference'),
+   field('starts','Window start','datetime-local'),field('ends','Window end','datetime-local')],'Create investigation',async p=>{
+    const id=await call('investigate',{...p,starts:new Date(p.starts).toISOString(),ends:new Date(p.ends).toISOString()});
+    result.replaceChildren(txt('Investigation reference · '+id));
+  })),
+ details('Close an investigation',form([field('investigation','Investigation reference'),reason()],'Close safety access',async p=>{await call('close',p);result.replaceChildren(txt('Investigation closed.'))})),
+ details('Read one scoped investigation message',form([field('investigation','Investigation reference'),field('message','Exact message reference'),reason()],'Read scoped message',read)),result);
+ return details('Direct message safety review',root);
+}

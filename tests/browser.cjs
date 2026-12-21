@@ -45,13 +45,22 @@ process.env.BS_BROWSER = '1';
       if (table === 'bs_members') return { data: await q('select * from bs_members') };
       return { data: [] };
     });
+    const signoutCalls=[];
+    let signoutMode='error';
+    await page.exposeFunction('signoutMock',options=>{
+      signoutCalls.push(options);
+      if(signoutMode==='throw')throw Error('Mock transport failure');
+      return {error:signoutMode==='error'?{code:'P0001',message:'Mock sign-out failed'}:null};
+    });
     const api = `window.supabase={createClient:()=>({
- auth:{getSession:()=>({data:{session:{user:{id:'${ids[0]}'}}}}),onAuthStateChange(){}},
+ auth:{getSession:()=>({data:{session:{user:{id:'${ids[0]}',email:'fixture@example.invalid'}}}}),
+ signOut:window.signoutMock,
+ onAuthStateChange(fn){if(location.pathname.endsWith('profile.html'))queueMicrotask(()=>fn('INITIAL_SESSION',{user:{id:'${ids[0]}',email:'fixture@example.invalid'}}));}},
  rpc:window.localRpc,
  from(table){
  const filters={};
  return {select(){return this},eq(k,v){filters[k]=v;return this},in(k,v){filters[k]=v;return this},order(){return this},limit(){return this},
- then(ok,fail){return window.readFixture(table,filters).then(ok,fail)},maybeSingle(){return {data:{suspended:false,username:'tester0',avatar:'cat'}}}};
+ then(ok,fail){return window.readFixture(table,filters).then(ok,fail)},async maybeSingle(){return location.pathname.endsWith('profile.html')&&table==='bs_members'?{data:(await window.readFixture(table,filters)).data[0]}:{data:{suspended:false,username:'tester0',avatar:'cat'}}}};
  }
  })};`;
     await page.route('**/*', async (route) => {
@@ -91,6 +100,168 @@ process.env.BS_BROWSER = '1';
     await q("select bs_toggle('activity_feed',true,'local feed test')");
     await page.goto('http://localhost/dashboard.html#workspaces');
     await see('Find your next project');
+    if(process.env.BS_DM_ONLY){
+      await q("select bs_toggle('direct_messages',true,'inbox fixture')");
+      await login(1);await rpc('dm','preferences',{enabled:true,acknowledged:true});
+      await login(3);await rpc('dm','preferences',{enabled:true,acknowledged:true});
+      await db.exec("reset role;update bs_members set discoverable=false where id='"+ids[3]+"';set role authenticated");
+      await login(0);
+      const note='Direct messages aren’t public. The founder may review reported messages or messages relevant to a specific safety investigation.';
+      await page.goto('http://localhost/dashboard.html#messages');await page.reload();
+      await see(note);
+      assert.equal(await page.locator('dialog[open]').count(),0);
+      await page.getByText('Message requests & privacy',{exact:true}).click();
+      await page.getByLabel('Receive direct message requests',{exact:true}).check();
+      await page.getByLabel('I have read the safety review note',{exact:true}).check();
+      await click('Save message preferences');
+      await page.getByText('Find opted-in members · founder outreach',{exact:true}).click();
+      await page.getByLabel('Username or display name · at least 3 characters',{exact:true}).fill('tester3');
+      await click('Find members');
+      await page.locator('main').getByRole('link',{name:'Message',exact:true}).click();
+      await click('Send message request');
+      await see('Request pending. You can write after they accept.');
+      assert.equal(await page.getByRole('button',{name:'Send message',exact:true}).count(),0);
+      const thread=await page.evaluate(()=>location.hash.split('/')[1]);
+      await login(3);
+      await page.goto('http://localhost/dashboard.html#alerts');await page.reload();
+      const incoming=page.getByRole('link',{name:'Open request',exact:true});await incoming.click();
+      await click('Accept request');
+      await page.getByLabel('Message',{exact:true}).fill('Fixture inbox message');
+      await click('Send message');await see('Fixture inbox message');
+      await login(0);await page.goto('http://localhost/dashboard.html#alerts');await page.reload();
+      await page.getByRole('link',{name:'Open conversation',exact:true}).click();
+      await see('Fixture inbox message');
+      for(const width of [1280,360]){
+        await page.setViewportSize({width,height:850});
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Inbox overflow');
+        await goto('community_hub');
+        await page.locator('main').getByRole('link',{name:'Messages',exact:true}).first().click();
+        await see(note);
+        await page.getByRole('link',{name:'Open conversation',exact:true}).click();
+        await see('Fixture inbox message');
+      }
+      await page.goto('http://localhost/community.html#members');
+      const member=page.locator('article').filter({hasText:'@tester1'}).first();
+      await member.getByRole('link',{name:'Message',exact:true}).waitFor();
+      await member.getByRole('button',{name:'View profile of @tester1'}).first().click();
+      const action=page.locator('#modal').getByRole('link',{name:'Message',exact:true});
+      await action.waitFor();await action.click();
+      assert.equal(await page.locator('#modal[open]').count(),0);
+      await db.exec("reset role;update bs_private.cooldowns set touched=now()-interval '1 hour';set role authenticated");
+      await click('Send message request');await see('Request pending. You can write after they accept.');
+      const publicThread=await page.evaluate(()=>location.hash.split('/')[1]);
+      await login(1);await rpc('dm','accept',{thread:publicThread});await login(0);
+      for(const width of [1280,360]){
+        await page.setViewportSize({width,height:850});
+        await page.goto('http://localhost/community.html#members');await page.reload();
+        let row=page.locator('article').filter({hasText:'@tester1'}).first();
+        await row.getByRole('link',{name:'Message',exact:true}).click();
+        await page.getByLabel('Message',{exact:true}).waitFor();
+        await page.goto('http://localhost/community.html#members');
+        row=page.locator('article').filter({hasText:'@tester1'}).first();
+        await row.getByRole('button',{name:'View profile of @tester1'}).first().click();
+        const profileMessage=page.locator('#modal').getByRole('link',{name:'Message',exact:true});
+        assert((await profileMessage.getAttribute('href')).endsWith('#messages/'+publicThread));
+        await profileMessage.click();await page.getByLabel('Message',{exact:true}).waitFor();
+        assert.equal(await page.locator('#modal[open]').count(),0);
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Profile Message overflow');
+      }
+      await page.goto('http://localhost/guidelines.html');
+      assert.equal(await page.locator('#terms + h3').textContent(),'Direct messages and safety review');
+      assert.equal(await page.locator('#privacy + h3').textContent(),'Direct messages and safety review');
+      assert.equal(await page.getByText(note,{exact:true}).count(),2);
+      console.log('Inbox opt-in/disclosure, private founder request, acceptance, grouped bell links, Messages navigation, profile actions and phone/desktop layouts passed.');
+      return;
+    }
+    if(process.env.BS_PROJECT_CHAT_ONLY){
+      const project=await rpc('collab','propose',{name:'Chat workspace',summary:'Fixture summary',department:'Gaming',needs:'Tester',commitment:'Flexible',recruitment:'Open'});
+      await rpc('collab','phase',{project,status:'Team formation'});
+      await login(3);await rpc('collab','join',{project});
+      const send=async text=>{
+        await db.exec("reset role;update bs_private.cooldowns set touched=now()-interval '1 hour';set role authenticated");
+        await page.evaluate(()=>{}); // Flush the previous browser task before switching fixture identity.
+        return rpc('project_chat','send',{project,body:text,nonce:crypto.randomUUID()});
+      };
+      for(const width of [1280,360]){
+        await login(3);await send('Team hello '+width);
+        await login(0);await page.setViewportSize({width,height:850});
+        await page.goto('http://localhost/dashboard.html#my_projects');
+        const projectCard=page.locator('main article').filter({has:page.getByRole('heading',{name:'Chat workspace',exact:true})});
+        await projectCard.getByLabel('Unread project chat').waitFor();
+        await projectCard.getByRole('link',{name:'Chat',exact:true}).click();
+        await page.getByText('Team hello '+width,{exact:true}).waitFor();
+        await page.waitForFunction(()=>[...document.querySelectorAll('[data-project-unread]')].every(n=>n.hidden));
+        assert.equal((await q('select bs_my_projects() value'))[0].value[0].unread,false);
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Chat overflow');
+        await page.getByLabel('Message your project team').fill('Reply '+width);
+        await page.getByRole('button',{name:'Send',exact:true}).click();
+        await page.getByText('Reply '+width,{exact:true}).waitFor();
+        await page.getByRole('button',{name:'Discussions',exact:true}).click();
+        assert.equal(await page.getByLabel('Message your project team').count(),0);
+      }
+      await login(1);
+      await page.goto('http://localhost/dashboard.html#workspaces/'+project+'/chat');
+      await page.getByRole('button',{name:'Join team',exact:true}).waitFor();
+      assert.equal(await page.getByLabel('Message your project team').count(),0);
+      await login(3);
+      await page.goto('http://localhost/dashboard.html#workspaces/'+project+'/chat');
+      await page.reload();
+      await page.getByLabel('Message your project team').waitFor();
+      await login(0);await rpc('collab','remove',{project,member:ids[3]});await login(3);
+      await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+      await page.waitForFunction(()=>document.querySelector('main').textContent.includes('Workspace access ended.')||
+        document.querySelector('main').textContent.includes('Project chat unavailable'));
+      assert.equal(await page.getByText('Team hello 360',{exact:true}).count(),0);
+      console.log('Project Chat on desktop/mobile, private text, unread clearing, Discussions separation and nonmember/removal denial passed.');
+      return;
+    }
+    if(process.env.BS_SIGNOUT_ONLY){
+      for(const profile of [false,true])for(const width of [1280,360]){
+        await page.setViewportSize({width,height:850});
+        const open=async()=>{
+          await page.goto('http://localhost/'+(profile?'profile.html':'dashboard.html#settings'));
+          if(profile)await page.locator('#profile-form:not([hidden])').waitFor();
+          else{
+            await page.locator('#navigation>a').first().waitFor({state:'attached'});
+            if(width===360)await page.getByRole('button',{name:'Navigation',exact:true}).click();
+            if(!await page.locator('.account-tools').evaluate(n=>n.open))await page.locator('.account-tools').locator('summary').click();
+          }
+        };
+        const local=()=>profile?page.locator('#profile-signout'):page.locator('.account-tools').getByRole('button',{name:'Sign out',exact:true});
+        const global=()=>profile?page.locator('#profile-signout-everywhere'):page.locator('.account-tools').getByRole('button',{name:'Sign out everywhere',exact:true});
+        await open();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Sign-out layout overflow');
+        signoutCalls.length=0;signoutMode='error';
+        await local().click();
+        await page.getByText('Mock sign-out failed',{exact:true}).waitFor();
+        assert.deepEqual(signoutCalls,[{scope:'local'}]);
+        assert.equal(await local().isEnabled(),true);
+        page.once('dialog',d=>d.dismiss());
+        await global().click();
+        assert.equal(signoutCalls.length,1);
+        page.once('dialog',d=>d.accept());
+        await global().click();
+        await page.waitForFunction(()=>!document.querySelector('#profile-signout-everywhere, .account-tools button:disabled')?.disabled);
+        assert.deepEqual(signoutCalls,[{scope:'local'},{scope:'global'}]);
+        signoutMode='throw';
+        await local().click();
+        await page.waitForTimeout(100);
+        assert(profile?await page.getByText('Could not sign out. Please try again.',{exact:true}).isVisible():
+          await page.getByText(/Could not complete this request|Request unavailable/).first().isVisible());
+        assert.equal(await local().isEnabled(),true);
+        signoutMode='success';
+        await local().click();
+        await page.waitForURL(profile?'**/index.html#join':'**/index.html');
+        assert.deepEqual(signoutCalls.at(-1),{scope:'local'});
+        await open();
+        page.once('dialog',d=>d.accept());
+        await global().click();
+        await page.waitForURL(profile?'**/index.html#join':'**/index.html');
+        assert.deepEqual(signoutCalls.at(-1),{scope:'global'});
+      }
+      console.log('Dashboard Account/profile local/global scopes, confirmation cancel, errors, retry and redirects passed on desktop/mobile with mocked Auth.');
+      return;
+    }
     if(process.env.BS_ACTIONS_ONLY){
       const project=await rpc('collab','propose',{name:'My workspace fixture',summary:'Test summary',department:'Gaming',needs:'Tester',commitment:'Flexible',recruitment:'Apply'});
       await rpc('collab','phase',{project,status:'Team formation'});

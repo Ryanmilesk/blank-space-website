@@ -129,3 +129,19 @@ Create. The bell now links pending project reviews to their responsible
 founder/admin or project lead, and notifies members about invitations, team
 joins and task changes. Opening a link rechecks current access. No private
 workspace access is granted by receiving an invitation or notification.
+
+### Direct Messages
+Community → Messages is an optional text inbox for eligible verified adults.
+Read the inline notice and enable requests. The recipient must accept before
+either participant can write. Message on a discoverable profile/card uses the
+same checks. The founder can search opted-in private members in Messages using
+only username/display name. This does not grant access to their private profile.
+
+Founder Control Centre → Direct message safety review lists report references.
+Read a single report with a specific reason. For another safety investigation,
+document a case reference, exact conversation and a window of at most 24 hours.
+Use a specific message reference supplied by a participant, and a reason for
+each read. The case expires after seven days and can be closed earlier.
+Every read creates an audit reference and participant-visible notice.
+There is no transcript browsing/export tool. Ordinary admins and moderators
+cannot access this tool or other people's message content.

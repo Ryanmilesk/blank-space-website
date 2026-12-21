@@ -69,3 +69,11 @@ The Edge Function is the only component that needs Cloudflare credentials. WebRT
 ## Drop-in Community rooms
 
 Apply 202612190001_community_voice_rooms.sql after the private voice migration. Deploy the Community and dashboard HTML, CSS and scripts together with lounge.js, voice.js and management.js. Switch voice_rooms on only after reviewing the public room list. Disable it to roll back. Test with three verified adults on separate networks. Each participant must confirm the disclosure and select Unmute to speak. Both direct modes use Cloudflare STUN and can fail behind restrictive firewalls.
+
+### Direct Messages release
+Apply 202612210007_direct_messages.sql after project_chat. Publish messages.js
+and matching dashboard, community, profile-card, management, navigation, UI,
+CSS and guidelines files. Verify new RPC grants, inbox RLS and anonymous denial
+before enabling direct_messages. Do not opt real members in or inspect their
+messages for testing. Rollback by disabling that flag and restoring the prior
+runtime. Preserve messages and access-audit records. No new secret or service.

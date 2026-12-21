@@ -253,10 +253,10 @@ No real-member or cross-device notification test performed.
 
 Published proposal_notifications on live Blank-Space. Verified trigger, dashboard integration and denied direct reads without creating production test proposals. Pages 48705d80683e3deb0c0cc9bfcf923e7b1d4a684c matches all three runtime files in 909cc28. Previous release abf7223.
 
-## Project action alerts and My Projects · local only
+## Project action alerts and My Projects · published
 
 Assumed project workflows for this small follow-up. An optional scope question
-about site-wide queues was sent. This change does not publish anything.
+about site-wide queues was sent. The original hold was superseded by Ryan’s later publishing instruction.
 
 Audit of project requests:
 - Proposal Review already alerted authorized admins. The existing delivery
@@ -314,3 +314,163 @@ then serve dashboard.js/html/css, collaboration.js, community.js/html and
 navigation.js together. Rollback can restore proposal_notices and alert_reviewers
 from 202612210004, remove only the new team/task triggers, and restore the prior
 runtime files. Preserve the extended inbox records and columns.
+
+
+## Verified project actions release
+Ryan superseded the fbc9996 hold. Applied project_action_alerts to live
+Blank-Space and published reviewed runtime, migration, test and guidance files
+as GitHub Pages 70b68e748b3af6442b7468624d3f29f9125a0239.
+All seven runtime files matched abdd8d6. Verified three live alert triggers,
+inbox RLS, denied direct inbox/delivery access and empty results without identity.
+Anonymous HTTP access to My Projects returned 401. No production test
+notifications or member records were created. Real-member notification delivery,
+cross-device behavior and live role changes remain unverified. Other
+media/course/moderation queue alerts remain outside this project release.
+Standing instruction is recorded in DEPLOYMENT_GUIDE.md and linked from README.
+
+## Empty call panel over mobile navigation
+Reproduced private voice pane rendered empty while the initial list request was
+pending. Failed idle polls did not render the pane, leaving it visible.
+voice.js now initializes it hidden. Real call controls still render from the
+existing state manager. Dashboard mobile CSS positions visible private controls
+above bottom navigation. No call, permission or database logic changed.
+Passed tests/voice-bar.cjs at 360/390/1280px for pending/failed/empty state,
+incoming controls and nonoverlapping navigation, using simulated call state.
+Module syntax and diff checks passed. Real-device audio not tested.
+
+Published blank-panel fix as Pages 7d50ec72c24f11fb31c615a7bcdca4f7ec64e4f0. All four live files matched 7f596bb. No backend changes.
+
+## Explicit sign-out scopes
+Dashboard Account/Settings and Profile normal sign-out use Supabase
+signOut({scope:'local'}). A separately labeled Sign out everywhere control
+confirms first, then uses scope:'global'. Both controls prevent concurrent
+requests and preserve failure feedback/retry. Profile retains its unsaved-edit
+guard. Redirect destinations remain dashboard → index.html and profile →
+index.html#join. Suspended profiles retain both exit choices. Recovery and
+server-side account-security code is unchanged. No database migration.
+Verification uses mocked Auth only. No Ryan or Talia session is signed out.
+Passed BS_SIGNOUT_ONLY=1 node tests/browser.cjs on desktop/mobile for both
+Account and Profile, including local/global options, cancellation, error
+results, thrown errors, retry/redirects and no horizontal overflow. Module
+syntax and diff checks passed. Actual Supabase token revocation, Auth change
+events and behavior across real devices/sessions remain untested.
+
+Published only four sign-out runtime files as Pages ad0bf51c00ce255e113b2bd3f7bb5a61df7c7fde. All four matched cc5a503. No live Auth calls, backend changes or real session sign-outs were performed.
+
+## Private project Chat
+One text stream per project; no new rooms or voice. Chat sits next to Board,
+while Discussions remains the existing longer-update workspace view.
+202612210006_project_chat.sql adds private message and read-cursor tables.
+The RPC checks current joined membership, verified adult eligibility, project
+and chat flags, blocking and project access on each list/send/seen call.
+Project-row locking serializes chat operations with membership changes.
+Removed/nonmembers and guests cannot read, post or mark messages read.
+Archived chats are read-only. No chat is exposed through public posts/search.
+
+Plain-text messages have 1200-character and per-project 10000-message limits,
+a two-second send throttle and idempotent retry IDs. Recent messages load 60
+at a time. Earlier history can be paged; polling pauses while reading history.
+Visible active Chat checks every 8 seconds (20 in lightweight mode). Workspace
+access checks still run while history is open. No new Realtime channels.
+Leaving Chat clears its timers/listeners. Failed or revoked reads clear visible
+messages. Previous authorized content may remain visible until the next check
+or while offline. No promise of instantaneous offline revocation.
+
+My Projects adds Chat links and an unread dot. Unread state is server-derived,
+ignores own/blocked messages, and clears only after visible messages are fetched
+and their cursor acknowledged while the tab is visible. Opening another
+workspace tab does not mark Chat as read. Updated cursor writes avoid repeats.
+
+Founder DM blocker:
+No dedicated Messages service, conversation tables, connections/friends store
+or Messages UI was found in this repo or the live schema. Current selected-
+audience Community posts require discoverability/opt-in and allow moderator
+review, so they cannot satisfy participant-only founder DMs by adding a picker.
+No founder privacy bypass, picker or new DM system was shipped. A clarification
+asks whether to build a dedicated private Messages system or hold the DM part.
+Existing founder/ordinary selected-message permissions remain unchanged.
+This is a partial delivery of the request, not a completed founder-DM feature.
+
+Passed node tests/project-chat.mjs, node tests/project-actions.mjs and
+BS_PROJECT_CHAT_ONLY=1 node tests/browser.cjs plus syntax/diff checks. Local
+fixtures tested member/teen/nonmember/removed-member denial, direct table
+denial, duplicate sends, unread clearing, feature flags and desktop/mobile
+Chat/Discussions separation. Browser Auth and database transport are isolated.
+No real devices or live-member messages were used.
+
+Published project Chat as Pages af3e96c475396cab236cc4d07ed7a0fca397dd09 after applying project_chat to live Blank-Space. All five runtime files matched 1dbb9d5. Verified inbox RLS/grants, protected message writes and anonymous Chat HTTP 401. No live-member test messages were created. Founder DM remains blocked as documented above.
+
+## Opt-in direct member inbox
+This supersedes the earlier founder-DM blocker. New Messages are separate from
+project Chat and all existing posts/selected-audience messages. No access policy
+for older content changed. 202612210007_direct_messages.sql adds private tables,
+two authenticated RPCs and direct_messages (initially false).
+
+Entry points are Community (including its phone view and text-channel list),
+Account, and Message actions on discoverable member directory profiles/cards.
+A profile Message action opens an accepted conversation, a pending request,
+or the request screen. Hidden profiles remain inaccessible via bs_member_card.
+The founder's server-gated picker can find opted-in private members by UUID,
+username and display name only. Ordinary finders require discoverability.
+Neither sender nor founder can send text before explicit recipient acceptance.
+
+Requests are opt-in after the exact inline safety note is acknowledged.
+The first release is for verified, unrestricted adults only. Messages are
+plain text (1200 chars), with send idempotency, two-second throttling,
+200 sends/day and 10 new requests/day. Declined/closed pairs cannot be
+re-requested. Opt-out stops requests, sends and DM contact alerts; participant
+history can remain readable. Either-direction blocking denies contact and
+conversation reads. Received messages can be reported to the founder.
+Closing retains history. No new image, file, audio or voice support.
+
+Default reads are strictly participant-only, including for administrators and
+moderators. Safety review is a separate founder-only RPC/tool in Control Centre.
+The report queue shows reference IDs/times only. A report authorizes reading
+one exact reported message. An investigation requires a case reference, reason,
+exact conversation, at most a 24-hour content window and expires after 7 days.
+Each read requires a reason, is limited to one specified message and creates
+a private review record plus an existing administrative audit reference.
+Reads are throttled to ten seconds and 20/day. Cases can be closed with a
+recorded reason. There is no safety transcript search, bulk read or export UI.
+DM access records cannot be modified by client roles.
+Participants see access notices in the inbox even after opt-out or blocking.
+The bell also groups eligible safety notices. This does not prevent a database
+operator with server credentials from accessing storage outside application
+controls. The app grants no such credentials.
+
+The bell derives one incoming request alert and one unread group per
+conversation for the intended recipient, without bodies. Exact conversation
+links are checked again on read. Marking visible messages read clears the
+unread group. Polling occurs only in the active visible conversation (10s,
+20s lightweight), and stops on navigation. Earlier-message browsing pauses
+polling until refresh. Read failures clear rendered messages. Offline browsers
+cannot immediately learn of revocation. Lists show 100 recent conversations
+and 50 messages per page. No promised background push or offline delivery.
+
+Terms & Conditions and Privacy start with Direct messages and safety review.
+The exact note is shown inline, with opt-in and links, without an onboarding
+popup. Policy remains a draft for legal review.
+
+Checks passed:
+- node tests/direct-messages.mjs using isolated SQL fixtures. Covers opt-in,
+  no pre-accept text, founder/private recipient lookup, hidden-profile refusal,
+  ordinary/moderator/admin nonparticipant denial, teen exclusion, opt-out,
+  blocking, grouped recipient-only alerts, read clearing, reports, narrow
+  safety reasons/scope/closure, participant transparency and protected audits.
+- BS_DM_ONLY=1 node tests/browser.cjs. Covers inline acknowledgement, founder
+  outreach without discovery, request/accept/write, bell links, Community
+  Messages entry and Message controls on profiles/cards at 360px and 1280px.
+  Checks policy first sections and phone overflow. Auth/transport are fixtures.
+- node tests/dm-safety-layout.cjs with mock report data. Covers required
+  report/reason fields, safe text rendering, phone/desktop layout and absence
+  of export controls.
+- Module syntax and git diff --check.
+No real-member messages or live sessions were inspected or changed by tests.
+Actual device behavior, live multi-account delivery and legal review remain
+unverified. Existing static/SQL fixture regressions ran during browser setup.
+
+Release order: apply the additive migration with direct_messages disabled,
+publish matching runtime and policy files, verify grants/RLS and anonymous
+denial, then enable direct_messages with a release reason. Existing users
+remain opted out. Rollback disables the flag and restores prior runtime files;
+preserve inbox/review/audit records. No new paid service or provider key.

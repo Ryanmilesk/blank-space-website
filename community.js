@@ -104,7 +104,7 @@ function avatar(member) {
 }
 async function openMember(member){
  if(original||!member?.discoverable)return;
- const {openProfile}=await import('./profile-card.js');
+ const {openProfile}=await import('./profile-card.js?v=dm1');
  const rpc=(name,args={})=>query(client.rpc('bs_'+name,args));
  const call=(name,action,p={})=>rpc(name,{action,p});
  const context=()=>({call});
@@ -137,6 +137,10 @@ function memberCard(member) {
       await openBoard('chat');
       if(board==='chat')replyTo(member.username);
     }));
+  }
+  if(!original&&profileFeatures.direct_messages&&member.discoverable&&member.id!==self){
+    import('./messages.js').then(m=>m.messageAction({call:(name,action,p)=>query(client.rpc('bs_'+name,{action,p}))},member.id))
+      .then(action=>{if(action)row.append(action)}).catch(()=>{});
   }
   if (member.id!==self) row.append(button('Report account',()=>report('member_id',member.id)));
   if(!original&&!admin&&member.id!==self)row.append(block(member.id));
@@ -540,6 +544,9 @@ async function start() {
   }
   if(!original&&!disabled.has('workspaces')&&!disabled.has('project')){
     const mine=el('a','My Projects');mine.href='dashboard.html#my_projects';$('.channels').append(mine);
+  }
+  if(!original&&!disabled.has('direct_messages')){
+    const inbox=el('a','Messages');inbox.href='dashboard.html#messages';$('.channels').append(inbox);
   }
   const available=Object.keys(boards).filter(key=>!disabled.has(Object.hasOwn(chats,key)?'chat':key) && (key!=='admin'||admin));
   if (!original) art = await loadArtwork(client, [

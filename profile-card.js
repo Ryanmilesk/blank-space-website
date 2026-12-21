@@ -54,6 +54,10 @@ export async function openProfile({db,rpc,call,state,user,voice,report,change,co
     );
   const voiceEligible = subject !== user && voice && state.features.voice_private &&
     await call('voice','eligible',{handle:m.username}).catch(()=>false);
+  if(subject!==user&&state.features.direct_messages){
+    const action=await (await import('./messages.js')).messageAction({call},subject);
+    if(action){action.addEventListener('click',()=>$('#modal')?.close());view.append(action);}
+  }
   if (subject !== user)
     view.append(
       cluster(

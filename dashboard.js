@@ -1,4 +1,4 @@
-import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=actions1';
+import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=dm1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {
@@ -33,6 +33,7 @@ const { appearance } = window;
 const pages = {
   home: 'Home',
   community_hub:'Community',
+  messages:'Messages',
   create:'Create',
   explore: 'People & interests',
   departments: 'Departments',
@@ -61,7 +62,7 @@ const pages = {
   admin: 'Control Centre',
   search: 'Search',
 };
-const gate = { inventory: 'shop', community: 'chat' };
+const gate = { messages:'direct_messages', inventory: 'shop', community: 'chat' };
 let voice;
 const spaces = Object.assign(Object.create(null), {
   'Code Space': 'code',
@@ -254,7 +255,7 @@ function navigation() {
       txt(p.name),projectUnread(p),cluster(link('Board','#workspaces/'+p.id+'/board'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')))));
     joined.className='my-projects-menu';nav.append(joined);
   }
-  const tools=details('Account',profile(),jump('settings'),jump('alerts'),jump('safety'),state.role&&jump('admin'),
+  const tools=details('Account',profile(),jump('settings'),state.features.direct_messages&&jump('messages'),jump('alerts'),jump('safety'),state.role&&jump('admin'),
     btn('Sign out',()=>signOut('local')),btn('Sign out everywhere',()=>signOut('global')));
   const install=el('button','Install blank.space');install.type='button';install.id='install-app';
   tools.append(install);
@@ -1403,7 +1404,7 @@ async function safety() {
   );
 }
 async function memberProfile(subject) {
-  const {openProfile}=await import('./profile-card.js');
+  const {openProfile}=await import('./profile-card.js?v=dm1');
   return openProfile({db,rpc,call,state,user,voice,report,change,context,hues,achievements},subject);
 }
 async function results() {
@@ -1473,7 +1474,7 @@ function alerts() {
       ? btn('Mark all as read', () => act('seen', {}, 'Notifications read'))
       : jump('settings'),
     ...state.notices.map((n) => card(h(n.message), txt(when(n.stamp)), n.tag && jump('mentions'),
-      /^#workspaces\/[a-f0-9-]{36}(?:\/(?:task|team)\/[a-f0-9-]{36})?$/.test(n.href||'')&&link(n.label||'Review proposal',n.href))),
+      /^(?:#workspaces\/[a-f0-9-]{36}(?:\/(?:task|team)\/[a-f0-9-]{36})?|#messages\/[a-f0-9-]{36})$/.test(n.href||'')&&link(n.label||'Review proposal',n.href))),
     !state.notices.length && txt('No notifications.'),
   );
 }
@@ -1521,7 +1522,7 @@ function createHub(){
    ['project','Explore showcases','See work shared by the community.']].filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))));
 }
 function communityHub(){
- return stack(available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
+ return stack(state.features.direct_messages&&jump('messages'),available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
   state.features.chat&&card(h('Discussions'),cluster(...state.member.spaces.map(spaceLink)),jump('community')),
   grid(...[['activity_feed','Catch up','See recent ideas, projects and announcements.'],['departments','Find a Space','Discover departments that match your interests.'],['event','Get together','Find upcoming events.'],['explore','Find people','Discover members through their shared interests.']]
    .filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))),
@@ -1538,6 +1539,7 @@ async function myProjects(){
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
+  messages:()=>import('./messages.js').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
   workspaces: async () => (await import('./collaboration.js?v=chat1')).directory(context(),location.hash.split('/')[1]),
@@ -1558,7 +1560,7 @@ const views = {
   mentions: inbox,
   radio,
   voice: () => voice.open(),
-  admin: async () => (await import('./management.js?v=teams1')).management(context()),
+  admin: async () => (await import('./management.js?v=dm1')).management(context()),
   play: async () => (await import('./play.js?v=knockout-solo1')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.
@@ -1591,6 +1593,7 @@ async function render() {
   toggleMenu(false);
   page = location.hash.slice(1) || 'home';
   if (page.startsWith('workspaces/')) page='workspaces';
+  if (page.startsWith('messages/')) page='messages';
   if (page === 'main') page = livePage || 'home';
   if (!state) {
     page = 'safety';
@@ -1652,6 +1655,7 @@ async function render() {
     if (ticket !== revision) return;
     loading.replaceWith(result);
     if(result.mountWorkspace) dispose=result.mountWorkspace();
+    if(result.mountInbox)dispose=result.mountInbox();
     if (page === 'home') watchCampaigns();
     main.focus({ preventScroll: true });
     window.scrollTo(0, 0);
