@@ -3,7 +3,7 @@ export const primary=[['home','Home','home'],['community_hub','Community','commu
 export const groups={
  home:['home','announcement','tutorial'],
  community_hub:['community_hub','activity_feed','departments','event','explore','voice'],
- create:['create','workspaces','idea','learning','project'],
+ create:['create','my_projects','workspaces','idea','learning','project'],
  play:['play','radio'],
  shop:['shop','inventory','wallet','rankings'],
 };

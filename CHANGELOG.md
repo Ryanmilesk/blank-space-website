@@ -40,3 +40,9 @@ navigation and desktop collapse. A calmer Home discloses rewards and
 challenges, with direct project, community and voice entry points. Account
 utilities and administration moved into Account/Settings. Existing routes,
 uploads, permissions, games, shop and project data retained.
+
+## Unreleased · project action access
+Extended project review alerts to launch/application/task review and added
+member invitation, team-join and assignment alerts through the existing bell.
+Added My Projects with direct Board and Discussions links and a mobile
+Community entry. All new delivery and shortcut reads enforce current access.

@@ -807,3 +807,12 @@ body.compact-rail #rail-collapse:before{content:'»';font-size:1.2rem}
  #talia-launch{bottom:calc(155px + env(safe-area-inset-bottom))}
  .voice-quick .voice-popover{max-height:calc(100dvh - 180px)}
 }
+
+.my-projects-menu{margin:1rem 0;border:0;padding:0}
+.my-projects-menu>summary{padding:.7rem .85rem;color:var(--dim)}
+.my-projects-menu p{padding:0 .85rem;font-size:.85rem}
+body.compact-rail .my-projects-menu{display:none}
+@media(max-width:860px){#navigation .my-projects-menu{display:block}}
+
+#rail:has(.my-projects-menu[open]) #navigation{overflow:auto}
+.my-projects-menu[open]{max-height:40dvh;overflow:auto}

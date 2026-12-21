@@ -538,6 +538,9 @@ async function start() {
   if(!original)for(const d of (await query(client.rpc('bs_spaces'))||[])){
     chats[d.slug]=d.name;boards[d.slug]=d.name;
   }
+  if(!original&&!disabled.has('workspaces')&&!disabled.has('project')){
+    const mine=el('a','My Projects');mine.href='dashboard.html#my_projects';$('.channels').append(mine);
+  }
   const available=Object.keys(boards).filter(key=>!disabled.has(Object.hasOwn(chats,key)?'chat':key) && (key!=='admin'||admin));
   if (!original) art = await loadArtwork(client, [
     'logo','portrait','cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator',

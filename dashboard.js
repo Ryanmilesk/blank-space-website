@@ -1,4 +1,4 @@
-import {primary,groups,sectionOf,mobile,navLink} from './navigation.js';
+import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=actions1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {
@@ -42,6 +42,7 @@ const pages = {
   mentions: '@ Mentions',
   activity_feed: 'Community activity',
   workspaces: 'Project teams',
+  my_projects:'My Projects',
   idea: 'Idea Lab',
   project: 'Projects',
   event: 'Events',
@@ -102,7 +103,7 @@ const main = $('main'),
 const route = (key) => (key === 'community' ? 'community.html' : '#' + key);
 const available = (key) =>
   Object.hasOwn(pages, key) &&
-  (key !== 'workspaces' || (state.features.workspaces && state.features.project)) &&
+  (!['workspaces','my_projects'].includes(key) || (state.features.workspaces && state.features.project)) &&
   (key !== 'activity_feed' || state.features.activity_feed) && (key === 'admin' ? !!state.role : key === 'voice' ? Boolean(voice && state.features.voice_private) : state.features[gate[key] || key] !== false);
 const jump = (key) => link(pages[key], route(key));
 const profile = () => link('Edit profile', 'profile.html');
@@ -153,6 +154,7 @@ async function refresh(message) {
   const [data, departments] = await Promise.all([rpc('dashboard'), rpc('spaces')]);
   state = data;
   state.spaces = departments;
+  state.joinedProjects??=[];
   for (const row of departments) spaces[row.name] = row.slug;
   if (state.role === 'department leader') state.assignment = await call('studio', 'assignment');
   if (!state.features.radio) stopPlayer();
@@ -236,6 +238,11 @@ function navigation() {
     const a=navLink(key,title,glyph);
     if(key===current)a.setAttribute('aria-current','page');
     nav.append(a);
+  }
+  if(available('my_projects')){
+    const joined=details('My Projects',jump('my_projects'),...state.joinedProjects.map(p=>stack(
+      txt(p.name),cluster(link('Board','#workspaces/'+p.id+'/board'),link('Discussions','#workspaces/'+p.id+'/discussions')))));
+    joined.className='my-projects-menu';nav.append(joined);
   }
   const tools=details('Account',profile(),jump('settings'),jump('alerts'),jump('safety'),state.role&&jump('admin'));
   const install=el('button','Install blank.space');install.type='button';install.id='install-app';
@@ -356,7 +363,7 @@ function rankPanel() {
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=first-review1')).projectHome(context()); if(projects)result.prepend(projects); }
+    try { const projects=await (await import('./collaboration.js?v=actions1')).projectHome(context()); if(projects)result.prepend(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -1457,7 +1464,7 @@ function alerts() {
       ? btn('Mark all as read', () => act('seen', {}, 'Notifications read'))
       : jump('settings'),
     ...state.notices.map((n) => card(h(n.message), txt(when(n.stamp)), n.tag && jump('mentions'),
-      /^#workspaces\/[a-f0-9-]{36}$/.test(n.href||'')&&link('Review proposal',n.href))),
+      /^#workspaces\/[a-f0-9-]{36}(?:\/(?:task|team)\/[a-f0-9-]{36})?$/.test(n.href||'')&&link(n.label||'Review proposal',n.href))),
     !state.notices.length && txt('No notifications.'),
   );
 }
@@ -1505,17 +1512,23 @@ function createHub(){
    ['project','Explore showcases','See work shared by the community.']].filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))));
 }
 function communityHub(){
- return stack(txt('Find your people and catch up with your Spaces.'),
+ return stack(available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
   state.features.chat&&card(h('Discussions'),cluster(...state.member.spaces.map(spaceLink)),jump('community')),
   grid(...[['activity_feed','Catch up','See recent ideas, projects and announcements.'],['departments','Find a Space','Discover departments that match your interests.'],['event','Get together','Find upcoming events.'],['explore','Find people','Discover members through their shared interests.']]
    .filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))),
   state.features.voice_rooms&&card(h('Voice rooms'),txt('Open the speaker menu beside your profile to browse rooms or return to your call.'),btn('Open voice menu',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice rooms are still loading. Try again shortly.')})),
   cluster(available('suggestion')&&jump('suggestion'),jump('settings')));
 }
+async function myProjects(){
+ const joined=await rpc('my_projects');
+ return stack(txt('Your joined workspaces'),...joined.map(p=>card(h(p.name),cluster(link('Board','#workspaces/'+p.id+'/board'),link('Discussions','#workspaces/'+p.id+'/discussions')))),
+  !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
+}
 const views = {
+  my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=first-review1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=first-review1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=actions1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=actions1')).feed(context()),
   home,
   explore,
   departments,
@@ -1591,6 +1604,11 @@ async function render() {
   loading.setAttribute('role', 'status');
   main.append(loading);
   try {
+    if(state){
+      state.joinedProjects=available('my_projects')?await rpc('my_projects').catch(()=>[]):[];
+      if(ticket!==revision)return;
+      navigation();
+    }
     if(state && page==='alerts'){
       await refresh();
       if(ticket!==revision)return;

@@ -1,3 +1,6 @@
+## Current publishing guidance
+Follow Ryan's standing instruction in DEPLOYMENT_GUIDE.md. Publish authorized updates after required checks pass unless he expressly asks to hold. The hold for fbc9996 has been superseded. Historical hold statements below describe prior checkpoints.
+
 # Community and creation · local branch
 
 Baseline f87e317. GitHub Pages serves plain modules. Supabase Auth, bs_spaces,
@@ -129,7 +132,7 @@ online event and clearing a disabled workspace. No live member-session test.
 
 Published workspace_sync and Pages 1a160cd with founder approval. Verified three active triggers, RPC grants and byte matches for all three files from 3a43008. Previous Pages release 40d597a.
 
-## Navigation simplification · local review
+## Navigation simplification · published
 
 Primary desktop destinations are Home, Community, Create, blank.play and Bits
 Shop. navigation.js supplies the grouping and shared profile/community links.
@@ -167,7 +170,7 @@ documents has the existing browser/session limitations and is not claimed to
 preserve live audio seamlessly. No cross-network audio testing in this update.
 Voice presence and authorization policies are unchanged.
 
-Deployment awaits founder approval. Publish navigation.js and navigation.css
+Founder approved publication. Release includes navigation.js and navigation.css
 together with dashboard.js/css/html, community.html, profile.html and ui.js.
 Rollback these files to 88e78fd together. No database rollback needed.
 
@@ -181,3 +184,133 @@ Navigation verification passed:
 - node tests/stage.mjs, module syntax and git diff --check passed.
 Mobile screenshot inspected. Profile save/upload backend unchanged; no new
 live profile upload, cross-network call or independent hosted account test.
+
+Published Pages 1e7c47cc8f7ced6f15e9c6ee25efd7f12e59a524. All eight public files matched the tested local commit 2653e85. No database changes. Prior release 1a160cd. Live member-session testing remains outstanding.
+
+## Create tab spacing fix · production release
+Reproduced tab text overflowing at 320px. The shared section links now keep
+their natural width and scroll horizontally instead of shrinking under text.
+Added a stylesheet version to dashboard, community and profile HTML.
+Regression coverage checks text bounds, tab separation, page overflow and
+keyboard activation at 320/360/390/1280px and 100/150% text sizes.
+
+Founder authorized publication and requested automatic publication of future completed, tested website updates. This supersedes the earlier per-release approval preference for routine website updates. Paid services and destructive actions still need specific approval.
+
+Pages 6b6dd189e4486c164cc89968ec30cd3b5c686365 verified against all four files in 6bbcc09. Layout tests passed at four widths with larger text before publication. No database changes.
+
+## Public install and Community profile shortcuts
+One footer install control uses the current manifest/icons. Captures the
+browser install event and offers Android Chrome, iPhone Safari and Windows
+Chrome/Edge steps when no prompt is available. Hides after installation.
+Native events tested through browser simulation, not real device installation.
+
+Community names and portraits for discoverable members invoke profile-card.js,
+the extracted existing dashboard card, via the same bs_member_card RPC.
+Backend privacy/block/age policies unchanged. Legacy schema stays unchanged.
+No migrations or new dependencies. Profile, media, report and block actions
+reuse existing services. New CSS/control code and HTML version strings only.
+Passed tests/install.cjs (simulated install events), tests/browser.cjs
+(local PGlite privacy checks and Community directory profile interaction),
+JS syntax and diff checks. No real-device OS install or live account test.
+
+Published only eight runtime files as Pages a7a34f817277082218f8143d8abb2f90dd47cd43. All eight matched fc80510 on the live site. No database or manifest changes.
+
+## Install follow-up
+Public install control matches navigation link typography, spacing and
+hover/focus styles. Account contains the same action on desktop and mobile.
+install.js uses delegated handling and an installed-state refresh when the
+dashboard rebuilds navigation. Both pages use the same platform instructions.
+Passed tests/install.cjs and BS_INSTALL_ONLY=1 node tests/browser.cjs,
+syntax and diff checks. Real OS installation remains unverified.
+
+Published only the five install follow-up runtime files as Pages abf7223ab4716c5c34a64c57ef1d7ebca452ee20. All five verified against d559e5f.
+
+## Home first activity and proposal review notifications
+Home now has one Start your first activity card for incomplete onboarding.
+It picks an incomplete published Beginner exercise in the chosen Space, or an
+introduction in that Space's existing discussion channel. The tour is secondary.
+Project summaries no longer add a second beginner prompt on Home.
+
+202612210004_proposal_notifications.sql adds private per-reviewer delivery
+records with a unique recipient/project key. Successful creation or transition
+into Review queues an alert atomically, without backfilling old proposals.
+Recipients match the current admin and adult account eligibility used by the
+workspace review flow, excluding blocked relationships. Reads recheck role,
+membership, feature flags, account restrictions, notification preferences and
+project Review status. Alerts carry a generic message and an exact workspace
+link, not titles or proposal details. They merge into the existing dashboard
+notification centre and existing read/unread preferences. Opening Notifications
+refreshes delivery data without needing a browser reload.
+
+Local tests include deduplication after failed proposals/repeated reads,
+reviewer role revocation, regular/department-leader/minor exclusion, blocking,
+feature shutdown, direct table denial, exact links and the single Home card.
+No new paid services or notification sounds.
+Passed node tests/collab.mjs and BS_FIRST_REVIEW_ONLY=1 node tests/browser.cjs,
+module syntax and diff checks. Browser uses local authenticated fixtures.
+Verified new alert retrieval without reload and direct proposal navigation.
+No real-member or cross-device notification test performed.
+
+Published proposal_notifications on live Blank-Space. Verified trigger, dashboard integration and denied direct reads without creating production test proposals. Pages 48705d80683e3deb0c0cc9bfcf923e7b1d4a684c matches all three runtime files in 909cc28. Previous release abf7223.
+
+## Project action alerts and My Projects · local only
+
+Assumed project workflows for this small follow-up. An optional scope question
+about site-wide queues was sent. This change does not publish anything.
+
+Audit of project requests:
+- Proposal Review already alerted authorized admins. The existing delivery
+  table and dashboard bell aggregation are retained.
+- Launch review had no alert. It now targets eligible founder/admin reviewers.
+- Team applications had no alert. They now target the responsible project lead.
+- Invitations and joining/approval into a team had no member alert. Both now
+  notify the affected member. Automatic creator membership during initial
+  proposal creation does not generate a redundant joined-team alert.
+- Task assignment/reassignment now notifies the new assignee and notifies
+  the previous assignee when their assignment changes.
+- Completing another member's task now requests verification from its lead.
+  The pending review alert hides after verification or reopening the task.
+
+202612210005_project_action_alerts.sql extends proposal_alerts in place. Existing
+proposal rows retain event_key=proposal. Meaningful row transitions generate
+an event key shared by that event's recipients. Repeated same-state mutations
+do not generate alerts. A genuine new reassignment/review cycle is a new event.
+No new public endpoint sends alerts. Delivery happens inside authorized action
+transactions. Reads recheck current role, joined/invited membership, flags,
+blocking and account eligibility, notification preference and pending status.
+Messages contain no project names or private submission/task content.
+
+New links open the exact project, application member or task. Board and
+Discussions have separate URLs. A private bs_my_projects RPC supplies joined,
+accessible workspace names/IDs only. The sidebar has a My Projects disclosure
+and the mobile Community overview links to the same joined-workspace page.
+The text Community channel list also links there. Discovery remains separate.
+Workspace access checks and browser manager cleanup remain in place.
+
+Other audited queues remain uncovered by these new alerts:
+- Idea Lab and suggestion lifecycle review is administrator-managed.
+- Media uploads use independent administrator review.
+- Course submissions use independent administrator review.
+- Member reports, content concerns and moderation appeals have existing
+  authorized review queues and member-facing status. No new reviewer alerts
+  were added for those queues in this project-scoped pass.
+No functioning marketplace/community-game submission approval flow was found
+in this scope. No placeholder workflow was introduced. Approval/rejection
+result notifications are not expanded beyond the requested team events.
+
+Verification passed:
+- node tests/project-actions.mjs — founder/admin proposal and launch review,
+  project-lead application/task review, invitations, joins, assignment and
+  reassignment, retry deduplication, removal, flags and nonmember/teen exclusion.
+- node tests/collab.mjs — existing collaboration and proposal alert regression.
+- BS_ACTIONS_ONLY=1 node tests/browser.cjs — sidebar and mobile Community
+  access, Board/Discussions links, task bell link and nonmember exclusion at
+  desktop and phone widths, using local SQL and authenticated account fixtures.
+- Module syntax and git diff --check.
+No real-member, hosted Realtime or device test. No live DB or site changes.
+
+Before a future approved release, apply the new additive migration to staging
+then serve dashboard.js/html/css, collaboration.js, community.js/html and
+navigation.js together. Rollback can restore proposal_notices and alert_reviewers
+from 202612210004, remove only the new team/task triggers, and restore the prior
+runtime files. Preserve the extended inbox records and columns.

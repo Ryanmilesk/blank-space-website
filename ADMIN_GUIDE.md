@@ -121,3 +121,11 @@ Open Account → Control Centre, or Settings → Control Centre. Role checks rem
 on the existing backend. Artwork uploads remain in centre.html and the existing
 department appearance tools. Notifications contains mentions. Feedback and
 safety are linked from Settings. Existing direct administration links still work.
+
+### Project actions · local follow-up
+My Projects contains only joined workspaces, with Board and Discussions links.
+Community's mobile overview also links to My Projects. Discovery remains under
+Create. The bell now links pending project reviews to their responsible
+founder/admin or project lead, and notifies members about invitations, team
+joins and task changes. Opening a link rechecks current access. No private
+workspace access is granted by receiving an invitation or notification.
