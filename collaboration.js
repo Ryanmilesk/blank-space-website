@@ -13,12 +13,13 @@ const starter=()=>details('First time here?',
 
 export async function projectHome({call}) {
  const data=await call('collab','directory');
- if(data.restricted)return starter();
+ if(data.restricted)return null;
  const current=data.projects.filter(r=>['Joined','Invited','Applied'].includes(r.status)&&!['Archived','Declined'].includes(r.phase));
+ if(!current.length)return null;
  return card(line(h('Your projects'),link('Find a team','#workspaces')),
   ...current.slice(0,4).map(r=>line(stack(label(r.status==='Joined'?r.job:r.status),txt(r.name)),
    pill(r.phase),r.pending&&pill(r.pending+' open tasks'),link('View','#workspaces/'+r.id))),
-  !current.length&&txt('Start small. Explore open teams or share an idea for the community’s first browser game.'),starter());
+  !current.length&&txt('No active projects.'));
 }
 
 // Only the active view polls. A stale request must never change a different page.

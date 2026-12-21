@@ -356,23 +356,23 @@ function rankPanel() {
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
   if (available('workspaces')) {
-    try { result.prepend(await (await import('./collaboration.js?v=sync1')).projectHome(context())); }
+    try { const projects=await (await import('./collaboration.js?v=first-review1')).projectHome(context()); if(projects)result.prepend(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
-  if (state.preferences.tutorial < 5)
-    result.append(
-      card(
-        line(
-          stack(
-            h('Welcome to blank.space'),
-            txt('Meet people, build something or play. Choose where to start.'),
-          ),
-          link('Start tour →', '#tutorial', 'btn primary'),
-        ),
-      ),
-    );
+  if (state.preferences.tutorial < 5) {
+    const space=state.member.primary_space;
+    const first=available('learning')&&state.courses.filter(c=>c.department===space&&c.difficulty==='Beginner'&&!c.certificate)
+      .sort((a,b)=>a.sequence-b.sequence)[0];
+    const activity=first?link('Try '+first.title,'#learning','btn primary'):
+      state.features.chat?link('Introduce yourself in '+space,'community.html#'+spaces[space],'btn primary'):
+      available('idea')?link('Share your first idea','#idea','btn primary'):jump('departments');
+    if(first)activity.onclick=()=>{focusId=first.id};
+    result.append(card(h('Start your first activity'),
+      txt(first?'Start with a beginner exercise for '+space+'.':'Share what you would like to learn or build in '+space+'.'),
+      cluster(activity,link('Start tour →','#tutorial'))));
+  }
   const rank=rankPanel();rank.classList.add('compact-rank');
-  result.append(homeDisclosure('Your rank & daily rewards',rank,daily()),guide());
+  result.append(homeDisclosure('Your rank & daily rewards',rank,daily()));
   if (state.features.missions) {
     const campaigns = await call('campaign', 'list');
     if (campaigns.some((c) => c.seasonal) && !document.documentElement.classList.contains('lite')) {
@@ -1456,7 +1456,8 @@ function alerts() {
     state.preferences.alerts
       ? btn('Mark all as read', () => act('seen', {}, 'Notifications read'))
       : jump('settings'),
-    ...state.notices.map((n) => card(h(n.message), txt(when(n.stamp)), n.tag && jump('mentions'))),
+    ...state.notices.map((n) => card(h(n.message), txt(when(n.stamp)), n.tag && jump('mentions'),
+      /^#workspaces\/[a-f0-9-]{36}$/.test(n.href||'')&&link('Review proposal',n.href))),
     !state.notices.length && txt('No notifications.'),
   );
 }
@@ -1513,8 +1514,8 @@ function communityHub(){
 }
 const views = {
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=sync1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=sync1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=first-review1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=first-review1')).feed(context()),
   home,
   explore,
   departments,
@@ -1590,7 +1591,11 @@ async function render() {
   loading.setAttribute('role', 'status');
   main.append(loading);
   try {
-    if (state?.features.mentions && ['mentions', 'alerts'].includes(page)) {
+    if(state && page==='alerts'){
+      await refresh();
+      if(ticket!==revision)return;
+    }
+    if (state?.features.mentions && page==='mentions') {
       const [, rarities] = await Promise.all([
         updateMentions(state),
         state.features.shop || state.role === 'founder' ? call('collection', 'rarities') : {},
