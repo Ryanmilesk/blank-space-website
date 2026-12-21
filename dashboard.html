@@ -8,23 +8,24 @@
     <link rel="icon" href="images/favicon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="tokens.css?v=duel1" />
-    <link rel="stylesheet" href="dashboard.css?v=teams1" />
+    <link rel="stylesheet" href="dashboard.css?v=simple1" />
     <link rel="stylesheet" href="profile-cosmetics.css" />
     <script defer src="preferences.js?v=duel1"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="supabase-config.js"></script>
     <script defer src="mentions.js"></script><script defer src="artwork.js"></script>
-    <script type="module" src="dashboard.js?v=sync1"></script>
+    <script type="module" src="dashboard.js?v=simple1"></script>
     <link rel="stylesheet" href="mentions.css">
     <link rel="stylesheet" href="loading.css">
   <script defer src="feedback.js"></script>
-</head>
+<link rel="stylesheet" href="navigation.css"></head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <aside id="rail">
       <a class="wordmark" href="index.html"
         ><img src="images/favicon.svg" width="30" height="30" alt="" />blank.space</a
       >
+      <button id="rail-collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true">Collapse sidebar</button>
       <nav id="navigation" aria-label="Member navigation"></nav>
       <div id="identity"></div>
     </aside>
@@ -37,7 +38,7 @@
           <input
             aria-label="Search members, courses, projects and ideas"
             type="search"
-            placeholder="Search blank.space"
+            placeholder="Search blank.space · Ctrl K"
             maxlength="64"
           /><button aria-label="Search" disabled>↵</button>
         </form>
@@ -52,5 +53,6 @@
       <div></div>
       <form method="dialog"><button>Close</button></form>
     </dialog>
+  <nav id="mobile-destinations" class="mobile-destinations" aria-label="Mobile navigation"></nav>
   </body>
 </html>

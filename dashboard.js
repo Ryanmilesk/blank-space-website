@@ -1,3 +1,4 @@
+import {primary,groups,sectionOf,mobile,navLink} from './navigation.js';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {
@@ -31,7 +32,9 @@ import { classroom, chooseSubject } from './learning.js?v=teams1';
 const { appearance } = window;
 const pages = {
   home: 'Home',
-  explore: 'Explore',
+  community_hub:'Community',
+  create:'Create',
+  explore: 'People & interests',
   departments: 'Departments',
   learning: 'Learning',
   community: 'Community',
@@ -57,12 +60,6 @@ const pages = {
   admin: 'Control Centre',
   search: 'Search',
 };
-const sections = [
-  ['Discover', 'home', 'explore', 'activity_feed', 'workspaces', 'departments', 'learning'],
-  ['Together', 'community', 'voice', 'mentions', 'idea', 'project', 'event', 'suggestion'],
-  ['Collection', 'play', 'shop', 'inventory', 'rankings', 'radio'],
-  ['Account', 'announcement', 'settings', 'safety', 'admin'],
-];
 const gate = { inventory: 'shop', community: 'chat' };
 let voice;
 const spaces = Object.assign(Object.create(null), {
@@ -115,6 +112,10 @@ const custom = (slot, size = 70) => (art.has(slot) ? image(art.get(slot), size) 
 const rankArt = (rank) => art.get(rank.slot) || 'images/ranks/' + rank.slot + '.svg';
 const rewards = () => state.rewards;
 let livePage;
+const homeDetails=new Set();
+function homeDisclosure(name,...content){
+ const panel=details(name,...content);panel.dataset.homePanel=name;panel.open=homeDetails.has(name);return panel;
+}
 async function request(task) {
   const { data, error } = await task;
   if (error) {
@@ -193,7 +194,14 @@ async function change(name, action, p, message) {
   await render();
 }
 const act = (action, p, message) => change('action', action, p, message);
+$('#rail-collapse').onclick=()=>{
+ const compact=document.body.classList.toggle('compact-rail');
+ $('#rail-collapse').setAttribute('aria-expanded',String(!compact));
+ $('#rail-collapse').setAttribute('aria-label',compact?'Expand sidebar':'Collapse sidebar');
+};
 function toggleMenu(open) {
+ if(open&&matchMedia('(max-width:860px)').matches)document.querySelector('.account-tools')?.setAttribute('open','');
+
   rail.classList.toggle('open', open);
   menu.setAttribute('aria-expanded', String(open));
   if (open) rail.querySelector('a').focus();
@@ -203,6 +211,8 @@ document.addEventListener('click', (e) => {
   if ((!rail.contains(e.target) && !menu.contains(e.target)) || e.target.closest('a')) toggleMenu(false);
 });
 document.addEventListener('keydown', (e) => {
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.querySelector('input').focus()}
+
   if (e.key === 'Escape' && rail.classList.contains('open')) {
     toggleMenu(false);
     menu.focus();
@@ -221,16 +231,20 @@ document.addEventListener('keydown', (e) => {
 const founderShopping = () => state.role === 'founder' && state.features.founder_perks && state.features.shop;
 function navigation() {
   nav.replaceChildren();
-  for (const [title, ...keys] of sections) {
-    const items = keys.filter(available);
-    if (items.length) nav.append(el('small', title));
-    for (const key of items) {
-      const a = link(pages[key], route(key), '');
-      a.prepend(icon(key));
-      if (page === key) a.setAttribute('aria-current', 'page');
-      nav.append(a);
-    }
+  const current=sectionOf(page);
+  for(const [key,title,glyph] of primary){
+    const a=navLink(key,title,glyph);
+    if(key===current)a.setAttribute('aria-current','page');
+    nav.append(a);
   }
+  const tools=details('Account',profile(),jump('settings'),jump('alerts'),jump('safety'),state.role&&jump('admin'));
+  tools.className='account-tools';nav.append(tools);
+  const bottom=$('#mobile-destinations');
+  bottom.replaceChildren(...mobile.map(([key,title,glyph])=>{
+    const a=navLink(key,title==='blank.play'?'Play':title,glyph);
+    if(key===current)a.setAttribute('aria-current','page');
+    return a;
+  }));
   document.querySelector('#talia-launch')?.remove();
   if(state.adult && state.features.talia){
     const trigger=btn('✦ TALIA',async()=> (await import('./talia.js')).assistant(db));
@@ -256,7 +270,7 @@ function navigation() {
     state.equipped.find((i) => i.slot === 'name'),
   );
   $('#identity').replaceChildren(identity);
-  const balance = link(founderShopping() ? '∞' : state.wallet.balance.toLocaleString(), '#wallet');
+  const balance = link(founderShopping() ? '∞' : state.wallet.balance.toLocaleString(), '#shop');
   balance.prepend(image(art.get('bits') || 'images/favicon.svg', 19));
   balance.title = founderShopping() ? 'Unlimited founder shopping · ' + state.wallet.balance + ' Bits in wallet' : state.wallet.balance + ' Bits';
   balance.setAttribute('aria-label', balance.title);
@@ -348,13 +362,14 @@ async function home() {
         line(
           stack(
             h('Welcome to blank.space'),
-            txt('Take the five-step tour for ' + rewards().tutorial + ' Bits.'),
+            txt('Meet people, build something or play. Choose where to start.'),
           ),
           link('Start tour →', '#tutorial', 'btn primary'),
         ),
       ),
     );
-  result.append(group('split', rankPanel(), daily()));
+  const rank=rankPanel();rank.classList.add('compact-rank');
+  result.append(homeDisclosure('Your rank & daily rewards',rank,daily()),guide());
   if (state.features.missions) {
     const campaigns = await call('campaign', 'list');
     if (campaigns.some((c) => c.seasonal) && !document.documentElement.classList.contains('lite')) {
@@ -363,7 +378,7 @@ async function home() {
     }
     if (campaigns.length) {
       const section = grid();
-      result.append(section);
+      result.append(homeDisclosure('Community challenges',section));
       for (const c of campaigns) {
         const panel = card(
           c.seasonal && custom('season', 98),
@@ -397,41 +412,26 @@ async function home() {
   const upcoming = events
     .filter((e) => new Date(e.starts_at) > new Date())
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
-  const picked = state.shop.find((i) => i.available && !i.serial);
-  result.append(
-    grid(
-      card(
-        label('Your Spaces'),
-        h(state.member.primary_space),
-        cluster(...state.member.spaces.map((s) => spaceLink(s))),
-      ),
-      available('event') &&
-        card(
-          label('Next event'),
-          h(upcoming?.title || 'No upcoming events'),
-          upcoming && txt(when(upcoming.starts_at)),
-          jump('event'),
-        ),
-      available('announcement') &&
-        card(
-          label('Latest announcement'),
-          h(news[0]?.title || 'No announcements yet'),
-          news[0] && txt(news[0].body.slice(0, 140)),
-          jump('announcement'),
-        ),
-      available('learning') &&
-        card(
-          label('Learning'),
-          h(state.courses.filter((c) => c.certificate).length + ' of ' + state.courses.length + ' lessons'),
-          jump('learning'),
-        ),
-      picked && card(label('This week in the shop'), h(picked.label), founderShopping() ? pill('Free for founder') : bits(picked.price), jump('shop')),
-      card(
-        label('Explore'),
-        cluster(...['idea', 'play', 'community', 'mentions', 'radio', 'project'].filter(available).map(jump)),
-      ),
-    ),
-  );
+  result.append(grid(
+    card(label('Your Spaces'),h(state.member.primary_space),cluster(...state.member.spaces.map(spaceLink)),jump('community_hub')),
+    state.features.voice_rooms&&card(h('Talk together'),txt('Browse rooms using the speaker menu beside your profile.'),jump('community_hub')),
+    news[0]&&card(label('Latest announcement'),h(news[0].title),txt(news[0].body.slice(0,140)),jump('announcement')),
+    upcoming&&card(label('Next event'),h(upcoming.title),txt(when(upcoming.starts_at)),jump('event'))));
+  if(available('activity_feed')){
+    const updates=await rpc('activity_feed',{topic_filter:state.member.primary_space,before_time:null,before_id:null}).catch(()=>[]);
+    result.append(card(h('Happening now'),...updates.slice(0,3).map(r=>stack(label(r.topic),txt(r.title||r.body.slice(0,100)))),
+     !updates.length&&txt('No recent updates in your primary Space.'),jump('activity_feed')));
+  }
+  if(state.features.voice_rooms){
+    const live=card(h('Live voice rooms'));
+    try{
+      const rooms=await call('lounge','list');
+      live.append(...rooms.filter(r=>r.count>0).slice(0,3).map(r=>line(txt(r.title),pill(r.count+'/'+r.capacity))),
+        btn('Browse voice rooms',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice menu is loading. Try again shortly.')}));
+      if(!rooms.some(r=>r.count>0))live.append(txt('No rooms are occupied right now.'));
+    }catch{live.append(txt('Voice rooms are unavailable for this account.'))}
+    result.append(live);
+  }
   return result;
 }
 function spaceLink(s) {
@@ -466,11 +466,9 @@ async function explore() {
   const culture = state.features.shop_collections && state.features.culture_shop ? await call('culture', 'get') : null;
   return stack(
     culture && interestPanel(culture, change, state.spaces, state.features.chat, id => { focusId = id; }),
-    grid(
-    ...Object.entries(pages)
-      .filter(([k]) => !['home', 'search', 'explore'].includes(k) && available(k))
-      .map(([k]) => card(jump(k))),
-    ),
+    card(h('Find people'),txt('Search for members or browse the community directory.'),link('Member directory','community.html#members'),
+     form([field('people','Member name')],'Find members',p=>{query=p.people;location.hash='search'})),
+    card(h('Choose your Spaces'),txt('Interests help you find discussions you enjoy.'),jump('departments')),
   );
 }
 function tutorial() {
@@ -1270,6 +1268,7 @@ async function settings() {
   );
   prefs.elements.ranking.disabled = !state.adult;
   return stack(
+    cluster(available('suggestion')&&jump('suggestion'),jump('safety'),jump('tutorial'),state.role&&jump('admin')),
     grid(
       card(
         h('Appearance'),
@@ -1458,6 +1457,9 @@ async function memberProfile(subject) {
 }
 async function results() {
   if (!query) return txt('Enter two or more characters in the search bar.');
+  const shortcuts=Object.entries(pages).filter(([key,title])=>available(key)&&(title+' '+({learning:'resources tutorials courses',create:'build collaboration',workspaces:'teams projects',settings:'preferences feedback',alerts:'notifications mentions',play:'games entertainment music',shop:'cosmetics collections'}[key]||'')).toLowerCase().includes(query.toLowerCase())).map(([key,title])=>link(title,route(key)));
+  if(state.features.chat)shortcuts.push(...state.spaces.filter(d=>(d.name+' '+d.intro).toLowerCase().includes(query.toLowerCase())).map(d=>link(d.name,'community.html#'+d.slug)));
+  if(available('play')&&['chess','word','snake','knockout','sudoku','pairs','colour','emoji','truth','impostor'].some(g=>query.toLowerCase().includes(g)))shortcuts.push(link('Find this game in blank.play','#play'));
   const rows = await rpc('lookup', { term: query }),
     filter = field('type', 'Filter', ['All', 'member', 'course', 'project', 'idea', 'suggestion']),
     list = stack();
@@ -1483,7 +1485,7 @@ async function results() {
   }
   filter.onchange = draw;
   draw();
-  return stack(line(h('Results for “' + query + '”'), filter), list);
+  return stack(cluster(...shortcuts),line(h('Results for “' + query + '”'), filter), list);
 }
 async function radio() {
   const tracks = await rpc('radio');
@@ -1515,6 +1517,7 @@ async function radio() {
 }
 function alerts() {
   return stack(
+    state.features.mentions&&jump('mentions'),
     state.preferences.alerts
       ? btn('Mark all as read', () => act('seen', {}, 'Notifications read'))
       : jump('settings'),
@@ -1540,7 +1543,41 @@ function context() {
     },
   };
 }
+function sectionTabs(){
+ const section=sectionOf(page);
+ if(!section)return null;
+ const tabs=el('nav','','section-tabs');tabs.setAttribute('aria-label',pages[section]+' sections');
+ const labels={community_hub:'Overview',create:'Discover',workspaces:'Project teams',project:'Showcases',learning:'Resources',explore:'Find people',wallet:'Rewards',home:'Overview'};
+ for(const key of groups[section].filter(available)){
+  const a=link(labels[key]||pages[key],route(key),'');
+  if(page===key)a.setAttribute('aria-current','page');
+  tabs.append(a);
+ }
+ return tabs;
+}
+function guide(){
+ return details('New here? Start with one thing',
+  grid(card(h('Meet people'),txt('Choose a Space and join a discussion.'),jump('departments')),
+   card(h('Build something'),txt('Share an idea or find a team that welcomes beginners.'),jump('create')),
+   card(h('Have fun'),txt('Play a game or listen together.'),jump('play'))));
+}
+function createHub(){
+ return stack(txt('Find teammates, share ideas and build at your own pace.'),guide(),
+  grid(...[['workspaces','Find a team','Browse recruiting projects and open your private workspace.'],
+   ['idea','Share an idea','Describe something you would like to make.'],
+   ['learning','Learn together','Find practical resources and exercises.'],
+   ['project','Explore showcases','See work shared by the community.']].filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))));
+}
+function communityHub(){
+ return stack(txt('Find your people and catch up with your Spaces.'),
+  state.features.chat&&card(h('Discussions'),cluster(...state.member.spaces.map(spaceLink)),jump('community')),
+  grid(...[['activity_feed','Catch up','See recent ideas, projects and announcements.'],['departments','Find a Space','Discover departments that match your interests.'],['event','Get together','Find upcoming events.'],['explore','Find people','Discover members through their shared interests.']]
+   .filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))),
+  state.features.voice_rooms&&card(h('Voice rooms'),txt('Open the speaker menu beside your profile to browse rooms or return to your call.'),btn('Open voice menu',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice rooms are still loading. Try again shortly.')})),
+  cluster(available('suggestion')&&jump('suggestion'),jump('settings')));
+}
 const views = {
+  create:createHub,community_hub:communityHub,
   workspaces: async () => (await import('./collaboration.js?v=sync1')).directory(context(),location.hash.split('/')[1]),
   activity_feed: async () => (await import('./collaboration.js?v=sync1')).feed(context()),
   home,
@@ -1583,6 +1620,9 @@ function watchCampaigns() {
   };
 }
 async function render() {
+  for(const d of main.querySelectorAll('details[data-home-panel]')){
+    if(d.open)homeDetails.add(d.dataset.homePanel);else homeDetails.delete(d.dataset.homePanel);
+  }
   const ticket = ++revision;
   dispose();
   dispose = () => {};
@@ -1609,6 +1649,7 @@ async function render() {
         : 'blank.space / ' + pages[page],
     ),
     el('h1', title),
+    state&&sectionTabs(),
   );
   const loading = el('span', 'Loading ' + pages[page] + '…', 'scene-loader');
   loading.setAttribute('role', 'status');

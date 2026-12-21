@@ -1,23 +1,123 @@
-# Manage Blank Space from a phone
+## blank.beats
 
-Sign in, finish your profile, then open Community → Moderation. Bookmark community.html#admin. The moderation board appears only for a verified active account whose ID is in the private administrator table.
+After applying the beats migration in a test environment, open **Dashboard → Administration → blank.beats** as founder. Upload a rights-cleared MP3 with its title, artist, source and permission for shared streaming. Review the audio for age suitability. In **Lo-fi Café**, add tracks, arrange their order, choose **Social music lounge** or **Music only**, enable the lounge and save. Change audio mode while the room is empty. The existing Community voice feature must be enabled. Create other lounges in this same section.
 
-## First moderator setup
-In Supabase Authentication → Users, confirm the intended operator has verified their email. Copy their user UUID. In SQL Editor run the following after replacing the placeholder and verifying the account. This role grants access to private profiles and reports.
+Use the artwork library for room icons, room banners and track covers. The registered library defaults to 64 MiB with a 20 MiB per-track limit. Check Supabase Storage usage and egress separately. Each listener streams an independent copy from the private radio bucket. Only enable tracks within the project's free allowance. If storage upload succeeds and catalogue registration fails, review the unused object in Supabase Storage before retrying.
+
+## Premium voice workspace · local release candidate
+
+After applying 202612190004_voice_workspace_assets.sql, open **My Bits → Artwork** as founder. **Voice room artwork** lists each room’s icon and banner. Upload an image, save the draft, then assign the version. **Voice participant artwork** provides the optional fallback portrait. Existing department artwork appears in the Spaces rail. The library optimizes uploads to 512×512 PNG. Keep key banner elements near the center because the call header crops the image.
+
+**Call sounds** are enabled by default after a member interacts with a call. Members can change the setting in the room’s **Audio settings** or **Dashboard → Settings**. **Sound volume** applies to both interface and call cues. These cues are synthesized locally.
+
+Dashboard routes keep the same connection when a call is minimized. Links to other blank.space documents open a separate tab so the call remains in its original tab. Closing that tab or browser or OS background suspension can end audio. The existing adult-only pilot, direct peer disclosure and room capacity limits still apply.
+
+## Voice and profile update · local candidate
+
+Keep the four-person direct audio pilot limited to eligible adults who agree to possible IP disclosure. Existing room configuration and feature gates remain in effect. Department listings marked restricted cannot be joined. Empty public rooms remain available. Do not delete a room to clear a stale seat. Check its expiry and the client connection first.
+
+In Dashboard → Settings, enable interface sounds, set Sound volume and choose Save appearance on each device. Ascending tones signal joining or unmuting, descending tones signal muting or leaving. Remote changes are coalesced and suppressed when deafened. Sounds are synthesized locally. Existing uploads, reviewed photos, inventory and audio assets remain separate. A profile save confirms only the profile fields. A reviewed image or equipped cosmetic may override the selected base portrait or cover.
+
+> **Direct voice pilot** — [Current production settings and privacy limitations](ONLINE_RELEASE.md#private-voice-pilot). The dashboard uses opt-in direct audio. Relay setup instructions apply to relay deployments.
+
+# Founder and moderation guide
+
+## Provision the founder
+Use a staging account with confirmed email, a saved profile and strong operator security. Verify its UUID in Supabase Authentication. Existing leaders retain founder rights. For an initial verified administrator only, run the following in SQL Editor after substituting their UUID.
 
 ```sql
-insert into bs_private.admins (id)
-select id from auth.users
-where id = 'REPLACE-WITH-VERIFIED-UUID'::uuid
-  and email_confirmed_at is not null
-on conflict do nothing;
+insert into bs_private.admins(id)
+select id from auth.users where id='REPLACE-WITH-VERIFIED-UUID'::uuid
+ and email_confirmed_at is not null on conflict do nothing;
 ```
 
-Reload Community. To revoke the role remove that UUID from bs_private.admins in SQL Editor. Enable MFA for the provider accounts used to manage GitHub and Supabase.
+Use the leader assignment query in CHAT-SETUP.md only after checking the operator identity. There can be only one leader. This grants extensive control. Do not assign untrusted moderators to the admins table. Protect Supabase, repository and operator accounts with MFA.
 
-## Daily tasks
-- Read each open report and its target. Remove a post to hide it. Resolve a report after reviewing it. Removed posts stay available to moderators for restoration.
-- Use the member list to suspend or restore community access. Suspension prevents community reads and writes. The account can still sign in to see its status. For an account-level ban or deletion use Supabase Auth after verifying the request.
-- Open Events or Announcements, fill in the title and message, and publish. Event times use the phone’s timezone and display in each reader’s timezone.
-- For an appeal, contact the member through the published moderator address. Avoid sharing reporter identities. Confirm identity before processing data access or deletion and retain only the records your approved policy requires.
-- Review Supabase project usage and auth delivery logs. Keep database backups private and periodically rehearse recovery. Account deletion cascades to the member’s community records; review the effects before confirming.
+## Dashboard → Control Centre
+- Founder can grant one delegated role per member, manage administrators, set reward values and ranks, schedule campaigns and items, review transactions, reverse verified participation fraud, manage radio and inspect recent logs. The leader cannot be replaced by a browser request.
+- Administrators can review member content, reports, images, cases, suspensions, suggestion statuses, course and publication submissions made directly by authorized staff, and verified competition results. General moderation is also available through Community → Moderation.
+- Moderators see private reports and relevant cases. Use a temporary 24-hour mute first when appropriate. They can remove reported discussion, idea, project or suggestion content and resolve reports. Administrators handle serious cases. The API supports mutes from 1 to 168 hours.
+- Organizers publish events. Designers can publish member announcements and projects. Instructors publish learning materials. Department leaders can publish lessons for the exact assigned department. Only administrators and the founder can publish highlights on the public landing page. Use rights-cleared text without identifying member information.
+
+## Daily operation
+Open Reports, inspect the target, record a reason and resolve the report. Under Cases and appeals, review submissions privately. Apply a separate account reinstatement or post restoration when appropriate before closing. Closing a mute ends it. The member can review decisions in Safety & appeals even if suspended. Deletion cases require an operator to handle retention and removal. Closing the request does not delete any account. Permanent account bans remain a Supabase operator action.
+
+For events, choose local publication and event times. The client converts them to UTC. Obtain an RSVP before the event starts. After the start, independently verify the result and submit the registered winner's UUID and evidence under Events. One winner per event is supported. A judge cannot award themselves. Keep the event visible until results are recorded.
+
+Publish short lessons with a plain text exercise, question and single accepted answer. Verify that the short answer is unambiguous. Check the staging preview before confirming. The assessment is a learning check, not an accredited examination.
+
+Set the reward code, amount and rank thresholds carefully. Keep thresholds in ascending order and align any matching shop minimums. Weekly A/B collections alternate on Mondays. Use opening and optional closing dates, optional supply and one of the supported finishes. Retirement preserves purchased copies. Reversals reject duplicate or overdrawn debits.
+
+## Feature controls
+Open centre.html. The feature switches require an explanation. Reload open pages to see changes. Moderator review access survives disabled boards. Disabled APIs do not recall cached copies, downloads or short-lived signed links. Inspect the most recent actions from the founder screen or use SQL Editor.
+
+```sql
+select * from bs_private.audit order by id desc limit 50;
+```
+
+An operator using SQL Editor can have a null actor. Keep operator records separately. The audit is protected from member writes, not from database owners.
+
+## Sensitive features
+- Media starts off. Before enabling, assign at least two trusted reviewers, verify a moderation and escalation process and test image withdrawal. Review Media in the Control Centre. A reviewer cannot approve their own submission.
+- Radio starts off. The founder can upload an approved MP3 up to 20 MiB, supply the title and artist, confirm rights and schedule it. Test listening in staging. Playback uses a 30-minute signed URL. The mini-player stays within dashboard navigation. The service does not provide music licensing.
+- Transfers start off. The switch alone grants no eligibility. A trusted database operator must separately review and authorize both adult accounts in bs_private.transfer_clearance. Keep the table empty until identity, fraud, age, dispute and jurisdiction controls have been reviewed. Both accounts must be discoverable, active, unmuted and have at least seven days of check-in history. The default cap is 100 Bits per direction daily, adjustable per approval. Quotes last two minutes. Reverse flows within 24 hours are rejected. There are no payments, cash conversions or withdrawals.
+
+## Expansion controls
+- **Tagging** uses the mentions and directed switches. Read MENTIONS.md before testing. Selected messages have no attachment support and require opt-in from each discoverable adult. Administrators retain read access. Community moderators can review reported content. Avoid copying any message bodies into public notes.
+- **Reports** now include categories on profile and post reports. Game, item and approved image reports have a separate queue. Review the referenced content. Take any action such as removing the image or retiring a shop item separately. Enter a response for the member and close the concern. A reporter cannot review their own concern.
+- **Department appearance** lets the founder add a Space. An assigned leader can update their Space’s public introduction and accent. The founder can set its icon in the artwork library. Reload pages after changes.
+- **Lesson proposals** require a different administrator to review the text, question and accepted answer. Approval publishes the lesson immediately. Send feedback on either outcome. Use **Organize learning paths** to set the path, order, language and difficulty.
+- **Create a milestone** sets the verified activity, target, bonus and optional dates. An empty start uses the creation time. Existing qualifying activity only counts if it falls within the period. Daily challenges allow three attempts. Use the reward editor to change daily values.
+- **Seasonal missions** use the existing seasonal checkbox and date range. Members see the special card while eligible. The dashboard removes expired cards on a timer or when the tab returns. Reload to see newly published campaigns. This changes dashboard decoration only.
+- **Shop editor** supports category and individual artwork, rarity names and colors, price and minimum level edits. Supply locks at the first sale. Retire an item to stop future purchases. A portrait or banner takes visual priority on the profile. Unequip it to show the underlying profile choice.
+
+## Founder shop access and gifts
+
+The verified leader sees ∞ in the dashboard when both shop and founder_perks are enabled. In Bits Shop choose Preview and Claim for free. The founder can collect any available cosmetic regardless of price or level. Limited supply is consumed once. No Bits change hands. Open My Bits to see the actual finite wallet and earned rank.
+
+In Control Centre open Give Bits, select the member, enter 1–1,000 whole Bits, review the @username and amount, then choose Send gift. Gifts are final. A recipient must be an active, verified, discoverable adult with no block in either direction. Legacy accounts without an age declaration are ineligible. The limit is 5,000 Bits per UTC day with a five-second interval. If the connection fails check Recent transactions or Administrative history before starting a new gift.
+
+The founder_gifts switch is independent from member transfers. Gifts are credited as non-qualifying incoming Bits with the reason Founder gift and a founder/ reference. They do not count toward rank. The founder’s own balance stays unchanged. Each gift and free claim is audited. Disable either privilege in the feature controls at centre.html. No username in application code grants access.
+
+## Manage shop collections
+
+After the local shop migration, open **Control Centre → Shop collections**. Enter a name and optional description, then create the draft with visibility unchecked. Use **Assign item** to place each existing cosmetic in the collection. An item belongs to one collection at a time. Choose **No collection** to remove the grouping while preserving the item and its owners. The first available banner supplies the cover, followed by an available portrait. The artwork library assigns both through the original individual item slots.
+
+When ready, open the collection and check the visibility box. Members can browse scheduled items during their normal shop windows. An existing owner can filter their inventory by the published collection after an item rotates out. Unchecking visibility hides the grouping while item availability and ownership continue under the existing shop rules. The feature flag `shop_collections` disables the collection API. Entries are audited. Bundles and collection completion rewards are pending.
+
+## Manage popular-culture collections
+
+In **Control Centre → Shop collections**, create a draft. Under **Manage interest topics**, enter a unique lowercase key, member-facing name and a group. Optionally choose a Space and one shared post to recommend. Disable an old topic to remove it from member choices. Under **Collection style, voting and rights**, choose relevant topics, an accent and whether voting is open. Votes are available while the collection is a draft and close when it is published.
+
+Use **Collection artwork** in the founder library to upload and assign each preview. The banner slot supplies the cover when assigned. All eight slots have a still preview and keep the normal artwork version history. Existing product artwork and equipment remain managed through individual item slots. For licensed art, store a private permission reference and the expiry date before assigning or publishing items. Licensing checks run on existing purchases and founder claims. Confirm the permission covers continued use for existing owners before release. Keep supporting evidence in private records.
+
+Members edit their private choices in **Explore → Your interests**. Recommendations start off. When enabled, the shop uses matching collection topics and Explore can show associated Space channels and visible shared posts. Disable the culture shop feature to remove the controls and gallery access. License expiry remains enforced in shop availability.
+
+## Review and replace the generated collection artwork
+
+The isolated artwork review imports the 12 collections and their item listings from catalogue.json in the artwork ZIP. The listed starter prices and rarities are editable. The review uses test membership and inventory.
+
+1. Open **Control Centre → Shop editor** to find a listing and edit its price or description. The rarity controls and original purchase, stock and ownership rules still apply.
+2. In the founder library, search for the collection or item name. Assign the collection version to update the collection gallery and the individual item version to update its product and equipped preview.
+3. Open the item preview and fitting room to check the result before applying an appearance change. The artwork library accepts the 512 × 512 PNGs. The widescreen banners and animated WebP loops are masters for future editing.
+4. A profile sticker is displayed as profile art in this build. Effects use the PNG with gentle motion that respects reduced-motion and lightweight settings.
+
+This review uses migration `202612180011_cosmetic_art_items.sql` locally. The artwork importer uses only the disposable review database. Production publication needs a separate release and inventory plan.
+
+## Voice management
+
+The founder can review the feature switch, accepted call counts, reservation warning threshold and limits under **Control Centre → Voice management**. Set both concurrent and daily call limits to zero to block new calls. Turning off `voice_private` stops authorization checks for new calls and signals and causes the dashboard to close current media after its next failed authorization poll. An operator can revoke the isolated TURN key if immediate provider-level containment is needed.
+
+Administrators can review private voice reports, apply one-hour to seven-day temporary restrictions and resolve reports. The prune action deletes history older than seven days while retaining cases with open reports. Admins can create, update and archive room drafts with public, department or invitation-only access and capacity up to eight. Those drafts do not accept participants.
+
+Adults can opt in under **Voice**, call from eligible member profiles, accept or decline, and choose when to connect their microphone. An accepted call has a five-minute initial limit. The panel stays available during dashboard navigation. It closes when the dashboard page is left. Voice usage, room appearances and group or community joining depend on later staging and infrastructure steps.
+
+## Community voice rooms
+
+Under Voice management, set a room to Public or archive it to withdraw it. The pilot admits up to four people, even when a larger future capacity is configured. Enable both chat and voice_rooms in the feature controls. Department and invitation rooms remain drafts. Members can report a participant from their room to the Community report queue. A temporary mute or voice restriction ends access at the next membership check.
+
+### Navigation update awaiting publication
+Open Account → Control Centre, or Settings → Control Centre. Role checks remain
+on the existing backend. Artwork uploads remain in centre.html and the existing
+department appearance tools. Notifications contains mentions. Feedback and
+safety are linked from Settings. Existing direct administration links still work.

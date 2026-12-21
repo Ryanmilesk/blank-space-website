@@ -773,3 +773,37 @@ html[data-mode='dark'] main article:not(.feature) {border-color:#2d3038}
 .dept-banner{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:.8rem}
 #talia-launch{position:fixed;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom));z-index:3;border-radius:2rem;box-shadow:0 4px 20px #0003}
 #shell:has(#talia-launch) main{padding-bottom:10rem}
+
+/* Five destinations, with contextual tools kept beside their section. */
+#navigation{flex:1;overflow:visible}
+.account-tools{margin-top:1rem;border:0;padding:0}
+.account-tools>summary{padding:.7rem .85rem;font-size:.9rem;color:var(--dim)}
+#rail-collapse{margin:auto 1rem .6rem;min-height:38px}
+#rail:has(.account-tools[open]) #navigation{overflow:auto}
+body.compact-rail #rail{width:5rem}
+body.compact-rail #shell{margin-left:5rem}
+body.compact-rail .wordmark{font-size:0;padding:1.3rem}
+body.compact-rail #navigation{padding:0 .5rem}
+body.compact-rail #navigation>a{justify-content:center;padding:.8rem}
+body.compact-rail #navigation>a span,body.compact-rail .account-tools{display:none}
+body.compact-rail #identity a{font-size:0;padding:.4rem}
+body.compact-rail #rail-collapse{margin:.5rem;font-size:0}
+body.compact-rail #rail-collapse:before{content:'»';font-size:1.2rem}
+.compact-rank.feature{min-height:0;padding:1rem;gap:1rem}
+.compact-rank.feature h2{font-size:1.7rem;margin:.3rem 0}
+.compact-rank.feature img{width:90px;height:90px}
+.compact-rank.feature .rank-visual{max-width:100px}
+@media(max-width:860px){
+ body.compact-rail #shell{margin:0}
+ #rail,#rail.open,body.compact-rail #rail{width:min(85%,18rem)}
+ #rail.open{bottom:calc(75px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax #0009}
+ #rail-collapse{display:none}
+ #navigation>a{display:none}
+ #navigation .account-tools{display:block}
+ .account-tools{margin-top:0}
+ #rail .wordmark{font-size:1.2rem}
+ body.compact-rail #identity a{font-size:.9rem}
+ #status,#player{bottom:calc(75px + env(safe-area-inset-bottom))}
+ #talia-launch{bottom:calc(155px + env(safe-area-inset-bottom))}
+ .voice-quick .voice-popover{max-height:calc(100dvh - 180px)}
+}
