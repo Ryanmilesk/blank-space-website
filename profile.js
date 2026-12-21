@@ -219,8 +219,9 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
         const title=data.shop?.find(i=>i.equipped&&i.slot==='title');
         const border=data.shop?.find(i=>i.equipped&&i.slot==='border');
         const badge=data.shop?.find(i=>i.equipped&&i.slot==='badge');
-        const rank=data.ranks.filter(r=>r.level<=1+Math.floor(data.wallet.earned/100)).at(-1);
-        document.querySelector('#profile-title').textContent=[rank.label,title?.label,badge?.label].filter(Boolean).join(' · ');
+        const founderRank=data.role==='founder' && data.features?.founder_perks && data.ranks.find(r=>r.slot==='infinite');
+        const rank=founderRank || data.ranks.filter(r=>r.level<=1+Math.floor(data.wallet.earned/100)).at(-1);
+        document.querySelector('#profile-title').textContent=[...new Set([rank?.label,title?.label,badge?.label].filter(Boolean))].join(' · ');
         if(border)portrait.style.borderColor=({ice:'#a7e7fa',orchid:'#d7bfff',ember:'#ffb68e',silver:'#e8ecf4'})[border.design];
         document.querySelector('#visible').disabled=data.teen===true;
       }

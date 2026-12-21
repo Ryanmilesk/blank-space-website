@@ -165,7 +165,7 @@ async function refresh(message) {
   const theme = state.equipped.find((i) => i.slot === 'theme');
   if (theme) document.documentElement.dataset.mode = theme.design;
   const current = rankOf(state);
-  if (last && current.level > last.level)
+  if (last && current.level > last.level && !(state.role === 'founder' && state.features.founder_perks))
     modal(image(rankArt(current), 150), h(current.label), txt(current.perk));
   const unlocked = Object.keys(state.awards).filter((k) => achievements[k] && !previous?.awards[k]);
   if (message || (previous && unlocked.length)) {
@@ -311,15 +311,17 @@ function daily() {
   return c;
 }
 function rankPanel() {
-  const r = rankOf(state),
+  const founderRank = state.role === 'founder' && state.features.founder_perks &&
+    state.ranks.find(rank => rank.slot === 'infinite');
+  const r = founderRank || rankOf(state),
     earned = state.wallet.earned,
     level = 1 + Math.floor(earned / 100);
   const panel = card(
-    label('Level ' + level + '  /  ' + r.perk),
+    label(founderRank ? 'Founder level ∞' : 'Level ' + level + '  /  ' + r.perk),
     h(r.label),
-    txt(earned + ' qualifying Bits'),
-    progress(earned % 100, 100, 'Level progress'),
-    link(100 - (earned % 100) + ' Bits to level ' + (level + 1), '#wallet'),
+    founderRank ? txt(r.perk) : txt(earned + ' qualifying Bits'),
+    !founderRank && progress(earned % 100, 100, 'Level progress'),
+    link(founderRank ? 'View Bits wallet' : 100 - (earned % 100) + ' Bits to level ' + (level + 1), '#wallet'),
     image(rankArt(r), 320),
   );
   panel.className = 'feature';
