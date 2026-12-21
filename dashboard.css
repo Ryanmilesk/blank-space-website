@@ -816,3 +816,7 @@ body.compact-rail .my-projects-menu{display:none}
 
 #rail:has(.my-projects-menu[open]) #navigation{overflow:auto}
 .my-projects-menu[open]{max-height:40dvh;overflow:auto}
+
+@media(max-width:860px){
+ #voice-panel{bottom:calc(78px + env(safe-area-inset-bottom));max-height:calc(100dvh - 160px)}
+}

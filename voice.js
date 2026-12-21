@@ -55,6 +55,7 @@ export function voiceController({ db, call, root, direct = false }) {
   const disclosure = 'Direct calls can reveal your IP address and approximate location to the other person. Only connect with someone you trust.';
   const pane = card();
   pane.className = 'voice-pane';
+  pane.hidden = true;
   const media = el('audio');
   media.autoplay = true;
   media.playsInline = true;

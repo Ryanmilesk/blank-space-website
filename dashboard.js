@@ -1689,7 +1689,7 @@ async function start() {
       if (event.key==='bs-profile-change') refresh().catch(()=>notify('Refresh to see profile changes.'));
     });
     if (state.adult && state.features.voice_private) {
-      const {voiceController}=await import('./voice.js?v=call-recovery1');
+      const {voiceController}=await import('./voice.js?v=empty-pane1');
       voice=voiceController({db,call,root:$('#voice-panel'),user,direct:true});
     }
     art = await loadArtwork(db, [
