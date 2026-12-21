@@ -238,7 +238,10 @@ function navigation() {
     nav.append(a);
   }
   const tools=details('Account',profile(),jump('settings'),jump('alerts'),jump('safety'),state.role&&jump('admin'));
+  const install=el('button','Install blank.space');install.type='button';install.id='install-app';
+  tools.append(install);
   tools.className='account-tools';nav.append(tools);
+  document.dispatchEvent(new Event('install-controls'));
   const bottom=$('#mobile-destinations');
   bottom.replaceChildren(...mobile.map(([key,title,glyph])=>{
     const a=navLink(key,title==='blank.play'?'Play':title,glyph);

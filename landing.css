@@ -45,6 +45,7 @@
   gap: clamp(0.4rem, 2vw, 2.25rem);
 }
 .landing nav a,
+.landing nav #install-app,
 .landing .mobile-nav,
 .landing .theme-toggle,
 .landing .motion-toggle,
@@ -64,6 +65,7 @@
   gap: 0.75rem;
 }
 .landing nav a:hover,
+.landing nav #install-app:hover,
 .hero-controls a:hover,
 .landing .browse:hover,
 .landing .motion-toggle:hover {
@@ -338,3 +340,5 @@
 .guest-group audio {width:100%;margin:.5rem 0}
 .guest-dialog {margin:auto;width:min(90vw,30rem);padding:1.25rem;border:1px solid #646874;border-radius:14px;background:#191b23;color:#f5f6fa}
 .guest-dialog::backdrop {background:#0009}
+
+.landing nav #install-app{font-family:Arial,Helvetica,sans-serif;line-height:1.2;border-radius:50px}
