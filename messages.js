@@ -13,13 +13,20 @@ export async function messageAction({call},member){
 export async function messages(ctx){
  const {call,render,state}=ctx;
  const box=stack(),data=await call('dm','inbox');
- const act=async(action,p={})=>{const result=await call('dm',action,p);notify('Messages updated');await render();return result};
+ // This per-account browser marker only controls disclosure presentation, never permission.
+ const privacyKey=state.member?.id?'bs-dm-disclosure:'+state.member.id:null;
+ const remember=()=>{try{if(privacyKey)localStorage.setItem(privacyKey,'1')}catch{}};
+ let acknowledged=data.enabled||data.threads.length>0;
+ try{acknowledged||=!!privacyKey&&localStorage.getItem(privacyKey)==='1'}catch{}
+ if(acknowledged)remember();
+ const act=async(action,p={})=>{const result=await call('dm',action,p);if(action==='preferences'&&p.acknowledged)remember();notify('Messages updated');await render();return result};
  const note=txt(disclosure);note.className='dm-disclosure';
- box.append(note,txt('Opting in lets members find discoverable profiles for requests. The founder can also find opted-in private members by username and display name. Other private profile fields stay private.'),link('Direct messages and safety review','guidelines.html#terms'),
-  details('Message requests & privacy',form([
+ const privacy=details('Message requests & privacy',note,link('Direct messages and safety review · Terms','guidelines.html#terms'),
+  txt('Opting in lets members find discoverable profiles for requests. The founder can also find opted-in private members by username and display name. Other private profile fields stay private.'),form([
    field('enabled','Receive direct message requests','checkbox',data.enabled),
    field('acknowledged','I have read the safety review note','checkbox')
-  ],'Save message preferences',p=>act('preferences',p))));
+  ],'Save message preferences',p=>act('preferences',p)));
+ privacy.open=!acknowledged;privacy.classList.add('dm-privacy');box.append(privacy);
  if(data.safety.length)box.append(details('Safety access notices',...data.safety.map(r=>txt('The founder reviewed one message for safety · '+when(r.stamp)+' · review '+r.id+' · conversation '+r.thread))));
  const parts=location.hash.split('/'),id=parts[1],member=parts[2];
  if(id){
@@ -42,7 +49,7 @@ export async function messages(ctx){
   }else if(['accepted','closed'].includes(thread.status)){
    const area=stack(),status=txt('Loading messages…'),input=field('body','Message','textarea');
    input.lastChild.maxLength=1200;input.lastChild.rows=2;
-   const log=stack();log.className='dm-message-list';status.setAttribute('role','status');
+   const log=stack();log.className='dm-message-list';log.setAttribute('role','list');log.setAttribute('aria-label','Conversation messages');status.setAttribute('role','status');
    let stopped=false,busy=false,timer,nonce=null,pending='',first=null,historyOpen=false;
    const active=()=>!stopped&&area.isConnected&&location.hash==='#messages/'+id;
    const report=m=>{
@@ -52,8 +59,15 @@ export async function messages(ctx){
      await call('dm','report',{thread:id,message:m.id,...p});notify('Report sent to the founder');
     }));
    };
-   const entry=m=>card(label(m.own?'You':'@'+thread.username),el('p',m.body,'dm-text'),txt(when(m.stamp)),
-    label('Message reference · '+m.id),!m.own&&report(m));
+   const entry=m=>{
+    const time=el('time',when(m.stamp),'dm-time');time.dateTime=m.stamp;
+    const menu=details('Message actions',label('Message reference · '+m.id),!m.own&&report(m));
+    menu.classList.add('dm-message-actions');menu.firstElementChild.setAttribute('aria-label','Message actions for message '+m.id);
+    const bubble=card(label(m.own?'You':'@'+thread.username),el('p',m.body,'dm-text'),line(time,menu));
+    bubble.className='dm-bubble '+(m.own?'dm-own':'dm-other');bubble.setAttribute('role','listitem');
+    bubble.setAttribute('aria-label',m.own?'Your message':'Message from @'+thread.username);
+    return bubble;
+   };
    const send=form([input],'Send message',async({body})=>{
     if(!body.trim())return;
     if(body!==pending||!nonce){nonce=crypto.randomUUID();pending=body}
@@ -107,9 +121,10 @@ export async function messages(ctx){
     if(!rows.length)results.append(txt('No eligible opted-in members found.'));
    }),results));
  }else box.append(txt('Direct messages are optional. Enable requests to appear in recipient searches. This first release supports eligible verified adults aged 18 and older.'));
+ box.append(h('Conversations'));
  box.append(...data.threads.map(t=>card(line(h('@'+t.username),pill(t.status),t.unread&&pill('Unread')),
   link(t.status==='pending'?'View request':'Open conversation','#messages/'+t.id))),
-  !data.threads.length&&txt('No conversations yet.'));
+  ...(!data.threads.length?[txt('No conversations yet.')]:[]));
  return box;
 }
 

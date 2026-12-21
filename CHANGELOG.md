@@ -46,3 +46,9 @@ Extended project review alerts to launch/application/task review and added
 member invitation, team-join and assignment alerts through the existing bell.
 Added My Projects with direct Board and Discussions links and a mobile
 Community entry. All new delivery and shortcut reads enforce current access.
+
+## Messages · bubbles and compact returning-user disclosure
+Added left/right labeled chat bubbles and accessible message action menus.
+Returning users can open the full safety disclosure and Terms from Message
+requests & privacy; first opt-in still shows it inline. Founder tools remain in
+their original locations. Safety rules, notices, reporting and audits unchanged.

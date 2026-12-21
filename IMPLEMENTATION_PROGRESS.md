@@ -514,3 +514,42 @@ clients remain untested. Conflict behavior is tested with stale revisions.
 Previously authorized copies remain on the recipient's device. Navigating
 away from this simple editor can discard unsaved text; copy drafts before
 switching workspace tabs. No offline editor or automatic merge is promised.
+
+Published shared_project_code to live Blank-Space and scoped Pages commit
+ aeeed5c9f46e19c10c6d913674acfab69449d01c. All five live runtime files match
+ba48f68. Verified RLS enabled, direct table reads denied to member/guest roles,
+RPC denied to anon and granted to authenticated, revision trigger present,
+code_admin defaults false, and anonymous HTTP request returns 401. No live
+project records, team permissions or member sessions were changed for testing.
+Supabase advisory flags the intentional RPC-only definer and deny-by-default
+private table pattern; existing leaked-password protection warning remains.
+
+## Messages bubbles and disclosure cleanup · separate UI release
+Ryan clarified that repeated disclosure was the clutter. Founder lookup remains
+in its original inbox location and safety review remains in Control Centre.
+Returning threads show a compact Message requests & privacy control; the full
+safety note and Terms link remain inside it. First opt-in expands the note.
+A per-account local presentation marker remembers confirmed acknowledgement;
+existing opt-in or conversation history also establishes prior acknowledgement.
+The marker grants no access. Clearing browser storage can show the note again
+for an opted-out account with no conversation history. Actual safety-access
+notices remain unchanged and visible through the existing notice flow.
+
+Own messages align right with theme accent tint; received messages align left
+with neutral tint. Text labels supplement alignment/color. Quiet semantic times,
+keyboard-accessible per-message reference/report menus, inert multiline text,
+indentation and mobile wrapping are preserved. Backend, dmSafety implementation,
+report operations, blocks, opt-in requirements, audit logs, Terms and notification
+logic are unchanged. No migration, service, dependency or cost was introduced.
+
+Passed node tests/messages-ui.cjs with founder/regular fixtures at 360/1280px
+in light/dark modes: first use, returning opted-out history, remembered confirmed
+acknowledgement, Terms access, unchanged finder placement, actual safety notices,
+4.5:1 body/time contrast, bubble alignment/labels, inert Unicode/indented text,
+keyboard reporting and no overflow. Passed BS_DM_ONLY=1 node tests/browser.cjs:
+request/accept/send, existing notification links, profile actions and mobile/
+desktop access with isolated Auth/RPC fixtures, plus existing SQL regressions.
+Syntax and diff checks passed. Earlier runs used an interim Founder tools label;
+final fixture and integration runs passed after restoring the original tools.
+No real-member messages were read. Real phones and live multi-account Auth
+remain untested. Release is separate from the shared Python-file update.

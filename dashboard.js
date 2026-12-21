@@ -1539,7 +1539,7 @@ async function myProjects(){
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
-  messages:()=>import('./messages.js').then(m=>m.messages(context())),
+  messages:()=>import('./messages.js?v=inbox-ui1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
   workspaces: async () => (await import('./collaboration.js?v=code1')).directory(context(),location.hash.split('/')[1]),
