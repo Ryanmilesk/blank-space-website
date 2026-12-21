@@ -187,7 +187,7 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
       profileStatus.textContent='Membership suspended. Contact the moderator to appeal.';
       document.querySelector('#profile-signout').hidden=false;
       profileForm.hidden=false;
-      for(const input of profileForm.elements) input.disabled=input.id!=='profile-signout';
+      for(const input of profileForm.elements) input.disabled=!['profile-signout','profile-signout-everywhere'].includes(input.id);
       return;
     }
     const {data:catalogue,error:spaceError}=await client.rpc('bs_spaces');
@@ -338,20 +338,28 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     }
     if(next) next();
   });
-  const signout=document.querySelector('#profile-signout');
-  signout.addEventListener('click',()=>guard(async()=>{
-    signout.disabled = true;
-    try {
-      const { error } = await client.auth.signOut();
-      if (error) {
-        profileStatus.textContent = error.message;
-      } else {
-        window.location.assign('index.html#join');
-      }
-    } catch {
-      profileStatus.textContent = 'Could not sign out. Please try again.';
-    } finally {
-      signout.disabled = false;
-    }
-  }));
+  const signouts=[document.querySelector('#profile-signout'),document.querySelector('#profile-signout-everywhere')];
+  let signingOut=false;
+  for(const [index,signout] of signouts.entries()){
+    const scope=index===0?'local':'global';
+    signout.addEventListener('click',()=>{
+      if(signingOut)return;
+      if(scope==='global'&&!confirm('Sign out everywhere? This will end your other blank.space sessions too.'))return;
+      guard(async()=>{
+        if(signingOut)return;
+        signingOut=true;
+        for(const control of signouts)control.disabled=true;
+        try {
+          const {error}=await client.auth.signOut({scope});
+          if(error)profileStatus.textContent=error.message;
+          else window.location.assign('index.html#join');
+        }catch{
+          profileStatus.textContent='Could not sign out. Please try again.';
+        }finally{
+          signingOut=false;
+          for(const control of signouts)control.disabled=false;
+        }
+      });
+    });
+  }
 }

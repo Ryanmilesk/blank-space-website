@@ -12,7 +12,7 @@
   <script src="supabase-config.js" defer></script>
   <link rel="stylesheet" href="community.css">
   <script src="artwork.js" defer></script>
-  <script src="profile.js?v=founder-rank1" defer></script>
+  <script src="profile.js?v=signout-scope1" defer></script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="tokens.css?v=duel1"><link rel="stylesheet" href="member.css"><link rel="stylesheet" href="profile-cosmetics.css">
   <link rel="stylesheet" href="loading.css">
 <script defer src="feedback.js"></script>
@@ -58,7 +58,8 @@
         <form class="profile-card" id="profile-form" hidden>
           <div class="profile-editor-heading">
             <div><p class="profile-kicker">YOUR ACCOUNT</p><h2>Edit profile</h2></div>
-            <button class="account-link" id="profile-signout" type="button">Sign out</button>
+            <div><button class="account-link" id="profile-signout" type="button">Sign out</button>
+            <button class="account-link" id="profile-signout-everywhere" type="button">Sign out everywhere</button></div>
           </div>
           <p id="profile-email"></p>
           <label for="handle">Unique username</label><input id="handle" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="handle-help handle-error" required pattern="[a-z0-9_]{3,24}" maxlength="24" placeholder="your_username">

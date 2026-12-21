@@ -230,6 +230,16 @@ document.addEventListener('keydown', (e) => {
     }
   }
 });
+let signingOut=false;
+async function signOut(scope){
+  if(signingOut)return;
+  if(scope==='global'&&!confirm('Sign out everywhere? This will end your other blank.space sessions too.'))return;
+  signingOut=true;
+  try{
+    await request(db.auth.signOut({scope}));
+    location.replace('index.html');
+  }finally{signingOut=false}
+}
 const founderShopping = () => state.role === 'founder' && state.features.founder_perks && state.features.shop;
 function navigation() {
   nav.replaceChildren();
@@ -244,7 +254,8 @@ function navigation() {
       txt(p.name),cluster(link('Board','#workspaces/'+p.id+'/board'),link('Discussions','#workspaces/'+p.id+'/discussions')))));
     joined.className='my-projects-menu';nav.append(joined);
   }
-  const tools=details('Account',profile(),jump('settings'),jump('alerts'),jump('safety'),state.role&&jump('admin'));
+  const tools=details('Account',profile(),jump('settings'),jump('alerts'),jump('safety'),state.role&&jump('admin'),
+    btn('Sign out',()=>signOut('local')),btn('Sign out everywhere',()=>signOut('global')));
   const install=el('button','Install blank.space');install.type='button';install.id='install-app';
   tools.append(install);
   tools.className='account-tools';nav.append(tools);
@@ -1293,10 +1304,8 @@ async function settings() {
           'Ranking requires a discoverable adult account. Activity details and online status stay private.',
         ),
         jump('safety'),
-        btn('Sign out', async () => {
-          await request(db.auth.signOut());
-          location.replace('index.html');
-        }),
+        btn('Sign out',()=>signOut('local')),
+        btn('Sign out everywhere',()=>signOut('global')),
       ),
     ),
     card(
