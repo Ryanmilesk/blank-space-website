@@ -18,7 +18,7 @@
   <script type="module" src="guest.js?v=teams1"></script>
 <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="loading.css">
-</head>
+<script src="install.js" defer></script></head>
 <body class="landing">
   <div class="page-loader" aria-hidden="true">
     <p>blank.space</p>
@@ -37,7 +37,8 @@
       <a href="#about">About</a>
       <a href="#spaces">Spaces</a>
       <a href="#guest">Explore</a>
-      <a href="updates.html">Updates</a>
+      <button type="button" id="install-app">Install blank.space</button>
+    <a href="updates.html">Updates</a>
       <a href="#join" class="sign-in">Sign in</a>
       <a href="dashboard.html" id="profile-link" hidden>Dashboard</a>
 
@@ -249,5 +250,12 @@
 
     <a href="updates.html">What’s New &amp; roadmap</a><a href="guidelines.html">Community rules</a><a href="guidelines.html#privacy">Privacy</a><span>© 2026 Blank Space</span>
   </footer>
+<dialog id="install-help" aria-labelledby="install-title">
+    <h2 id="install-title">Install blank.space</h2>
+    <p>Android Chrome — Open the browser menu → Install app or Add to Home screen.</p>
+    <p>iPhone Safari — Share → Add to Home Screen → Open as Web App → Add.</p>
+    <p>Windows Chrome/Edge — Open the browser menu → Install blank.space, or Apps → Install this site as an app.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
 </body>
 </html>

@@ -57,7 +57,7 @@ async function moderate(table,id,field,value) {
   status('Moderation change saved.');
 }
 let art=new Map();
-let portraitsEnabled=false;
+let portraitsEnabled=false,profileFeatures={};
 const portraitCache=new Map();
 
 async function loadPortraits(members) {
@@ -102,6 +102,24 @@ function avatar(member) {
   }
   return icon;
 }
+async function openMember(member){
+ if(original||!member?.discoverable)return;
+ const {openProfile}=await import('./profile-card.js');
+ const rpc=(name,args={})=>query(client.rpc('bs_'+name,args));
+ const call=(name,action,p={})=>rpc(name,{action,p});
+ const context=()=>({call});
+ await openProfile({db:client,rpc,call,state:{features:profileFeatures},user:self,
+  report:(_,id)=>report('member_id',id),context,
+  change:async(name,action,p)=>{await call(name,action,p);await load()}},member.id);
+}
+function profileControl(member,node){
+ if(original||!member?.discoverable)return node;
+ const control=button('',()=>openMember(member));
+ control.className='member-profile-link';
+ control.setAttribute('aria-label','View profile of @'+member.username);
+ control.append(node);
+ return control;
+}
 function block(id){
  return button('Block member',async()=>{
    if(!confirm('Hide this member and their posts?'))return;
@@ -110,8 +128,8 @@ function block(id){
 }
 function memberCard(member) {
   const row=el('article','');
-  row.append(avatar(member));
-  row.append(el('h3','@'+member.username),el('p',[member.display_name,member.bio,member.interests,member.primary_space].filter(Boolean).join(' · ')));
+  row.append(profileControl(member,avatar(member)));
+  row.append(profileControl(member,el('h3','@'+member.username)),el('p',[member.display_name,member.bio,member.interests,member.primary_space].filter(Boolean).join(' · ')));
   if(board==='members'&&member.id!==self&&picker&&$('.channels [data-key="chat"]')){
     row.append(button('Mention in general',async()=>{
       const candidates=await findPeople({term:member.username});
@@ -241,7 +259,7 @@ function message(post,member) {
   const stamp=new Date(post.created_at);
   const time=el('time',stamp.toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'}));
   time.dateTime=stamp.toISOString();
-  content.append(author,time);
+  content.append(profileControl(member,author),time);
   if(post.removed&&admin)content.append(el('small','Removed · Staff review only'));
   if(post.directed){row.dataset.selected='true';const tag=el('small','Selected audience · Moderated');tag.className='audience';content.append(tag);}
   if(post.body)content.append(showTags?mentions.render(post.body):el('p',post.body));
@@ -254,7 +272,7 @@ function message(post,member) {
     actions.append(button('Reply to @'+member.username,()=>replyTo(member.username,post.directed)));
   if(!original&&!admin&&post.author!==self)actions.append(block(post.author));
   if(admin) actions.append(button(post.removed?'Restore':'Remove',()=>moderate('bs_posts',post.id,'removed',!post.removed)));
-  row.append(avatar(member),content,actions);
+  row.append(profileControl(member,avatar(member)),content,actions);
   return row;
 }
 function postCard(post,names) {
@@ -509,6 +527,7 @@ async function start() {
     $('#entry a[href*="safety"]').hidden=true;
   }
   const disabled=new Set((flags.data||[]).filter(f=>!f.enabled).map(f=>f.kind));
+  profileFeatures=Object.fromEntries((flags.data||[]).map(f=>[f.kind,f.enabled]));
   portraitsEnabled=!original&&flags.data?.some(x=>x.kind==='shop'&&x.enabled);
   if(!original)showTags=flags.data?.some(x=>x.kind==='mentions'&&x.enabled);
   if(showTags&&!original){

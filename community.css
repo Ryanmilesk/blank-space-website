@@ -127,3 +127,13 @@
 .community .space-rail img {display:block;width:27px;height:27px;margin:auto;object-fit:contain;border-radius:6px}
 .community .channels button.has-unread::after {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#9feecf;vertical-align:middle;margin-left:8px}
 .community .channels button.has-unread {font-weight:650;color:#f4f7fa}
+
+.community .member-profile-link{display:inline-flex;align-items:center;padding:0;background:transparent;border:0;color:inherit;text-align:inherit;cursor:pointer;font:inherit}
+.member-profile-link:hover strong,.member-profile-link:hover h3{text-decoration:underline}
+.member-profile-link:focus-visible{outline:2px solid var(--accent,#91e5d2);outline-offset:3px}
+#modal{max-width:min(540px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:var(--panel,#16181d);color:var(--text,#fff);border:1px solid #555;border-radius:16px;padding:20px}
+#modal::backdrop{background:#0009}
+#modal .stack{display:grid;gap:.8rem}
+#modal .line,#modal .cluster{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+#modal .card-cover{width:100%;max-height:170px;object-fit:cover}
+#modal .avatar{border-radius:50%;object-fit:cover}
