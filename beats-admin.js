@@ -89,7 +89,10 @@ export async function beatsAdmin({ db, request, change }) {
     form([field('mib','Library quota (MiB)','number',data.quota_mib)], 'Save quota', p => changeBeats('quota', p)),
     details('Upload music', upload),
     ...data.tracks.map(track => details(track.title,
-      form(trackFields(track), 'Save track information', p => changeBeats('track', {...p, track:track.id})))),
+      form(trackFields(track), 'Save track information', p => changeBeats('track', {...p, track:track.id})),
+      ...('guest_listening' in track ? [form([
+        field('enabled','I approve this track for public guest listening','checkbox',track.guest_listening),
+      ], 'Save guest listening', p => change('guest_publish','music',{id:track.id,enabled:p.enabled},'Guest listening saved'))] : []))),
     ...data.rooms.map(room => details(room.title, roomForm(room))),
     details('Create a lounge', roomForm()));
 }

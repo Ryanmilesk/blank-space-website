@@ -1,7 +1,7 @@
 import { cultureAdmin } from './culture-shop.js';
 import { concernsQueue } from './concerns.js';
 import { studioTools } from './learning.js';
-import { beatsAdmin } from './beats-admin.js?v=beats1';
+import { beatsAdmin } from './beats-admin.js?v=guest1';
 import { reviewMedia } from './media.js';
 import {
   stack,
@@ -32,6 +32,13 @@ export async function management(ctx) {
   if (founder) {
     const music = await beatsAdmin(ctx);
     if (music) root.append(music);
+    const {data:exhibitions} = await db.rpc('bs_guest_publish',{action:'exhibitions',p:{}});
+    if (Array.isArray(exhibitions)) root.append(details('Public exhibitions',
+      txt('Feature a project or announcement publicly before selecting it for the exhibition gallery.'),
+      ...exhibitions.map(post=>form([
+        field('enabled',post.title,'checkbox',post.guest_exhibition),
+      ], 'Save exhibition', p=>change('guest_publish','exhibition',{id:post.id,enabled:p.enabled},'Exhibition saved'))),
+    ));
   }
   const manage = (action, p) => change('manage', action, p, 'Change saved');
   const safety = (action, id) => {

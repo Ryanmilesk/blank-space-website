@@ -25,7 +25,7 @@ if (config?.url && config.publishableKey && window.supabase) {
         favouriteSpace.add(new Option(d.name,d.name));
         item=document.createElement('article');item.className='space-card';
         const title=document.createElement('h3'),choose=document.createElement('a');
-        title.textContent=d.name;choose.href='profile.html';choose.textContent='Choose my Spaces';choose.className='card-status';
+        title.textContent=d.name;choose.href='#join';choose.dataset.guestAction='choose your Spaces';choose.textContent='Choose my Spaces';choose.className='card-status';
         item.append(title,document.createElement('p'),choose);cards.append(item);
       }
       item.style.setProperty('--accent',d.accent);item.querySelector('p').textContent=d.intro;
@@ -44,21 +44,6 @@ if (config?.url && config.publishableKey && window.supabase) {
       const sync=()=>{original.style.display=original.parentNode.hasAttribute('data-department')?'':'none';custom.hidden=original.style.display!=='none';};
       new MutationObserver(sync).observe(original.parentNode,{attributeFilter:['data-department']});sync();
     }
-  });
-  departments.then(async enabled=>{
-    if(!enabled)return;
-    const {data}=await client.rpc('bs_showcase');
-    if(!data?.length)return;
-    const showcase=document.getElementById('showcase');
-    for(const post of data){
-      const item=document.createElement('article');
-      item.className='space-card';
-      for(const [tag,text] of [['small',post.kind],['h3',post.title],['p',post.body],['time',post.starts_at?new Date(post.starts_at).toLocaleString():'']]){
-        const child=document.createElement(tag);child.textContent=text;item.append(child);
-      }
-      showcase.querySelector('.cards').append(item);
-    }
-    showcase.hidden=false;
   });
   accountSubmit.disabled = false;
   accountMode.disabled = false;
@@ -173,7 +158,7 @@ if (config?.url && config.publishableKey && window.supabase) {
     if (!confirmation.hidden) return returnToForm(true);
     if(!signingIn&&!accountForm.dataset.recovery)accountMode.click();
   };
-  document.querySelector('#hero-join').onclick=()=>{
+  for (const entry of document.querySelectorAll('#hero-join,[data-guest-join]')) entry.onclick=()=>{
     if(!accountForm.hidden&&signingIn&&config.publicRegistration&&!accountForm.dataset.recovery)accountMode.click();
   };
   if (!config.publicRegistration) {

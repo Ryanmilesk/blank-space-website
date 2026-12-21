@@ -322,3 +322,19 @@
 .landing .hero-video {
   mask-image: radial-gradient(ellipse, #000 58%, transparent 71%);
 }
+
+.guest-region [id] {scroll-margin-top:6rem}
+.guest-group {margin-top:2rem}
+.guest-group>h3 {font-size:clamp(1.3rem,3vw,1.8rem);margin-bottom:.7rem}
+.guest-group .cards {margin-top:.8rem}
+.guest-group .space-card {min-height:0;overflow-wrap:anywhere}
+.guest-group .space-card li {margin-block:.4rem}
+.guest-links {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.guest-links a,.guest-links button,.guest-group button {display:inline-flex;align-items:center;min-height:44px;padding:.45rem .75rem;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;font:inherit}
+.guest-group summary {cursor:pointer;padding:.55rem 0}
+.guest-region img.guest-art {display:block;width:min(100%,12rem);height:auto;max-height:9rem;object-fit:contain;margin:.35rem 0}
+.guest-ranks {list-style:none;padding:0;display:flex;gap:1rem;flex-wrap:wrap}
+.guest-ranks img {display:block;width:3rem;height:3rem;object-fit:contain}
+.guest-group audio {width:100%;margin:.5rem 0}
+.guest-dialog {margin:auto;width:min(90vw,30rem);padding:1.25rem;border:1px solid #646874;border-radius:14px;background:#191b23;color:#f5f6fa}
+.guest-dialog::backdrop {background:#0009}

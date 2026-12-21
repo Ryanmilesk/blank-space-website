@@ -8,12 +8,14 @@
   <title>blank.space | A space for what's next</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css?v=guest1">
   <script defer src="preferences.js"></script>
   <script src="script.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="account.js" defer></script>
+  <script src="account.js?v=guest1" defer></script>
+  <script src="artwork.js" defer></script>
+  <script type="module" src="guest.js?v=guest1"></script>
 <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="loading.css">
 </head>
@@ -34,7 +36,7 @@
     <nav id="links" aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#spaces">Spaces</a>
-      <a href="community.html">Community</a>
+      <a href="#guest">Explore</a>
       <a href="updates.html">Updates</a>
       <a href="#join" class="sign-in">Sign in</a>
       <a href="dashboard.html" id="profile-link" hidden>Dashboard</a>
@@ -62,9 +64,9 @@
       <div class="hero-content">
         <p class="eyebrow">A creative technology community</p>
         <h1 id="hero-title">Make something<br><span>out of nothing.</span></h1>
-        <p>Learn a skill, meet collaborators and build your next project together.</p>
+        <p>Explore technology Spaces, play games with friends, and build projects with a creative community.</p>
         <div class="start-links"><a class="button button-light" id="hero-join" href="#join">Join blank.space <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2M3 2h11v11"/></svg></span></a>
-        <a class="browse" href="#spaces">Explore Spaces <span aria-hidden="true">↓</span></a></div>
+        <a class="browse" href="#guest">Explore as Guest <span aria-hidden="true">↓</span></a></div>
       </div>
       <div class="hero-controls">
         <a href="#about">About blank.space ↓</a>
@@ -107,14 +109,14 @@
         </div>
 
         <div class="cards">
-          <article class="space-card violet"><div class="card-icon" aria-hidden="true">⌘</div><h3>Code Space</h3><p>Build, break, learn and create with code.</p><a class="card-status" href="profile.html">Choose my Spaces</a><button type="button" data-space="coding" aria-pressed="false" hidden>Preview Code Space logo</button></article>
-          <article class="space-card orange"><div class="card-icon" aria-hidden="true">◇</div><h3>Game Development</h3><p>Dream up worlds and bring them to life.</p><a class="card-status" href="profile.html">Choose my Spaces</a></article>
-          <article class="space-card mint"><div class="card-icon" aria-hidden="true">✧</div><h3>Gaming</h3><p>Find your next favorite game and your people.</p><a class="card-status" href="profile.html">Choose my Spaces</a><button type="button" data-space="gaming" aria-pressed="false" hidden>Preview Gaming logo</button></article>
-          <article class="space-card pink"><div class="card-icon" aria-hidden="true">☼</div><h3>Anime</h3><p>Explore stories, art and everything in between.</p><a class="card-status" href="profile.html">Choose my Spaces</a></article>
-          <article class="space-card blue"><div class="card-icon" aria-hidden="true">◎</div><h3>Animation &amp; CGI</h3><p>Give imagination movement and dimension.</p><a class="card-status" href="profile.html">Choose my Spaces</a></article>
-          <article class="space-card yellow"><div class="card-icon" aria-hidden="true">✳</div><h3>Artificial Intelligence</h3><p>Explore intelligent tools and responsible ideas.</p><a class="card-status" href="profile.html">Choose my Spaces</a><button type="button" data-space="ai" aria-pressed="false" hidden>Preview AI logo</button></article>
-          <article class="space-card cyan"><div class="card-icon" aria-hidden="true">⌁</div><h3>Robotics</h3><p>Make ideas move in the physical world.</p><a class="card-status" href="profile.html">Choose my Spaces</a><button type="button" data-space="robotics" aria-pressed="false" hidden>Preview Robotics logo</button></article>
-          <article class="space-card magenta"><div class="card-icon" aria-hidden="true">✺</div><h3>Creative</h3><p>Make, experiment and share your perspective.</p><a class="card-status" href="profile.html">Choose my Spaces</a></article>
+          <article class="space-card violet"><div class="card-icon" aria-hidden="true">⌘</div><h3>Code Space</h3><p>Build, break, learn and create with code.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="coding" aria-pressed="false" hidden>Preview Code Space logo</button></article>
+          <article class="space-card orange"><div class="card-icon" aria-hidden="true">◇</div><h3>Game Development</h3><p>Dream up worlds and bring them to life.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
+          <article class="space-card mint"><div class="card-icon" aria-hidden="true">✧</div><h3>Gaming</h3><p>Find your next favorite game and your people.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="gaming" aria-pressed="false" hidden>Preview Gaming logo</button></article>
+          <article class="space-card pink"><div class="card-icon" aria-hidden="true">☼</div><h3>Anime</h3><p>Explore stories, art and everything in between.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
+          <article class="space-card blue"><div class="card-icon" aria-hidden="true">◎</div><h3>Animation &amp; CGI</h3><p>Give imagination movement and dimension.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
+          <article class="space-card yellow"><div class="card-icon" aria-hidden="true">✳</div><h3>Artificial Intelligence</h3><p>Explore intelligent tools and responsible ideas.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="ai" aria-pressed="false" hidden>Preview AI logo</button></article>
+          <article class="space-card cyan"><div class="card-icon" aria-hidden="true">⌁</div><h3>Robotics</h3><p>Make ideas move in the physical world.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="robotics" aria-pressed="false" hidden>Preview Robotics logo</button></article>
+          <article class="space-card magenta"><div class="card-icon" aria-hidden="true">✺</div><h3>Creative</h3><p>Make, experiment and share your perspective.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
         </div>
       </div>
     </section>
@@ -127,13 +129,48 @@
           <div class="project-copy">
             <h2>Ideas are better<br>when they're<br>shared.</h2>
             <p>Find collaborators, discover new perspectives, and turn a small idea into something real. This is just the beginning.</p>
-            <a class="text-link" href="community.html#project">Open the projects board</a>
+            <a class="text-link" href="#public-projects">Browse public projects</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="spaces" id="showcase" hidden><div class="section-inner"><p class="section-label">Community highlights</p><div class="cards"></div></div></section>
+    <section class="spaces guest-region" id="guest" aria-labelledby="guest-title">
+      <div class="section-inner">
+        <p class="section-label">Guest preview</p>
+        <div class="section-heading"><h2 id="guest-title">Explore blank.space</h2><p>Browse public highlights before joining. Members can chat, play together, earn Bits and customize their profiles.</p></div>
+        <nav class="guest-links" aria-label="Guest previews">
+          <a href="#spaces">Spaces</a><a href="#guest-games">Games</a><a href="#guest-shop">Bits Shop</a>
+          <a href="#public-projects">Projects</a><a href="#public-events">Events</a><a href="#public-exhibitions">Exhibitions</a>
+          <a href="#public-music">Music</a><a href="#guest-bits">Bits and ranks</a>
+        </nav>
+        <div class="guest-group" id="community-preview">
+          <h3>Community</h3><p>Ask for feedback in Space channels, compare ideas, or meet friends in voice rooms.</p>
+          <div class="guest-links"><a href="#join" data-guest-action="send messages">Open discussions</a><a href="#join" data-guest-action="join voice calls">Join a voice room</a></div>
+        </div>
+        <div class="guest-group" id="guest-games"><h3>blank.play</h3><div class="cards" data-guest="games"><p>Loading game previews…</p></div></div>
+        <div class="guest-group" id="guest-shop"><h3>Bits Shop</h3><div class="cards" data-guest="shop"><p>Loading collections…</p></div></div>
+        <div class="guest-group" id="public-projects"><h3>Public projects</h3><div class="cards" data-guest="projects"><p>Loading public projects…</p></div></div>
+        <div class="guest-group" id="public-events"><h3>Upcoming public events</h3><div class="cards" data-guest="events"><p>Loading events…</p></div></div>
+        <div class="guest-group" id="public-exhibitions"><h3>Public exhibitions</h3><div class="cards" data-guest="exhibitions"><p>Loading exhibitions…</p></div></div>
+        <div class="guest-group" id="public-music"><h3>blank.beats</h3><div class="cards" data-guest="music"><p>Loading public listening options…</p></div></div>
+        <div class="guest-group" id="guest-bits">
+          <h3>Bits and ranks</h3>
+          <p>Members earn Bits through eligible lessons, missions and games. Spend Bits on virtual cosmetics. Your rank uses qualifying Bits earned over time, so spending doesn’t lower it.</p>
+          <ul class="guest-ranks" data-guest="ranks"></ul>
+          <div class="guest-links"><a href="#join" data-guest-action="earn Bits">Earn Bits</a><a href="#join" data-guest-action="customize your profile">Customize my profile</a></div>
+        </div>
+        <noscript><p>Enable JavaScript to load the current public catalogue.</p></noscript>
+      </div>
+    </section>
+    <dialog id="guest-prompt" class="guest-dialog" aria-labelledby="guest-prompt-title">
+      <h2 id="guest-prompt-title">Join blank.space</h2>
+      <p id="guest-prompt-message"></p>
+      <div class="guest-links">
+        <a href="#join" data-guest-join>Join blank.space</a>
+        <form method="dialog"><button type="submit">Keep exploring</button></form>
+      </div>
+    </dialog>
     <section class="contact" id="contact">
       <div class="section-inner">
         <p class="section-label">Contact</p>
@@ -207,12 +244,8 @@
   </main>
   <footer class="site-footer">
     <a class="wordmark" href="#home">blank.space</a>
-    <div class="footer-contact">
-      <span>Kampala, Uganda</span>
-      <a href="tel:+256777617261">0777617261</a>
-      <a href="mailto:ryanmilesx3@gmail.com">ryanmilesx3@gmail.com</a>
-    </div>
-    <a href="updates.html">What’s New &amp; roadmap</a><a href="guidelines.html">Community rules &amp; privacy</a><span>© 2026 Blank Space</span>
+
+    <a href="updates.html">What’s New &amp; roadmap</a><a href="guidelines.html">Community rules</a><a href="guidelines.html#privacy">Privacy</a><span>© 2026 Blank Space</span>
   </footer>
 </body>
 </html>
