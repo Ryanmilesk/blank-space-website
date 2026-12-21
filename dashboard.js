@@ -27,7 +27,7 @@ import {
   icon,
 } from './ui.js';
 import { loadMedia, submitMedia, myMedia } from './media.js';
-import { classroom, chooseSubject } from './learning.js';
+import { classroom, chooseSubject } from './learning.js?v=teams1';
 const { appearance } = window;
 const pages = {
   home: 'Home',
@@ -37,6 +37,8 @@ const pages = {
   community: 'Community',
   voice: 'Voice',
   mentions: '@ Mentions',
+  activity_feed: 'Community activity',
+  workspaces: 'Project teams',
   idea: 'Idea Lab',
   project: 'Projects',
   event: 'Events',
@@ -56,7 +58,7 @@ const pages = {
   search: 'Search',
 };
 const sections = [
-  ['Discover', 'home', 'explore', 'departments', 'learning'],
+  ['Discover', 'home', 'explore', 'activity_feed', 'workspaces', 'departments', 'learning'],
   ['Together', 'community', 'voice', 'mentions', 'idea', 'project', 'event', 'suggestion'],
   ['Collection', 'play', 'shop', 'inventory', 'rankings', 'radio'],
   ['Account', 'announcement', 'settings', 'safety', 'admin'],
@@ -102,7 +104,9 @@ const main = $('main'),
   search = $('#search');
 const route = (key) => (key === 'community' ? 'community.html' : '#' + key);
 const available = (key) =>
-  Object.hasOwn(pages, key) && (key === 'admin' ? !!state.role : key === 'voice' ? Boolean(voice && state.features.voice_private) : state.features[gate[key] || key] !== false);
+  Object.hasOwn(pages, key) &&
+  (key !== 'workspaces' || (state.features.workspaces && state.features.project)) &&
+  (key !== 'activity_feed' || state.features.activity_feed) && (key === 'admin' ? !!state.role : key === 'voice' ? Boolean(voice && state.features.voice_private) : state.features[gate[key] || key] !== false);
 const jump = (key) => link(pages[key], route(key));
 const profile = () => link('Edit profile', 'profile.html');
 const rankOf = (s) => s.ranks.filter((r) => r.level <= 1 + Math.floor(s.wallet.earned / 100)).at(-1);
@@ -227,6 +231,11 @@ function navigation() {
       nav.append(a);
     }
   }
+  document.querySelector('#talia-launch')?.remove();
+  if(state.adult && state.features.talia){
+    const trigger=btn('✦ TALIA',async()=> (await import('./talia.js')).assistant(db));
+    trigger.id='talia-launch';document.querySelector('#shell').append(trigger);
+  }
   const u = state.member;
   const avatar = image(
     cosmeticSource(
@@ -329,6 +338,10 @@ function rankPanel() {
 }
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
+  if (available('workspaces')) {
+    try { result.prepend(await (await import('./collaboration.js')).projectHome(context())); }
+    catch { result.append(link('View project teams','#workspaces')); }
+  }
   if (state.preferences.tutorial < 5)
     result.append(
       card(
@@ -430,8 +443,10 @@ function departments() {
       const lessons = state.courses.filter((c) => c.department === d.name);
       const open = link('View lessons', '#learning');
       open.onclick = () => chooseSubject(d.name);
+      const banner=state.features.workspaces && custom('department-banner-'+d.slug,512);
+      if(banner){banner.className='dept-banner';banner.alt=''}
       const panel = card(
-        custom('department-' + d.slug),
+        banner,custom('department-' + d.slug),
         label(state.member.spaces.includes(d.name) ? 'Joined' : 'Department'),
         h(d.name),
         txt(d.intro),
@@ -987,12 +1002,17 @@ async function board() {
   if (['event', 'announcement'].includes(kind)) await fetchExtras(rows.map((r) => kind + '-' + r.id));
   const mediaPosts =
     state.features.media && ['idea', 'project'].includes(kind) ? await call('media', 'posts') : [];
+  const review = kind==='idea' && available('workspaces') ? await call('collab','ideas') : null;
+  if (available('workspaces') && ['idea','project'].includes(kind)) view.append(card(
+    h(kind==='idea'?'From idea to team':'Member showcases'),
+    txt(kind==='idea'?'Describe the outcome, skills needed and a first step. Reply to offer help. Approved ideas can become formal proposals.':'Posting here does not create a private team. Use Project teams for proposals and recruitment.'),
+    jump('workspaces')));
   const writable = ['idea', 'suggestion', 'project'].includes(kind);
   const action = (a, p, message) => change('board', a, p, message);
   if (writable) {
     const fields = [
       field('title', 'Title'),
-      field('topic', 'Category', ['General', ...Object.keys(spaces), 'Collaboration']),
+      field('topic', 'Category', ['General', ...Object.keys(spaces), 'Collaboration', 'Help', 'Resources', 'Learning circles']),
       field('body', 'Description', 'textarea'),
     ];
     const tags = tagField(fields[2].lastChild);
@@ -1085,6 +1105,13 @@ async function board() {
         );
       if (kind === 'event' && Date.parse(x.starts_at) > Date.now())
         actions.prepend(react('attend', 'Attend', 'Cancel RSVP'));
+      if (review) {
+        const status=review[x.id]||'Submitted';
+        c.append(pill(status));
+        if (status!=='Converted' && ['founder','administrator'].includes(state.role))
+          c.append(details('Review idea',form([field('status','Stage',['Under discussion','Under review','Approved','Archived','Declined'],review[x.id])],
+            'Update stage',p=>change('collab','review_idea',{id:x.id,...p},'Idea reviewed'))));
+      }
       if (kind === 'suggestion') {
         c.append(pill(x.stage));
         if (['administrator', 'founder'].includes(state.role))
@@ -1498,6 +1525,7 @@ function alerts() {
 function context() {
   return {
     state,
+    report, focus: id => { focusId = id; },
     custom,
     fetchExtras,
     db,
@@ -1513,6 +1541,8 @@ function context() {
   };
 }
 const views = {
+  workspaces: async () => (await import('./collaboration.js')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js')).feed(context()),
   home,
   explore,
   departments,
@@ -1529,7 +1559,7 @@ const views = {
   mentions: inbox,
   radio,
   voice: () => voice.open(),
-  admin: async () => (await import('./management.js?v=guest1')).management(context()),
+  admin: async () => (await import('./management.js?v=teams1')).management(context()),
   play: async () => (await import('./play.js?v=knockout-solo1')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.
@@ -1558,6 +1588,7 @@ async function render() {
   dispose = () => {};
   toggleMenu(false);
   page = location.hash.slice(1) || 'home';
+  if (page.startsWith('workspaces/')) page='workspaces';
   if (page === 'main') page = livePage || 'home';
   if (!state) {
     page = 'safety';
@@ -1594,7 +1625,7 @@ async function render() {
     }
     const extras = {
       wallet: Object.keys(achievements).map((k) => 'award-' + k),
-      departments: Object.values(spaces).map((k) => 'department-' + k),
+      departments: Object.values(spaces).flatMap(k=>['department-'+k,...(state.features.workspaces?['department-banner-'+k]:[])]),
       play: ['three', 'chess', 'stack', 'switchboard', 'pairs', 'words', 'tiles', 'signal', 'sudoku', 'merge', 'activity-knockout'],
       radio: ['radio'],
       event: ['event'],

@@ -1,6 +1,6 @@
 import { cultureAdmin } from './culture-shop.js';
 import { concernsQueue } from './concerns.js';
-import { studioTools } from './learning.js';
+import { studioTools } from './learning.js?v=teams1';
 import { beatsAdmin } from './beats-admin.js?v=guest1';
 import { reviewMedia } from './media.js';
 import {
@@ -28,6 +28,8 @@ export async function management(ctx) {
     founder = role === 'founder',
     admin = founder || role === 'administrator';
   const root = stack(label(role), link('Community & members', 'community.html#admin'));
+  if(admin && state.features.workspaces && state.features.project)
+    root.append(card(h('Project review'),txt('Manage proposal permissions under Skills, availability & permissions. Choose Review to approve teams and launches.'),cluster(link('Manage teams','#workspaces'),state.features.idea&&link('Review ideas','#idea'))));
   root.append(await studioTools(ctx));
   if (founder) {
     const music = await beatsAdmin(ctx);

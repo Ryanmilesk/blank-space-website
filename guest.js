@@ -124,6 +124,7 @@ function drawPosts(posts) {
     if (event) event.dateTime=post.starts_at;
     return card(post.title,txt(post.summary),...(event?[event]:[]));
   });
+  fill('updates',cards(posts.filter(post=>post.kind==='announcement'&&!post.exhibition)),'No public announcements yet.');
   fill('projects',cards(posts.filter(post=>post.kind==='project'&&!post.exhibition)),'No public projects are featured yet.');
   fill('events',cards(posts.filter(post=>post.kind==='event')),'No upcoming public events are listed.');
   fill('exhibitions',cards(posts.filter(post=>post.exhibition)),'No public exhibitions are listed yet.');
@@ -172,6 +173,30 @@ function drawRanks(ranks) {
     observer.observe(groups.ranks);
   }
 }
+async function launches(){
+  try{
+    const target=new URLSearchParams(location.search).get('launch');
+    if(target&&!/^[a-f0-9-]{36}$/.test(target))return;
+    const {data}=await client.rpc('bs_launches',{target});
+    const gallery=document.querySelector('#launch-gallery');
+    if(!Array.isArray(data)||!data.length){
+      if(target){gallery.hidden=false;gallery.textContent='This launch is unavailable.'}
+      return;
+    }
+    const cards=data.map(r=>{
+      const item=card(r.name,txt(r.department),txt(r.public_summary));
+      if(r.cover){
+        const art=new Image();art.alt='';art.src='data:image/png;base64,'+r.cover;
+        art.style.width='100%';item.prepend(art);
+      }
+      item.append(target?link('All launches','index.html#launch-gallery'):link('View launch','?launch='+r.id+'#launch-gallery'));
+      return item;
+    });
+    gallery.querySelector('.cards').replaceChildren(...cards);
+    gallery.hidden=false;
+    if(location.hash==='#launch-gallery')gallery.scrollIntoView();
+  }catch{ /* Older installations still use the original guest catalogue. */ }
+}
 async function load() {
   try {
     const result = await client?.rpc('bs_guest_catalogue');
@@ -181,6 +206,7 @@ async function load() {
       throw new Error('Guest catalogue unavailable');
     }
     const data = result.data;
+    launches();
     drawGames(data);
     drawShop(data.shop);
     drawPosts(data.posts);

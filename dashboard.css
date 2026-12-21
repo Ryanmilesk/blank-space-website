@@ -761,3 +761,15 @@ html[data-mode='dark'] main article:not(.feature) {border-color:#2d3038}
 }
 .play-cover[data-cover=switchboard] {background:radial-gradient(ellipse at center,#433754,#181622)}
 .play-cover>span {font:700 clamp(1.1rem,4vw,2.5rem)/1 ui-monospace,monospace;color:#baffea;letter-spacing:.08em}
+
+.work-copy { white-space:pre-wrap; overflow-wrap:anywhere; max-height:20rem; overflow:auto; font:inherit; }
+.work-board.grid {grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.work-board .stack {min-width:0;overflow-wrap:anywhere}
+.work-board > .stack {border-top:3px solid #8ba0d9;padding-top:.75rem}
+.work-board > .stack:nth-child(2){border-color:#e4ad68}
+.work-board > .stack:last-child{border-color:#5acda4}
+.work-tabs button[aria-pressed=true]{background:#b3f3db;color:#132222}
+@media(max-width:1100px){.work-board.grid{grid-template-columns:minmax(0,1fr)}}
+.dept-banner{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:.8rem}
+#talia-launch{position:fixed;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom));z-index:3;border-radius:2rem;box-shadow:0 4px 20px #0003}
+#shell:has(#talia-launch) main{padding-bottom:10rem}

@@ -160,6 +160,29 @@ export async function studioTools(ctx) {
   const { state, call, change } = ctx;
   const root = stack(),
     admin = ['administrator', 'founder'].includes(state.role);
+  if(state.features.workspaces && (admin || state.role==='department leader')){
+    const options=state.spaces.filter(d=>d.slug.length<=25&&(admin||d.name===state.assignment)).map(d=>[d.slug,d.name]);
+    if(options.length){
+      const select=field('slug','Space',options);
+      const file=field('banner','Centre-cropped banner · PNG, JPEG or WebP up to 4 MB','file');
+      file.lastChild.accept='image/png,image/jpeg,image/webp';
+      const preview=stack();
+      const publish=async artwork=>{
+        await ctx.rpc('department_banner',{space_slug:select.lastChild.value,artwork});
+        notify('Department banner updated.');
+        preview.replaceChildren();file.lastChild.value='';
+      };
+      const upload=form([select,file],'Preview banner',async({banner,slug})=>{
+        const {normalize}=await import('./media.js?v=teams1');
+        const png=await normalize(banner);
+        if(select.lastChild.value!==slug)return;
+        const img=new Image();img.src='data:image/png;base64,'+png;img.alt='Banner preview';img.className='dept-banner';
+        preview.replaceChildren(img,btn('Publish banner',()=>select.lastChild.value===slug&&publish(png)));
+      });
+      upload.onchange=()=>preview.replaceChildren();
+      root.append(details('Department banners',upload,preview,btn('Remove active banner',()=>confirm('Remove this banner?')&&publish(null))));
+    }
+  }
   if (state.role === 'founder' || state.role === 'department leader') {
     const spaces = state.spaces.filter((x) => state.role === 'founder' || x.name === state.assignment);
     if (state.role === 'founder') spaces.push({ slug: 'new', name: '', intro: '', accent: '#c1c6dd' });

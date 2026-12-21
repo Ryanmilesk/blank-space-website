@@ -1,0 +1,237 @@
+import {stack,grid,line,cluster,h,txt,label,pill,card,link,notify,btn,field,form,details,progress,when,el} from './ui.js';
+
+const modes=['Open','Apply','Invitation only','Closed'];
+const states=['To do','In progress','Done'];
+const sequence={'Team formation':'Planning',Planning:'Development',Development:'Testing',Testing:'Launch review',Published:'Maintenance'};
+const optional=(key,title,type='text',value='')=>field(key,title,type,value,false);
+const brief=(title,value)=>stack(label(title),txt(value));
+const badge=r=>cluster(pill(r.department),pill(r.phase),r.beginner&&pill('Beginner friendly'));
+const starter=()=>details('First time here?',
+ txt('Choose a department, then share an idea or reply with a skill you want to practise. No course is required.'),
+ txt('Look for beginner-friendly teams. Ask before claiming work and share a short update when you finish. Community voice rooms are separate from private projects.'),
+ cluster(link('Departments','#departments'),link('Idea Lab','#idea'),link('Learning','#learning')));
+
+export async function projectHome({call}) {
+ const data=await call('collab','directory');
+ if(data.restricted)return starter();
+ const current=data.projects.filter(r=>['Joined','Invited','Applied'].includes(r.status)&&!['Archived','Declined'].includes(r.phase));
+ return card(line(h('Your projects'),link('Find a team','#workspaces')),
+  ...current.slice(0,4).map(r=>line(stack(label(r.status==='Joined'?r.job:r.status),txt(r.name)),
+   pill(r.phase),r.pending&&pill(r.pending+' open tasks'),link('View','#workspaces/'+r.id))),
+  !current.length&&txt('Start small. Explore open teams or share an idea for the community’s first browser game.'),starter());
+}
+
+export async function directory(ctx,id){
+ const {call,state,render,report}=ctx;
+ const data=await call('collab','directory');
+ if(data.restricted)return card(txt('Private teams are currently limited to eligible verified adults.'),btn('Opt out of the talent directory',async()=>{await call('collab','unlist');notify('Unlisted')}),starter());
+ const {projects,me,admin,preferences:pref}=data;
+ const save=async (action,p,message='Saved')=>{
+  await call('collab',action,p);
+  notify(message);
+  if(action==='leave') location.hash='workspaces';
+  else await render();
+ };
+ const decide=r=>cluster(...[sequence[r.phase]&&r.owner&&sequence[r.phase],
+  ...(admin?({'Review':['Team formation','Declined'],'Launch review':['Published','Testing'],Archived:['Planning']}[r.phase]||[]):[]),
+  admin&&!['Declined','Archived'].includes(r.phase)&&'Archived'].filter(Boolean).map(status=>btn(
+   ({'Team formation':'Approve proposal',Declined:'Decline proposal',Archived:'Archive',Published:'Approve launch'}[status]||'Move to '+status),
+   ()=>confirm('Move '+r.name+' to '+status+'?')&&save('phase',{project:r.id,status}))));
+ function publish(r){
+  if(!admin||!['Published','Maintenance'].includes(r.phase))return null;
+  const file=optional('image','Optional square JPEG, PNG or WebP · 4 MB','file');
+  file.lastChild.accept='image/png,image/jpeg,image/webp';
+  return details('Public gallery',txt('Only the name, department, new summary and approved artwork become public. Replacing the entry clears previous artwork.'),
+    form([field('summary','Public summary · 10–600 characters','textarea'),file],'Publish to guests',async({summary,image})=>{
+      if(!confirm('Publish this reviewed text and artwork to everyone?'))return;
+      const cover=image?.size?await (await import('./media.js?v=teams1')).normalize(image):null;
+      await save('showcase',{project:r.id,summary,cover});
+    }),r.published_at&&btn('Withdraw from gallery',()=>save('showcase',{project:r.id})));
+ }
+ function listing(r){
+  const active=!['Review','Declined','Archived'].includes(r.phase);
+  return card(badge(r),h(r.name),txt(r.summary),brief('Looking for',r.needs),line(txt(r.commitment),pill(r.recruitment)),
+   r.leader&&txt('Lead · @'+r.leader),r.status&&pill(r.status==='Joined'?r.job:r.status),
+   cluster(r.status==='Joined'&&!['Review','Declined'].includes(r.phase)&&link('Open workspace','#workspaces/'+r.id,'btn primary'),
+    active&&(r.status==='Invited'||!r.status&&['Open','Apply'].includes(r.recruitment))&&r.recruitment!=='Closed'&&
+     btn(r.status==='Invited'?'Accept invitation':r.recruitment==='Apply'?'Apply':'Join team',()=>save('join',{project:r.id})),
+    ['Applied','Invited'].includes(r.status)&&btn(r.status==='Applied'?'Withdraw':'Decline',()=>save('leave',{project:r.id})),
+    !r.owner&&r.contact&&btn('Report',()=>report(null,r.contact))),decide(r),publish(r));
+ }
+ if(id){
+  const r=projects.find(x=>x.id===id);
+  const back=link('← All teams','#workspaces');
+  if(r?.blocked){
+   const conflicts=r.owner?await call('collab','conflicts',{project:id}):[];
+   return card(back,txt('A block prevents team access.'),r.owner?
+    btn('Remove blocked memberships',async()=>{if(confirm('Remove all blocked memberships?')){for(const member of conflicts)await call('collab','remove',{project:id,member});await render()}}):
+    btn('Leave team',()=>save('leave',{project:id})));
+  }
+  if(!r)return card(txt('Project no longer available.'),back);
+  if(r.status!=='Joined'||['Review','Declined'].includes(r.phase))return stack(back,listing(r));
+  const room=await call('collab','open',{project:id});
+  return stack(line(back,btn('Refresh',render)),r.owner&&state.features.talia&&r.phase!=='Archived'&&btn('Draft with TALIA',async()=> (await import('./talia.js')).assistant(ctx.db,id)),workspace(r,room,me,save,report,decide(r)));
+ }
+ const view=stack();
+ const tools=details('Skills, availability & permissions',form([
+  optional('skills','Skills you can share','text',pref?.skills),optional('learning','What you want to learn','text',pref?.learning),
+  optional('availability','Availability','text',pref?.availability),
+  field('listed','List these three fields, username and primary Space for eligible adults. Leave out personal details. Requires a discoverable profile.','checkbox',pref?.listed)
+ ],'Save preferences',p=>save('preferences',p)));
+ if(admin)tools.append(details('Proposal permissions',txt('Approved members · '+(data.approvals||[]).join(', ')),
+  form([field('username','Username'),field('approved','Permission',[['true','Grant'],['false','Revoke']])],'Update permission',p=>save('clearance',p))));
+ const record=stack();
+ tools.append(details('Verified contributions · only you',btn('Load record',async()=>{
+   const rows=await call('collab','record');
+   record.replaceChildren(...rows.map(w=>brief(w.name,w.title+' · '+when(w.completed))));
+   if(!rows.length)record.append(txt('No reviewed tasks yet.'));
+ }),record));
+ const matches=stack();
+ const talent=details('Find collaborators',txt('Volunteers only · shared Spaces first. Search by skill, availability or primary Space.'),
+  form([optional('search','Find a teammate','search')],'Search volunteers',async p=>{
+    const rows=await call('collab','talent',p);
+    matches.replaceChildren(...rows.map(t=>card(line(h('@'+t.username),pill(t.primary_space)),txt('Self-declared · '+t.skills),
+      t.learning&&txt('Learning · '+t.learning),t.availability&&txt(t.availability),cluster(
+       btn('Report',()=>report(null,t.id)),btn('Block',()=>confirm('Block this member?')&&ctx.change('safety','block',{id:t.id},'Blocked'))))));
+    if(!rows.length)matches.append(txt('No matches.'));
+  }),matches);
+ const header=card(line(h('Find your next project'),link('Member showcases','#project')),txt('Join a team at your own pace. Listings are visible to members. Team work stays private.'),tools,talent);
+ if(data.eligible){
+  const choices=[['','New proposal']];
+  if(state.features.idea){
+   const statuses=await call('collab','ideas');
+   if(Object.values(statuses).includes('Approved'))for(const idea of await call('board','list',{kind:'idea'}))
+    if(statuses[idea.id]==='Approved'&&(admin||idea.author===me))choices.push([idea.id,idea.title]);
+  }
+  header.append(details('Propose a project',form([
+   optional('id','Source',choices),field('name','Project name'),field('summary','Member listing','textarea'),
+   field('department','Department',state.spaces.map(d=>d.name)),field('needs','Skills & open roles'),
+   field('commitment','Expected time'),field('beginner','Beginner friendly','checkbox'),field('recruitment','Recruitment',modes,'Apply')
+  ],'Send for review',p=>save('propose',{...p,id:p.id||null},'Submitted for review'))));
+ }else header.append(link('Share an idea','#idea'));
+ const search=optional('search','Skills, title or commitment','search');
+ const filter=field('show','View',['All','My teams','Beginner friendly','Recruiting','My departments','Published',...(admin?['Review']:[])]);
+ const list=grid();
+ const draw=()=>{
+  const query=search.lastChild.value.toLowerCase().trim();
+  const result=projects.filter(r=>[r.name,r.summary,r.needs,r.commitment,r.department].join(' ').toLowerCase().includes(query)&&
+   ({All:true,'My teams':!!r.status,'Beginner friendly':r.beginner,Recruiting:['Open','Apply'].includes(r.recruitment)&&!['Review','Declined','Archived'].includes(r.phase),
+    'My departments':state.member.spaces.includes(r.department),Published:r.phase==='Published',Review:['Review','Launch review'].includes(r.phase)})[filter.lastChild.value]);
+  list.replaceChildren(...result.map(listing));
+  if(!result.length)list.append(card(txt('No matching projects yet.'),starter()));
+ };
+ search.oninput=filter.onchange=draw;draw();
+ view.append(header,cluster(search,filter),list);
+ return view;
+}
+
+function workspace(r,{team,work,repo},me,save,report,decisions){
+ const send=(action,p={})=>save(action,{...p,project:r.id});
+ const members=team.filter(t=>t.status==='Joined');
+ const name=id=>members.find(t=>t.member===id)?.name||'Former member';
+ const options=[['','Unassigned'],...members.map(t=>[t.member,t.name+' · '+t.job])];
+ const tasks=work.filter(w=>w.kind==='Task');
+ const done=tasks.filter(t=>t.state==='Done').length;
+ const edit=r.phase!=='Archived', lead=r.owner&&edit;
+ const summary=card(badge(r),h(r.name),txt(r.summary),
+  line(pill('Private · '+members.length+' on team'),txt(tasks.length?done+' of '+tasks.length+' tasks done':'No tasks yet')),
+  tasks.length&&progress(done,tasks.length,'Completed tasks'),repo&&link('GitHub repository',repo),decisions);
+ const people=details('Team & invitations',...team.map(t=>stack(line(txt(t.name),pill(t.status==='Joined'?t.job:t.status)),
+  t.member!==me&&cluster(btn('Report member',()=>report(null,t.member)),
+   lead&&r.recruitment==='Apply'&&t.status==='Applied'&&btn('Approve',()=>send('approve',t)),
+   lead&&btn('Remove',()=>confirm('Remove this member?')&&send('remove',t))),
+  lead&&t.member!==me&&t.status==='Joined'&&form([field('job','Role labels','text',t.job)],'Save roles',p=>send('role',{...p,member:t.member})))),
+  lead&&r.recruitment!=='Closed'&&form([field('username','Discoverable adult username')],'Invite',p=>send('invite',p)),
+  lead&&form([field('recruitment','Recruitment',modes,r.recruitment),optional('repo','GitHub repository URL','url',repo)],'Save settings',p=>send('settings',p)),
+  !r.owner&&btn('Leave project',()=>confirm('Leave this team?')&&send('leave')));
+ const kind=field('kind','Type',['Task','Note','Discussion','Update','Document','Meeting']);
+ const body=optional('body','Details or plain text','textarea');
+ body.lastChild.maxLength=12000;
+ const file=optional('file','Import UTF-8 text · 12 KB','file');
+ file.lastChild.accept='.txt,.md,.js,.py,.css,.json';
+ file.onchange=async()=>{
+  const f=file.lastChild.files[0];
+  if(!f)return;
+  try{
+   if(f.size>12000||!/[.](txt|md|js|py|css|json)$/i.test(f.name))throw Error();
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+   if(text.includes('\0'))throw Error();
+   body.lastChild.value=text;
+   kind.lastChild.value='Document';sync();
+  }catch{notify('Choose a UTF-8 text file up to 12 KB.');file.lastChild.value=''}
+ };
+ const due=optional('due','Date','date'), priority=field('priority','Priority',['Normal','High','Low']);
+ const assign=optional('member','Assign to',options);
+ const sync=()=>{
+  const task=kind.lastChild.value==='Task';
+  for(const n of [assign,priority])n.hidden=n.lastChild.disabled=!task;
+  due.hidden=due.lastChild.disabled=!task&&kind.lastChild.value!=='Meeting';
+  file.hidden=kind.lastChild.value!=='Document';
+ };
+ kind.onchange=sync;sync();
+ const compose=details('Add task, discussion, note or meeting',form([kind,field('title','Title'),file,body,due,priority,...(lead?[assign]:[])],
+  'Share with team',({file,...p})=>send('add',p)));
+ function entry(w){
+  const task=w.kind==='Task', can=edit&&task&&!w.reviewer, id=w.id;
+  const text=el('pre',w.body,'work-copy');
+  return card(label([task?w.priority+' · '+w.state:w.kind,w.due].filter(Boolean).join(' / ')),h(w.title),w.body&&text,
+   txt(name(w.author)+' · '+when(w.created)),task&&pill(w.assigned?name(w.assigned):'Unassigned'),
+   w.reviewer&&pill('Verified by '+name(w.reviewer)),
+   can&&lead&&w.state!=='Done'&&details('Assignment',form([optional('member','Assign',options,w.assigned)],'Update',p=>send('assign',{...p,id}))),
+   cluster(can&&!w.assigned&&btn('Claim',()=>send('claim',{id})),
+    ...(can&&w.assigned&&(lead||w.assigned===me)?states.filter(s=>s!==w.state).map(status=>btn(status,()=>send('move',{id,status}))):[]),
+    can&&lead&&w.assigned!==me&&w.state==='Done'&&btn('Verify contribution',()=>send('verify',{id})),
+    edit&&!task&&(lead||w.author===me)&&btn('Delete',()=>confirm('Delete this entry?')&&send('delete',{id})),
+    w.author&&w.author!==me&&btn('Report',()=>report(null,w.author))));
+ }
+ const content=stack();
+ const tabs=cluster();
+ const views=['Board','List','Calendar','Discussions','Notes & files','Updates'];
+ function show(key){
+  for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===key));
+  if(key==='Board'){
+   const board=grid(...states.map(s=>{
+    const rows=tasks.filter(t=>t.state===s);
+    return stack(line(h(s),pill(rows.length)),...rows.map(entry),!rows.length&&txt('No tasks'));
+   }));
+   board.classList.add('work-board');content.replaceChildren(board);return;
+  }
+  const rows=key==='Calendar'?work.filter(w=>w.due).sort((a,b)=>a.due.localeCompare(b.due)):
+   work.filter(w=>({List:['Task'],Discussions:['Discussion'],'Notes & files':['Document','Note'],Updates:['Update','Meeting']})[key].includes(w.kind));
+  content.replaceChildren(...rows.map(entry));
+  if(!rows.length)content.append(txt('Nothing here yet.'));
+ }
+ for(const key of views)tabs.append(btn(key,()=>show(key)));
+ tabs.classList.add('work-tabs');
+ show('Board');
+ return stack(summary,people,edit&&compose,tabs,content);
+}
+
+export async function feed({rpc,state,focus}){
+ const topic=field('topic','Department or topic',['All','General','Collaboration','Help','Resources','Learning circles',...state.spaces.map(d=>d.name)]);
+ const list=stack();
+ let last,revision=0;
+ const more=btn('Show more',()=>draw(false));
+ async function draw(reset){
+  const ticket=++revision;
+  if(reset){last=null;list.replaceChildren(txt('Loading updates…'));more.hidden=true}
+  try{
+   const rows=await rpc('activity_feed',{topic_filter:topic.lastChild.value==='All'?null:topic.lastChild.value,before_time:last?.created_at||null,before_id:last?.id||null});
+   if(ticket!==revision)return;
+   if(reset)list.replaceChildren();
+   for(const r of rows.slice(0,12)){
+    const open=link('Open '+r.kind,'#'+r.kind);
+    open.onclick=()=>focus(r.parent_id||r.id);
+    list.append(card(line(label(r.topic+' · '+r.kind),txt(when(r.created_at))),h(r.title||'Reply'),el('pre',r.body,'work-copy'),open));
+    last=r;
+   }
+   if(!last)list.append(txt('No recent updates.'));
+   more.hidden=rows.length<=12;
+  }catch(e){
+   if(ticket===revision&&reset)list.replaceChildren(txt(e.publicMessage||'Updates unavailable.'),btn('Retry',()=>draw(true)));
+   else notify('Could not load more updates.');
+  }
+ }
+ topic.onchange=()=>draw(true);await draw(true);
+ return stack(cluster(topic,state.features.idea&&link('Ask for help or share an idea','#idea'),state.features.project&&link('Post an update','#project')),list,more);
+}

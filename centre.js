@@ -96,7 +96,7 @@ async function library(){
   for(const [label,names] of Object.entries({
     'Wallet':['bits'],'Progression ranks':['origin','explorer','creator','architect','visionary','infinite'],
     'Public branding':['logo','favicon'],
-    'Game covers':['three','chess','stack','pairs','switchboard','words','tiles','signal','sudoku','merge','activity-knockout','activity-colour'],'Department icons':['code','ai','gaming','robotics','development','animation','anime','creative'].map(k=>'department-'+k),
+    'Game covers':['three','chess','stack','pairs','switchboard','words','tiles','signal','sudoku','merge','activity-knockout','activity-colour'],'Department icons':['code','ai','gaming','robotics','development','animation','anime','creative','design','photography','business','audio'].map(k=>'department-'+k),
     'Achievements':['daily','tutorial','streak','game','lesson','mission','competition','puzzle','practice','milestone'].map(k=>'award-'+k),
     'Dashboard artwork':['event','announcement','lesson','radio'],'Shop category artwork':['badge','title','border','theme','portrait','banner','name'],
     'Voice participant artwork':['voice-default'],'Seasonal missions':['season'],'Reserved drafts':['frame','podcast'],'Profile and community avatars':['cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator']

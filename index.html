@@ -15,7 +15,7 @@
   <script src="supabase-config.js" defer></script>
   <script src="account.js?v=guest1" defer></script>
   <script src="artwork.js" defer></script>
-  <script type="module" src="guest.js?v=guest1"></script>
+  <script type="module" src="guest.js?v=teams1"></script>
 <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="loading.css">
 </head>
@@ -64,7 +64,7 @@
       <div class="hero-content">
         <p class="eyebrow">A creative technology community</p>
         <h1 id="hero-title">Make something<br><span>out of nothing.</span></h1>
-        <p>Explore technology Spaces, play games with friends, and build projects with a creative community.</p>
+        <p>Meet artists, developers and curious beginners. Share an idea, learn from each other and build something together.</p>
         <div class="start-links"><a class="button button-light" id="hero-join" href="#join">Join blank.space <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2M3 2h11v11"/></svg></span></a>
         <a class="browse" href="#guest">Explore as Guest <span aria-hidden="true">↓</span></a></div>
       </div>
@@ -138,7 +138,7 @@
     <section class="spaces guest-region" id="guest" aria-labelledby="guest-title">
       <div class="section-inner">
         <p class="section-label">Guest preview</p>
-        <div class="section-heading"><h2 id="guest-title">Explore blank.space</h2><p>Browse public highlights before joining. Members can chat, play together, earn Bits and customize their profiles.</p></div>
+        <div class="section-heading"><h2 id="guest-title">Explore blank.space</h2><p>Browse approved projects and events. Join to ask for feedback, share your work or help a team test its first prototype.</p></div>
         <nav class="guest-links" aria-label="Guest previews">
           <a href="#spaces">Spaces</a><a href="#guest-games">Games</a><a href="#guest-shop">Bits Shop</a>
           <a href="#public-projects">Projects</a><a href="#public-events">Events</a><a href="#public-exhibitions">Exhibitions</a>
@@ -148,6 +148,8 @@
           <h3>Community</h3><p>Ask for feedback in Space channels, compare ideas, or meet friends in voice rooms.</p>
           <div class="guest-links"><a href="#join" data-guest-action="send messages">Open discussions</a><a href="#join" data-guest-action="join voice calls">Join a voice room</a></div>
         </div>
+        <div class="guest-group" hidden id="launch-gallery"><h3>Launched by the community</h3><div class="cards"></div></div>
+        <div class="guest-group" id="public-updates"><h3>Community updates</h3><div class="cards" data-guest="updates"><p>Loading updates…</p></div></div>
         <div class="guest-group" id="guest-games"><h3>blank.play</h3><div class="cards" data-guest="games"><p>Loading game previews…</p></div></div>
         <div class="guest-group" id="guest-shop"><h3>Bits Shop</h3><div class="cards" data-guest="shop"><p>Loading collections…</p></div></div>
         <div class="guest-group" id="public-projects"><h3>Public projects</h3><div class="cards" data-guest="projects"><p>Loading public projects…</p></div></div>

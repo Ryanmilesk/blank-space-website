@@ -1,6 +1,6 @@
 import {concernButton} from './concerns.js';
 import { card, h, stack, txt, field, form, btn, image, notify, details } from './ui.js';
-async function normalize(file) {
+export async function normalize(file) {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 4194304)
     throw Object.assign(Error(), { publicMessage: 'Select a JPEG, PNG or WebP file up to 4 MiB.' });
   const bitmap = await createImageBitmap(file);
