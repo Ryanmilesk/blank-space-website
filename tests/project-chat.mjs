@@ -33,6 +33,21 @@ try{
  await chat('seen',{cursor:first});assert.equal((await mine())[0].unread,false);
  await chat('send',{body:'Reply',nonce:nonce(2)});
  await as(1);assert.equal((await mine())[0].unread,true);
+ // More than twelve messages must remain numeric across the 9→10 boundary.
+ for(let n=3;n<=13;n++){
+  await db.exec("reset role;update bs_private.cooldowns set touched=now()-interval '1 hour';set role authenticated");
+  assert.equal(await chat('send',{body:'Fixture message '+n,nonce:nonce(n)}),String(n));
+ }
+ const ordered=(await chat('list')).messages;
+ assert.deepEqual(ordered.map(m=>m.id),Array.from({length:13},(_,i)=>String(i+1)));
+ assert(ordered.every(m=>typeof m.id==='string'));
+ assert.deepEqual((await chat('list',{before:'10'})).messages.map(m=>m.id),Array.from({length:9},(_,i)=>String(i+1)));
+ assert.deepEqual((await chat('list',{before:'13'})).messages.map(m=>m.id),Array.from({length:12},(_,i)=>String(i+1)));
+ await as(2);assert.equal((await mine())[0].unread,true);
+ await chat('seen',{cursor:'9'});assert.equal((await mine())[0].unread,true);
+ await chat('seen',{cursor:'13'});assert.equal((await mine())[0].unread,false);
+ await chat('seen',{cursor:'9'});assert.equal((await mine())[0].unread,false);
+ await as(1);
  await call('remove',{project,member:id(2)});
  await as(2);await assert.rejects(chat('list'));await assert.rejects(chat('send',{body:'Denied',nonce:nonce(3)}));await assert.rejects(chat('seen',{cursor:first}));
  assert.deepEqual(await mine(),[]);
@@ -41,5 +56,5 @@ try{
  await q("select bs_toggle('chat',true,'resume test')");
  await db.exec("reset role;set role anon");
  await assert.rejects(chat('list'),/permission/);
- console.log('Project Chat membership, removed/nonmember/teen denial, message privacy, idempotent sends, unread clearing and feature controls passed.');
+ console.log('Project Chat numeric ordering of 13 messages across 9→10, string IDs/pagination, monotonic unread clearing, membership, removed/nonmember/teen denial, message privacy, idempotent sends, unread clearing and feature controls passed.');
 }finally{await db.close()}
