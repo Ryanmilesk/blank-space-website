@@ -375,7 +375,7 @@ function rankPanel() {
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=code1')).projectHome(context()); if(projects)result.prepend(projects); }
+    try { const projects=await (await import('./collaboration.js?v=plan1')).projectHome(context()); if(projects)result.prepend(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -1542,8 +1542,8 @@ const views = {
   messages:()=>import('./messages.js?v=inbox-ui1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=code1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=code1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=plan1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=plan1')).feed(context()),
   home,
   explore,
   departments,

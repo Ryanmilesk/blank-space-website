@@ -1,3 +1,4 @@
+import {roadmap,decisionPolls} from './project-plan.js';
 import {sharedCode} from './shared-code.js';
 import {projectChat} from './project-chat.js';
 import {stack,grid,line,cluster,h,txt,label,pill,card,link,notify,btn,field,form,details,progress,when,el} from './ui.js';
@@ -111,9 +112,10 @@ export async function directory(ctx,id){
   if(r.status!=='Joined'||['Review','Declined'].includes(r.phase))return stack(back,listing(r));
   if(initial===null)return card(back,txt('Workspace unavailable.'),btn('Retry',render));
   const room=await call('collab','open',{project:id});
+  const plan=await call('project_plan','get',{project:id});
   const notice=txt('');
   notice.setAttribute('role','status');
-  const body=workspace(ctx,r,room,me,save,report,decide(r));
+  const body=workspace(ctx,r,room,me,save,report,decide(r),plan);
   const root=stack(line(back,btn('Refresh',render)),notice,r.owner&&state.features.talia&&r.phase!=='Archived'&&btn('Draft with TALIA',async()=> (await import('./talia.js')).assistant(ctx.db,id)),body);
   root.mountWorkspace=()=>{
     const [,,kind,target]=location.hash.split('/');
@@ -179,22 +181,18 @@ export async function directory(ctx,id){
  return view;
 }
 
-function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
+function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
  const send=(action,p={})=>save(action,{...p,project:r.id});
  const members=team.filter(t=>t.status==='Joined');
  const name=id=>members.find(t=>t.member===id)?.name||'Former member';
  const options=[['','Unassigned'],...members.map(t=>[t.member,t.name+' · '+t.job])];
  const tasks=work.filter(w=>w.kind==='Task');
- const assigned=tasks.filter(t=>t.assigned===me&&t.state!=='Done')
-  .sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
- const now=new Date();
- const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
- const dueLabel=t=>!t.due?'No deadline':t.due===today?'Due today':t.due<today?'Overdue · '+t.due:'Due '+t.due;
  const done=tasks.filter(t=>t.state==='Done').length;
  const edit=r.phase!=='Archived', lead=r.owner&&edit;
+ const planSave=async(action,p)=>{await ctx.call('project_plan',action,{project:r.id,...p});notify('Project updated');await ctx.render()};
  const summary=card(badge(r),h(r.name),txt(r.summary),
   line(pill('Private · '+members.length+' on team'),txt(tasks.length?done+' of '+tasks.length+' tasks done':'No tasks yet')),
-  tasks.length&&progress(done,tasks.length,'Completed tasks'),repo&&link('GitHub repository',repo),decisions);
+  tasks.length&&progress(done,tasks.length,'Completed tasks'),repo&&link('GitHub repository',repo),decisions.children.length&&details('Project status',decisions));
  const people=details('Team & invitations',...team.map(t=>{const row=stack(line(txt(t.name),pill(t.status==='Joined'?t.job:t.status)),
   t.member!==me&&cluster(btn('Report member',()=>report(null,t.member)),
    lead&&r.recruitment==='Apply'&&t.status==='Applied'&&btn('Approve',()=>send('approve',t)),
@@ -237,7 +235,8 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
   const entry=card(label([task?w.priority+' · '+w.state:w.kind,w.due].filter(Boolean).join(' / ')),h(w.title),w.body&&text,
    txt(name(w.author)+' · '+when(w.created)),task&&pill(w.assigned?name(w.assigned):'Unassigned'),
    w.reviewer&&pill('Verified by '+name(w.reviewer)),
-   can&&lead&&w.state!=='Done'&&details('Assignment',form([optional('member','Assign',options,w.assigned)],'Update',p=>send('assign',{...p,id}))),
+   can&&plan.can_manage&&w.state!=='Done'&&details('Assignment',form([optional('member','Assign',options,w.assigned)],'Update',p=>planSave('assign',{...p,id}))),
+   task&&plan.can_manage&&details('Task phase',form([field('number','Phase',plan.phases.map(p=>[String(p.number),p.name]),String(w.plan_phase||1))],'Move to phase',p=>planSave('place',{...p,id}))),
    cluster(can&&!w.assigned&&btn('Claim',()=>send('claim',{id})),
     ...(can&&w.assigned&&(lead||w.assigned===me)?states.filter(s=>s!==w.state).map(status=>btn(status,()=>send('move',{id,status}))):[]),
     can&&lead&&w.assigned!==me&&w.state==='Done'&&btn('Verify contribution',()=>send('verify',{id})),
@@ -248,13 +247,12 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
  const content=stack();
  let stopChat=()=>{},startChat=()=>{},codeTicket=0;
  const tabs=cluster();
- const views=['Board',...(ctx.state.features.chat?['Chat']:[]),'My tasks','List','Calendar','Discussions','Notes & files','Updates'];
+ const views=['Board',...(ctx.state.features.chat?['Chat']:[]),'Calendar','Discussions','Notes & files','Updates'];
  function show(key,initial=false){
   const ticket=++codeTicket;
   stopChat();stopChat=()=>{};startChat=()=>{};
   if(!initial)history.replaceState({...history.state,workspaceTab:key},'', '#workspaces/'+r.id+(key==='Discussions'?'/discussions':key==='Board'?'/board':key==='Chat'?'/chat':''));
 
-  if(key==='My tasks'&&!assigned.length)content.replaceChildren(txt('No open assignments.'));
 
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===key));
   if(key==='Chat'){
@@ -263,17 +261,7 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
    if(content.isConnected)startChat();
    return;
   }
-  if(key==='Board'){
-   const board=grid(...states.map(s=>{
-    const rows=tasks.filter(t=>t.state===s);
-    return stack(line(h(s),pill(rows.length)),...rows.map(entry),!rows.length&&txt('No tasks'));
-   }));
-   board.classList.add('work-board');content.replaceChildren(board);return;
-  }
-  if(key==='My tasks'){
-   if(assigned.length)content.replaceChildren(...assigned.map(t=>stack(pill(dueLabel(t)),entry(t))));
-   return;
-  }
+  if(key==='Board'){content.replaceChildren(roadmap(ctx,r.id,plan,tasks,entry));return;}
   if(key==='Notes & files'){
    const slot=stack(txt('Loading shared code…'));
    content.replaceChildren(slot,...work.filter(w=>['Document','Note'].includes(w.kind)).map(entry));
@@ -283,14 +271,13 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions){
    return;
   }
   const rows=key==='Calendar'?work.filter(w=>w.due).sort((a,b)=>a.due.localeCompare(b.due)):
-   work.filter(w=>({List:['Task'],Discussions:['Discussion'],'Notes & files':['Document','Note'],Updates:['Update','Meeting']})[key].includes(w.kind));
-  content.replaceChildren(...rows.map(entry));
+   work.filter(w=>({Discussions:['Discussion'],'Notes & files':['Document','Note'],Updates:['Update','Meeting']})[key].includes(w.kind));
+  content.replaceChildren(...rows.filter(w=>!plan.polls.some(p=>p.id===w.id)).map(entry));
+  if(key==='Discussions')content.prepend(decisionPolls(ctx,r.id,plan));
   if(!rows.length)content.append(txt('Nothing here yet.'));
  }
  for(const key of views)tabs.append(btn(key,()=>show(key)));
  tabs.classList.add('work-tabs');
- if(assigned.length&&edit)summary.append(line(txt(assigned[0].title+' · '+dueLabel(assigned[0])),
-  btn('View assignments ('+assigned.length+')',()=>{show('My tasks');tabs.scrollIntoView({block:'start'})})));
  const targetTab=location.hash.split('/')[2];
  show(targetTab==='chat'&&ctx.state.features.chat?'Chat':targetTab==='discussions'?'Discussions':['board','task','team'].includes(targetTab)?'Board':views.includes(history.state?.workspaceTab)?history.state.workspaceTab:'Board',true);
  const root=stack(summary,people,edit&&compose,tabs,content);

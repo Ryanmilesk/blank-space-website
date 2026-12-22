@@ -173,6 +173,42 @@ process.env.BS_BROWSER = '1';
       console.log('Inbox opt-in/disclosure, private founder request, acceptance, grouped bell links, Messages navigation, profile actions and phone/desktop layouts passed.');
       return;
     }
+    if(process.env.BS_PLAN_ONLY){
+      const project=await rpc('collab','propose',{name:'Plan workspace',summary:'Fixture only',department:'Gaming',needs:'Tester',commitment:'Flexible',recruitment:'Open'});
+      await rpc('collab','phase',{project,status:'Team formation'});
+      const add=async(title)=>{await db.exec("reset role;update bs_private.cooldowns set touched=now()-interval '1 hour';set role authenticated");await rpc('collab','add',{project,kind:'Task',title,body:'Fixture body'})};
+      await add('Unassigned prototype');
+      await rpc('project_plan','phase',{project,name:'Release',position:2});
+      for(const width of [1280,360]){
+        await page.setViewportSize({width,height:850});await page.goto('http://localhost/dashboard.html#workspaces/'+project+'/board');await page.reload();
+        await page.getByRole('button',{name:'Board',exact:true}).waitFor();
+        assert.equal(await page.getByRole('button',{name:'My tasks',exact:true}).count(),0);
+        assert.equal(await page.getByRole('button',{name:'List',exact:true}).count(),0);
+        await page.getByText('Phase 1 · 0/1 completed',{exact:true}).waitFor();
+        const phase=page.locator('details').filter({has:page.locator('summary').getByText('Release · 0/0 completed',{exact:true})}).first();
+        assert.equal(await phase.evaluate(n=>n.open),false);
+        await page.getByLabel('Tasks',{exact:true}).selectOption('My assignments & unassigned');
+        await page.getByRole('heading',{name:'Unassigned prototype',exact:true}).waitFor();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Plan overflow');
+        await page.getByRole('button',{name:'Discussions',exact:true}).click();
+        if(width===1280){
+          await page.getByText('Ask the team',{exact:true}).click();await page.getByLabel('Decision question',{exact:true}).fill('Prototype first?');
+          await page.getByLabel('Options · one per line, 2–6',{exact:true}).fill('Yes\nReview first');await db.exec("reset role;update bs_private.cooldowns set touched=now()-interval '1 hour';set role authenticated");await page.getByRole('button',{name:'Create poll',exact:true}).click();
+          await page.getByRole('button',{name:'Discussions',exact:true}).click();
+        }
+        await page.getByText('Prototype first?',{exact:true}).click();await page.getByLabel('Your choice',{exact:true}).selectOption('2');
+        await page.getByRole('button',{name:width===1280?'Vote':'Update vote',exact:true}).click();
+        await page.getByRole('button',{name:'Discussions',exact:true}).click();await page.getByText('Prototype first?',{exact:true}).click();
+        await page.getByText('1 vote',{exact:true}).waitFor();
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Poll overflow');
+      }
+      await page.getByRole('button',{name:'Board',exact:true}).click();
+      await page.getByRole('button',{name:'Claim',exact:true}).click();await page.getByRole('button',{name:'Done',exact:true}).click();
+      await page.getByText('1 of 1 tasks done',{exact:true}).waitFor();
+      await page.getByText('Phase 1 · 1/1 completed',{exact:true}).waitFor();
+      assert.equal(await page.getByText('Release · 0/0 completed',{exact:true}).evaluate(n=>n.parentElement.open),true);
+      assert.deepEqual(errors,[]);console.log('Phased Board and Discussions poll mobile/desktop integration passed; unassigned tasks visible, redundant tabs absent, current phase expanded and other phase collapsed.');return;
+    }
     if(process.env.BS_SHARED_CODE_ONLY){
       const project=await rpc('collab','propose',{name:'Code workspace',summary:'Fixture only',department:'Gaming',needs:'Tester',commitment:'Flexible',recruitment:'Open'});
       await rpc('collab','phase',{project,status:'Team formation'});
@@ -373,12 +409,12 @@ process.env.BS_BROWSER = '1';
     await click('Share with team');
     await see('First review');
     await click('Claim');
-    await click('View assignments (1)');
-    await see('No deadline');
+    await page.getByLabel('Tasks',{exact:true}).selectOption('My assignments & unassigned');
+    await see('First review');
     await click('Refresh');
-    await see('No deadline');
+    await see('First review');
     await click('Done');
-    await see('No open assignments.');
+    await see('Phase 1 · 1/1 completed');
     await see('1 of 1 tasks done');
     await page.setViewportSize({width:360,height:780});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Workspace overflow');

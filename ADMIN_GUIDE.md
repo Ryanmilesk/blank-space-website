@@ -157,3 +157,15 @@ Archived projects are read-only. Removal clears code-admin permission. A save
 from an older revision fails and keeps the draft; copy it before loading latest.
 Limits: 64 KiB per revision, 500 revisions per project; latest 50 revision
 entries in the interface. Code is inert text and is never run.
+
+### Project roadmap and decisions
+Board is the single task view. Existing tasks appear in Phase 1; use the Tasks
+filter for personal assignments and unassigned work. Completed/total progress
+comes from task state. The current incomplete phase expands automatically.
+Joined project leads or existing site administrators use Roadmap settings,
+Manage phase, Task phase and Assignment controls. Role labels and shared-code
+editor permission do not grant these management rights. Phase names/order can
+change; phases cannot be deleted in this minimal release. New tasks start in
+Phase 1 and can then be moved. Discussions → Team decisions supports a question,
+2–6 options and one changeable vote per current member. Results show counts,
+not voter identities. Archived projects are read-only.

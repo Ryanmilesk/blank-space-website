@@ -553,3 +553,40 @@ Syntax and diff checks passed. Earlier runs used an interim Founder tools label;
 final fixture and integration runs passed after restoring the original tools.
 No real-member messages were read. Real phones and live multi-account Auth
 remain untested. Release is separate from the shared Python-file update.
+
+Published the separate Messages UI release as Pages
+02d67a2de8a9beeaa3da2b6326e12b94ba2940da. All four live runtime files match
+00408ad. Verified the live Terms still begins with Direct messages and safety
+review. No database, live session or member-content changes were made.
+
+## Project phased Board and decision polls
+Reused workspace/task/notification systems. Board replaces redundant List and
+My tasks tabs with ordered phases and an assignments/unassigned filter. Existing
+tasks read as Phase 1 through a column default, with no task UPDATE or backfill.
+Task assignments, completion, history and alert triggers remain intact. Overall
+and per-phase progress derive from task states; current phase expands, others
+collapse except task deep links. Project status/phase controls are secondary.
+Discussions contains lightweight private decision polls with 2–6 options and one
+changeable vote/member. No new tab, chat system, dependency, service or cost.
+
+202612210010_project_plan.sql adds private phase/poll/vote tables and a guarded
+RPC. Joined eligible leads/site admins manage phases and assignment. Plain role
+labels and code-editor grants do not elevate rights. Members can vote and read;
+nonmembers/removed members are denied. Archived projects are read-only. Removed
+members' retained votes do not count. Same-choice voting is idempotent; changes
+are throttled. Existing workspace revision polling refreshes the view.
+
+Passed tests/project-plan.mjs for pre-migration record preservation, Phase 1,
+phase order, admin assignment alerts, membership, private voting and archive.
+Passed BS_PLAN_ONLY=1 node tests/browser.cjs at 360/1280px: phased board, filters,
+unassigned visibility, poll creation/results, automatic completion/current phase
+and no overflow. Fixed explicit select labels and fixture cooldown handling.
+Passed project-chat.mjs, shared-code.mjs and project-actions.mjs regressions,
+module syntax and diff checks. No real project/task/message content was read or
+edited for testing. Real phones and live multi-account behavior remain untested.
+Old default browser assertions were updated for the intentionally consolidated
+Board; the focused branch ran, not the entire browser suite. Polls live in
+Discussions; there is no separate poll room or new background subscription.
+Also passed BS_PROJECT_CHAT_ONLY=1 node tests/browser.cjs after the new plan
+migration, covering Chat/Discussions separation, unread clearing and removal
+revocation on desktop/mobile. No shared-code or notification API was replaced.
