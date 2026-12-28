@@ -189,3 +189,11 @@ fresh quota reservation. Every human approval/rejection/removal is audited.
 No access to DMs or private project records is granted by this tool. Keep
 moderation_ready false if review is unavailable. See DEPLOYMENT_GUIDE.md before
 any future activation; no credentials or activation are requested in the UI.
+
+
+Ask Talia founder exception: only the server-owned founder flag exempts that
+request author from site daily caps. Ordinary admins/members retain both daily
+caps. Separate founder counters and per-author usage remain available for
+monitoring. Free-provider availability, rate/concurrency limits, consent, adult
+eligibility and both moderation approvals still apply. No UI role claim can
+activate the exception. This revision remains checked-in and unapplied.

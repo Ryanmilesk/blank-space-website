@@ -655,3 +655,30 @@ The public page therefore has an explicitly tested setup-incomplete/disabled
 state. Keys/AI/provider processing and publication remain unavailable. The tested
 migration must still be applied before any future activation. This is a partial
 backend deployment, not an operational public chatbot.
+
+Published source/disabled UI as Pages 8e596b303d67ed282910cc23408460f8368a2690.
+All ten live runtime/policy files match bb718f1. Retrieved deployed ask-talia
+Edge source matches reviewed index.ts/handler.mjs; JWT verification is true.
+Anonymous Edge request returned 401. New public database RPC returned the
+expected 404, confirming the migration is still NOT installed. No provider,
+secret or enable-switch activation occurred. UI explicitly says setup incomplete
+and requests disabled. Production migration is the remaining deployment blocker.
+Temporary local PostgreSQL server stopped after successful fixture tests.
+
+
+## Founder daily-cap exemption · static-only revision
+Revised the existing UNAPPLIED Ask Talia migration. Founder identity uses only
+bs_private.admins.is_leader for the request author, not all admins or the
+moderator generating someone else's answer. Only site daily-cap checks skip;
+all safety, rate/concurrency, age/consent, moderation and free-provider guards
+remain. Founder usage counts separately in daily founder_submissions/requests;
+member aggregates never reset/decrement or gain capacity from founder activity.
+Per-author counts include all activity. Public disclosure clarifies the limits.
+Local PostgreSQL fixtures passed founder/member/admin/forged-claim, distinct
+counters, full-member-aggregate, role revocation, concurrent/rate, age/consent and
+disabled/moderation tests. Mock provider/claim rejection and rate-limit fallback
+guards passed. No production SQL/test DDL, provider/key activation or Edge
+redeployment is authorized/performed. Only tested static/source changes publish.
+Public AI UI fixtures passed at 360/1280px light/dark, including the quota notice
+and disabled/setup-incomplete behavior. Mock provider tests retain fail-closed
+rate-limit behavior without fallback and reject client founder/role claims.

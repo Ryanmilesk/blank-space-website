@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    window.db={auth:{getSession:async()=>({data:{session:signed?{user:{id:'fixture'}}:null}})},rpc:async(name,p)=>{calls.push([name,p]);return {data:p.action==='list'?[{id:'fixture-post',alias:'Member 1234',question:'Public approved fixture',answer:'<script>window.bad=true</script>\n    code hint',published:new Date().toISOString()}]:[]}},functions:{invoke:async(name,p)=>{calls.push([name,p.body]);return {data:p.body.action==='status'?{enabled}: {status:'input_review'}}}}};
    const module=await import('./ask-talia.js');window.mount=module.mountPublicAI;await mount(db);
   },mode);
-  await page.getByRole('heading',{name:'Public approved fixture',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Submit for review'}).count(),0);assert.equal(await page.evaluate(()=>window.bad),undefined);
+  await page.getByRole('heading',{name:'Public approved fixture',exact:true}).waitFor();await page.getByText('Ordinary members have site daily caps. Only the server-owned founder role is exempt from those daily caps; provider free-tier limits, rate/concurrency limits and all safety/moderation rules still apply.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Submit for review'}).count(),0);assert.equal(await page.evaluate(()=>window.bad),undefined);
   await page.evaluate(async()=>{window.goodRpc=db.rpc;db.rpc=async()=>({error:{code:'PGRST202'}});await mount(db)});
   await page.getByText('Ask Talia is not activated yet. Public AI chat setup is incomplete; requests are disabled.',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Submit for review'}).count(),0);

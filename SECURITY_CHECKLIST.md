@@ -79,3 +79,7 @@ Keys stay only in server environment. Atomic PostgreSQL locks enforce local and
 global budgets; run tokens protect retries/deletion and stale completions.
 Existing DM/privacy/access controls remain untouched. Disabled until verified
 free-account/provider review, keys, operator approval and moderation availability.
+Founder-only Ask Talia daily exemption (unapplied): server-owned admins.is_leader
+for the request author skips only site daily caps. Other admins remain capped.
+Founder counters are separate from the unchanged member aggregate; rate/lease,
+adult/consent, moderation, output bounds and free-provider guards remain enforced.

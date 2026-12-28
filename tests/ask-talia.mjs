@@ -36,7 +36,7 @@ for(const options of [{auth:false},{ageDenied:true},{roleDenied:true},{limit:tru
  const f=fixture();assert.equal((await f.request({action:'submit',id,question:'Fixture public question'})).data.error,'consent_required');
  assert.equal((await f.request({action:'submit',id,question:'Fixture public question',consent:CONSENT})).data.status,'input_review');assert(!f.calls.some(c=>c.url.includes('groq.com')),'No provider call before human input review');
 }
-for(const extra of [{task:{title:'PRIVATE FIXTURE TASK'}},{project:'fixture-project'},{messages:[{role:'user',content:'private history'}]},{model:'paid-model'},{question:'x'.repeat(2001)}]){
+for(const extra of [{task:{title:'PRIVATE FIXTURE TASK'}},{project:'fixture-project'},{messages:[{role:'user',content:'private history'}]},{model:'paid-model'},{is_founder:true},{role:'founder'},{question:'x'.repeat(2001)}]){
  const f=fixture();assert.equal((await f.request({action:'submit',id,question:'Allowed summary',consent:CONSENT,...extra})).status,400);assert(!f.calls.some(c=>c.url.includes('groq.com')));
 }
 {
@@ -44,6 +44,7 @@ for(const extra of [{task:{title:'PRIVATE FIXTURE TASK'}},{project:'fixture-proj
  const gen=f.calls.find(c=>c.url.includes('groq.com'));assert.equal(gen.body.messages.length,2);assert.equal(gen.body.messages[1].content,'Human-approved non-sensitive fixture summary');assert.equal(gen.body.max_tokens,384);assert.equal(f.calls.find(c=>c.body?.action==='start').body.p.units,2);assert(!JSON.stringify(gen.body).includes(id));
  assert(f.calls.some(c=>c.body?.action==='complete'));assert(!f.calls.some(c=>/bs_collab|bs_dm|bs_project/.test(c.url)));
 }
+{const f=fixture({status:429,groqBody:{error:{code:'rate_limit_exceeded'}},env:{ASK_TALIA_OPENROUTER_FALLBACK:'false'}});assert.equal((await f.request(generate)).status,429);assert(!f.calls.some(c=>c.url.includes('openrouter.ai')));}
 for(const status of [429,503]){
  const f=fixture({status,groqBody:{error:{code:'rate_limit_exceeded'}}});assert.equal((await f.request(generate)).status,200);
  const fallback=f.calls.find(c=>c.url.endsWith('openrouter.ai/api/v1/chat/completions'));assert(fallback);assert(fallback.body.model.endsWith(':free'));assert.deepEqual(fallback.body.provider.max_price,{prompt:0,completion:0});assert.equal(fallback.body.provider.allow_fallbacks,false);assert.equal(fallback.body.provider.zdr,true);

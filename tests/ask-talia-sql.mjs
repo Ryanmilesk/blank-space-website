@@ -17,7 +17,7 @@ create function ${schema}.rate_limit(op text,timespan text) returns void languag
 insert into ${schema}.members(id) select ('00000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid from generate_series(1,10)n;
 insert into ${schema}.age_band select id,case when id='${id(2)}' then 'teen' else 'adult' end from ${schema}.members where id<>'${id(3)}';
 update ${schema}.members set verified=false where id='${id(10)}';
-insert into ${schema}.admins values('${id(9)}',true);
+insert into ${schema}.admins values('${id(9)}',true),('${id(8)}',false);
 ${migration}
 grant usage on schema ${schema} to anon,authenticated;
 create function ${schema}.expect(q text,pattern text) returns void language plpgsql as $$begin

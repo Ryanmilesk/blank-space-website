@@ -123,8 +123,8 @@ Fallback is only after Groq HTTP 429/503 without safety-denial indicators, never
 for content/safety denial, auth, malformed response, timeout or unknown failures.
 No retry loop, auto billing or paid alternative exists.
 
-Limits: 8 submissions and 8 reserved provider-attempt units/user/UTC day, 60 of
-each globally; one or two units reserved per generation depending on whether
+Ordinary member caps: 8 submissions and 8 reserved provider-attempt units per
+member/UTC day, 60 of each in the separate member aggregate; one or two units reserved per generation depending on whether
 fallback is configured. Unused reserved units are not refunded. At most one
 in-flight generation/author, 10 seconds between requests, 60-second lease; expired
 generations become failed when an authorized moderator reloads the queue.
@@ -150,3 +150,22 @@ objects were created. Edge code and the disabled public UI can be shipped safely
 missing database APIs fail closed with a clear setup-incomplete message. Applying
 the checked-in migration remains the first activation prerequisite. No secrets
 or enable switches were set. Do not interpret Edge status ACTIVE as AI enabled.
+
+
+### Founder-only site daily-cap exemption (unapplied migration revision)
+Only bs_private.admins.is_leader=true for the request AUTHOR bypasses site daily
+submission/attempt-unit checks. Other admins remain capped; a founder generating
+another member's reviewed question does not exempt that member. No client claim
+or profile field grants this exemption. Role revocation takes effect on new
+requests. Age/consent, disabled gates, two reviews, free-only routing, 10-second
+rate limits, single-flight lease, payload/output bounds and provider hard limits
+are unchanged. Founder access is not a promise of unlimited free-provider capacity.
+
+ask_talia_days.submissions/requests count only capped member usage. New
+founder_submissions/founder_requests count exempt usage separately; individual
+ask_talia_users counters still count all author usage. Requests are reserved
+provider-attempt units, not a billing/token measurement. Sum member + founder
+columns for monitoring; never decrement/reset member counters to grant the
+founder exception. This change does not apply the production migration, redeploy
+Edge code, set secrets, change billing or enable the provider. Production SQL
+and activation still require separate approval.

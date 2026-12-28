@@ -13,7 +13,9 @@ create table bs_private.ask_talia_posts(
 );
 create index ask_talia_author on bs_private.ask_talia_posts(author,created desc);
 create index ask_talia_public_feed on bs_private.ask_talia_posts(published desc) where state='published';
-create table bs_private.ask_talia_days(day date primary key,submissions integer not null default 0,requests integer not null default 0);
+-- Member aggregate caps stay separate from counted, daily-exempt founder usage.
+create table bs_private.ask_talia_days(day date primary key,submissions integer not null default 0,requests integer not null default 0,
+ founder_submissions integer not null default 0,founder_requests integer not null default 0);
 create table bs_private.ask_talia_users(
  member uuid references public.bs_members on delete cascade,day date,submissions integer not null default 0,requests integer not null default 0,
  last_at timestamptz,last_generation timestamptz,lease_until timestamptz,active_run uuid,primary key(member,day)
@@ -39,7 +41,7 @@ revoke all on function bs_private.ask_talia_adult(uuid),bs_private.ask_talia_mod
 create function public.bs_ask_talia_gate(action text,p jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare me uuid:=(p->>'member')::uuid;rid uuid:=(p->>'id')::uuid;token uuid:=(p->>'run')::uuid;
- today date:=(now() at time zone 'UTC')::date;c bs_private.ask_talia_config;u bs_private.ask_talia_users;g bs_private.ask_talia_days;item bs_private.ask_talia_posts;who uuid;units integer:=coalesce((p->>'units')::integer,1);
+ today date:=(now() at time zone 'UTC')::date;c bs_private.ask_talia_config;u bs_private.ask_talia_users;g bs_private.ask_talia_days;item bs_private.ask_talia_posts;who uuid;is_founder boolean;units integer:=coalesce((p->>'units')::integer,1);
 begin
  if not bs_private.ask_talia_adult(me) then raise exception 'AI_AGE_OR_ACCOUNT';end if;
  select * into c from bs_private.ask_talia_config where id;
@@ -64,6 +66,8 @@ begin
   select * into item from bs_private.ask_talia_posts where id=rid;
   if not found or not bs_private.ask_talia_adult(item.author) then raise exception 'AI_AGE_OR_ACCOUNT';end if;who:=item.author;
  elsif p->>'consent' is distinct from 'ask-talia-public-v1' then raise exception 'AI_CONSENT';end if;
+ -- Exemption follows the request AUTHOR, never the generating admin or client claims.
+ is_founder:=exists(select from bs_private.admins where id=who and is_leader);
  -- Consistent global -> user -> post locks prevent overspending and duplicate generations.
  insert into bs_private.ask_talia_days(day) values(today) on conflict do nothing;
  select * into g from bs_private.ask_talia_days where day=today for update;
@@ -73,21 +77,21 @@ begin
  delete from bs_private.ask_talia_users where day<today-30;
  if action='submit' then
   if exists(select from bs_private.ask_talia_posts where id=rid) then raise exception 'AI_DUPLICATE';end if;
-  if g.submissions>=c.global_daily or u.submissions>=c.user_daily then raise exception 'AI_DAILY_LIMIT';end if;
+  if not is_founder and (g.submissions>=c.global_daily or u.submissions>=c.user_daily) then raise exception 'AI_DAILY_LIMIT';end if;
   if u.last_at>now()-interval '10 seconds' then raise exception 'AI_BUSY';end if;
   delete from bs_private.ask_talia_posts where created<now()-interval '30 days';
   insert into bs_private.ask_talia_posts(id,author,alias,question,state,consent) values(rid,me,'Member '||left(replace(gen_random_uuid()::text,'-',''),8),p->>'question','input_review','ask-talia-public-v1');
-  update bs_private.ask_talia_days set submissions=submissions+1 where day=today;
+  update bs_private.ask_talia_days set submissions=submissions+case when is_founder then 0 else 1 end,founder_submissions=founder_submissions+case when is_founder then 1 else 0 end where day=today;
   update bs_private.ask_talia_users set submissions=submissions+1,last_at=now() where member=who and day=today;
   return jsonb_build_object('status','input_review');
  end if;
  select * into item from bs_private.ask_talia_posts where id=rid for update;
  if item.state not in ('ready','failed') or item.input_reviewer is null then raise exception 'AI_REVIEW_REQUIRED';end if;
  if units not between 1 and 2 then raise exception 'AI_DENIED';end if;
- if g.requests+units>c.global_daily or u.requests+units>c.user_daily then raise exception 'AI_DAILY_LIMIT';end if;
+ if not is_founder and (g.requests+units>c.global_daily or u.requests+units>c.user_daily) then raise exception 'AI_DAILY_LIMIT';end if;
  if u.lease_until>now() or u.last_generation>now()-interval '10 seconds' then raise exception 'AI_BUSY';end if;
  token:=gen_random_uuid();
- update bs_private.ask_talia_days set requests=requests+units where day=today;
+ update bs_private.ask_talia_days set requests=requests+case when is_founder then 0 else units end,founder_requests=founder_requests+case when is_founder then units else 0 end where day=today;
  update bs_private.ask_talia_users set requests=requests+units,last_generation=now(),lease_until=now()+interval '60 seconds',active_run=token where member=who and day=today;
  update bs_private.ask_talia_posts set state='generating',run=token,started=now(),answer=null,error_code=null where id=rid;
  delete from bs_private.ask_talia_days where day<today-30;
