@@ -590,3 +590,22 @@ Discussions; there is no separate poll room or new background subscription.
 Also passed BS_PROJECT_CHAT_ONLY=1 node tests/browser.cjs after the new plan
 migration, covering Chat/Discussions separation, unread clearing and removal
 revocation on desktop/mobile. No shared-code or notification API was replaced.
+
+## Small Home/project/Space visual polish
+Scoped neutral card spacing, hierarchy, borders and subtle static depth. Reused
+existing palette values as display tokens for Code blue, AI violet and Game Dev
+orange; other Space accents still use configured colours. Only small labelled
+markers are coloured. Stored Space configuration, logo, navigation, permissions,
+notifications and all database data are unchanged. Home/My Projects now label
+joined links Open Board, with separate pending-invitation/application actions.
+
+Captured and visually compared settled before/after Home and Spaces at 360px
+and 1440px using synthetic signed-in fixtures. Passed node tests/visual-polish.cjs
+for dark/light/contrast/lite/OS-reduced-motion modes: no horizontal overflow,
+4.5:1 card text contrast, keyboard focus, touch target, retained colours, neutral
+backgrounds, Board/invitation destinations, My Projects/Chat unread link and
+Space discussion navigation. Syntax and diff checks passed. No new dependency,
+font, artwork, animation or database migration. Shadows disable in lightweight,
+quiet/reduced-motion and high-contrast modes. Real devices/auth sessions remain
+untested. This fresh public checkout lacks tests/platform.mjs, so the historical
+DB/browser suite could not run; the focused UI fixture test is self-contained.

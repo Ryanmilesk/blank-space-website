@@ -336,7 +336,7 @@ process.env.BS_BROWSER = '1';
         assert.equal(await page.getByRole('button',{name:'Discussions',exact:true}).getAttribute('aria-pressed'),'true');
         await goto('community_hub');
         await page.locator('main').getByRole('link',{name:'My Projects',exact:true}).click();
-        await page.locator('main').getByRole('link',{name:'Board',exact:true}).click();
+        await page.locator('main').getByRole('link',{name:'Open Board',exact:true}).click();
         assert.equal(await page.getByRole('button',{name:'Board',exact:true}).getAttribute('aria-pressed'),'true');
       }
       await page.goto('http://localhost/dashboard.html#workspaces/'+project+'/task/'+task);

@@ -849,3 +849,32 @@ body.compact-rail .my-projects-menu{display:none}
 .dm-message-actions>.stack{padding:.4rem 0;gap:.6rem}
 .dm-privacy .dm-disclosure{margin:0;padding:.5rem .75rem}
 @media(max-width:600px){.dm-message-list>.dm-bubble{max-width:94%;padding:.7rem .8rem}}
+
+/* Small Home/project polish. Keep colour confined to labelled Space markers. */
+:root{--space-code:#96bcff;--space-ai:#bca6ff;--space-development:#ffb07b}
+.space-mark{--space-color:var(--space-configured,var(--dim));display:inline-flex;align-items:center;gap:.5rem}
+.space-mark[data-space=code]{--space-color:var(--space-code)}
+.space-mark[data-space=ai]{--space-color:var(--space-ai)}
+.space-mark[data-space=development]{--space-color:var(--space-development)}
+.space-mark::before{content:'';width:.45rem;height:.45rem;flex:none;border-radius:2px;background:var(--space-color)}
+.space-link .space-mark{font:inherit;letter-spacing:normal;text-transform:none;color:inherit}
+main[data-view=home]>h1{font-size:clamp(1.9rem,3.1vw,2.8rem);letter-spacing:-.04em;line-height:1.17;margin-bottom:1.4rem}
+.home-dashboard{gap:1.35rem}
+main .polish-card{padding:clamp(1.1rem,2vw,1.4rem);gap:.9rem;box-shadow:inset 0 1px 0 #ffffff05,0 6px 18px #00000012}
+.polish-card h2{font-size:clamp(1.1rem,1.8vw,1.3rem);line-height:1.3;letter-spacing:-.025em;font-weight:560}
+.polish-card h3{font-size:1.05rem;line-height:1.35;font-weight:550;letter-spacing:-.015em}
+.polish-card p{line-height:1.6}
+.polish-card .label{font-size:.72rem;letter-spacing:.07em}
+.project-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;padding:1.1rem 0;border-top:1px solid var(--line)}
+.project-row>.stack{gap:.45rem}
+.project-row>.cluster{justify-content:flex-end;gap:.6rem}
+.project-row[data-status=Invited]>.stack>.label{color:var(--text)}
+.project-row[data-status=Invited] .btn{border-style:dashed}
+.space-card{align-content:start}
+.space-card>.cluster{margin-top:.15rem}
+[data-mode=light] .polish-card{box-shadow:inset 0 1px 0 #fff,0 5px 16px #10111408}
+.contrast main[data-view] article.polish-card{border-color:var(--text);box-shadow:none}
+.contrast .space-mark::before{background:currentColor;border:1px solid currentColor}
+.lite .polish-card,.quiet .polish-card{box-shadow:none}
+@media(prefers-reduced-motion:reduce){main .polish-card,[data-mode] .polish-card{box-shadow:none}}
+@media(max-width:600px){.project-row{grid-template-columns:minmax(0,1fr);gap:.8rem}.project-row>.cluster{justify-content:flex-start}.home-dashboard{gap:1rem}}

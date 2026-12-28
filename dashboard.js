@@ -1,3 +1,4 @@
+import {markSpace,spaceLabel} from './space-style.js';
 import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=dm1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
@@ -375,7 +376,7 @@ function rankPanel() {
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=plan1')).projectHome(context()); if(projects)result.prepend(projects); }
+    try { const projects=await (await import('./collaboration.js?v=polish1')).projectHome(context()); if(projects)result.prepend(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -454,10 +455,13 @@ async function home() {
     }catch{live.append(txt('Voice rooms are unavailable for this account.'))}
     result.append(live);
   }
+  result.classList.add('home-dashboard');
+  result.querySelectorAll('article:not(.feature)').forEach(n=>n.classList.add('polish-card'));
   return result;
 }
 function spaceLink(s) {
-  return state.features.chat ? link(s, 'community.html#' + spaces[s]) : pill(s);
+  const node=state.features.chat ? link(s, 'community.html#' + spaces[s]) : pill(s);
+  node.replaceChildren(spaceLabel(state.spaces.find(d=>d.name===s)||{name:s}));node.classList.add('space-link');return node;
 }
 function departments() {
   return grid(
@@ -470,7 +474,7 @@ function departments() {
       const panel = card(
         banner,custom('department-' + d.slug),
         label(state.member.spaces.includes(d.name) ? 'Joined' : 'Department'),
-        h(d.name),
+        markSpace(h(d.name),d),
         txt(d.intro),
         lessons.length && progress(lessons.filter((x) => x.certificate).length, lessons.length, d.name),
         cluster(
@@ -479,7 +483,7 @@ function departments() {
         ),
         profile(),
       );
-      panel.style.borderTop = '3px solid ' + d.accent;
+      panel.classList.add('polish-card','space-card');
       return panel;
     }),
   );
@@ -1535,15 +1539,15 @@ function projectUnread(p){
 }
 async function myProjects(){
  const joined=await rpc('my_projects');
- return stack(txt('Your joined workspaces'),...joined.map(p=>card(line(h(p.name),projectUnread(p)),cluster(link('Board','#workspaces/'+p.id+'/board'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')))),
+ return stack(txt('Your joined workspaces'),...joined.map(p=>{const panel=card(line(h(p.name),projectUnread(p)),cluster(link('Open Board','#workspaces/'+p.id+'/board','btn primary'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')));panel.classList.add('polish-card','project-card');return panel}),
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
   messages:()=>import('./messages.js?v=inbox-ui1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=plan1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=plan1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=polish1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=polish1')).feed(context()),
   home,
   explore,
   departments,
@@ -1602,7 +1606,7 @@ async function render() {
     if (!available(page) || page === 'community') page = 'home';
     navigation();
   }
-  livePage = page;
+  livePage = page;main.dataset.view=page;
   const title =
     page === 'home' ? 'Welcome, ' + (state.member.display_name || state.member.username) + '.' : pages[page];
   document.title = pages[page] + ' · blank.space';

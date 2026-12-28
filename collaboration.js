@@ -1,3 +1,4 @@
+import {spaceLabel} from './space-style.js';
 import {roadmap,decisionPolls} from './project-plan.js';
 import {sharedCode} from './shared-code.js';
 import {projectChat} from './project-chat.js';
@@ -8,21 +9,28 @@ const states=['To do','In progress','Done'];
 const sequence={'Team formation':'Planning',Planning:'Development',Development:'Testing',Testing:'Launch review',Published:'Maintenance'};
 const optional=(key,title,type='text',value='')=>field(key,title,type,value,false);
 const brief=(title,value)=>stack(label(title),txt(value));
-const badge=r=>cluster(pill(r.department),pill(r.phase),r.beginner&&pill('Beginner friendly'));
+const badge=(r,spaces=[])=>cluster(spaceLabel(spaces.find(d=>d.name===r.department)||{name:r.department}),pill(r.phase),r.beginner&&pill('Beginner friendly'));
 const starter=()=>details('First time here?',
  txt('Choose a department, then share an idea or reply with a skill you want to practise. No course is required.'),
  txt('Look for beginner-friendly teams. Ask before claiming work and share a short update when you finish. Community voice rooms are separate from private projects.'),
  cluster(link('Departments','#departments'),link('Idea Lab','#idea'),link('Learning','#learning')));
 
-export async function projectHome({call}) {
+export async function projectHome({call,state}) {
  const data=await call('collab','directory');
  if(data.restricted)return null;
  const current=data.projects.filter(r=>['Joined','Invited','Applied'].includes(r.status)&&!['Archived','Declined'].includes(r.phase));
  if(!current.length)return null;
- return card(line(h('Your projects'),link('Find a team','#workspaces')),
-  ...current.slice(0,4).map(r=>line(stack(label(r.status==='Joined'?r.job:r.status),txt(r.name)),
-   pill(r.phase),r.pending&&pill(r.pending+' open tasks'),link('View','#workspaces/'+r.id))),
-  !current.length&&txt('No active projects.'));
+ const panel=card(line(h('Your projects'),link('Find a team','#workspaces')),
+  ...current.slice(0,4).map(r=>{
+   const joined=r.status==='Joined'&&r.phase!=='Review';
+   const status=r.status==='Invited'?'Pending invitation':r.status==='Applied'?'Application pending':r.job||'Joined';
+   const title=el('h3',r.name),meta=cluster(spaceLabel(state.spaces.find(d=>d.name===r.department)||{name:r.department}),pill(r.phase));
+   const open=link(joined?'Open Board':r.status==='Invited'?'Review invitation':r.status==='Applied'?'View application':'View proposal',
+    '#workspaces/'+r.id+(joined?'/board':''),joined?'btn primary':'btn');
+   const row=line(stack(label(status),title,meta),cluster(r.pending&&pill(r.pending+' open tasks'),open));
+   row.classList.add('project-row');row.dataset.status=r.status;return row;
+  }));
+ panel.classList.add('polish-card','project-summary');return panel;
 }
 
 // Only the active view polls. A stale request must never change a different page.
@@ -91,13 +99,14 @@ export async function directory(ctx,id){
  }
  function listing(r){
   const active=!['Review','Declined','Archived'].includes(r.phase);
-  return card(badge(r),h(r.name),txt(r.summary),brief('Looking for',r.needs),line(txt(r.commitment),pill(r.recruitment)),
+  const panel=card(badge(r,state.spaces),h(r.name),txt(r.summary),brief('Looking for',r.needs),line(txt(r.commitment),pill(r.recruitment)),
    r.leader&&txt('Lead · @'+r.leader),r.status&&pill(r.status==='Joined'?r.job:r.status),
    cluster(r.status==='Joined'&&!['Review','Declined'].includes(r.phase)&&link('Open workspace','#workspaces/'+r.id,'btn primary'),
     active&&(r.status==='Invited'||!r.status&&['Open','Apply'].includes(r.recruitment))&&r.recruitment!=='Closed'&&
      btn(r.status==='Invited'?'Accept invitation':r.recruitment==='Apply'?'Apply':'Join team',()=>save('join',{project:r.id})),
     ['Applied','Invited'].includes(r.status)&&btn(r.status==='Applied'?'Withdraw':'Decline',()=>save('leave',{project:r.id})),
     !r.owner&&r.contact&&btn('Report',()=>report(null,r.contact))),decide(r),publish(r));
+  panel.classList.add('polish-card','project-card');return panel;
  }
  if(id){
   const r=projects.find(x=>x.id===id);
@@ -190,7 +199,7 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
  const done=tasks.filter(t=>t.state==='Done').length;
  const edit=r.phase!=='Archived', lead=r.owner&&edit;
  const planSave=async(action,p)=>{await ctx.call('project_plan',action,{project:r.id,...p});notify('Project updated');await ctx.render()};
- const summary=card(badge(r),h(r.name),txt(r.summary),
+ const summary=card(badge(r,ctx.state.spaces),h(r.name),txt(r.summary),
   line(pill('Private · '+members.length+' on team'),txt(tasks.length?done+' of '+tasks.length+' tasks done':'No tasks yet')),
   tasks.length&&progress(done,tasks.length,'Completed tasks'),repo&&link('GitHub repository',repo),decisions.children.length&&details('Project status',decisions));
  const people=details('Team & invitations',...team.map(t=>{const row=stack(line(txt(t.name),pill(t.status==='Joined'?t.job:t.status)),
