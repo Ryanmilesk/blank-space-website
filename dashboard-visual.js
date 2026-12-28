@@ -15,7 +15,7 @@ export function welcomeHero(state){
  for(const [offset,color] of [['0%','#3fe8ff'],['50%','#6885ff'],['100%','#df7dff']]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);gradient.append(stop)}defs.append(gradient);svg.append(defs);
  for(const d of ['M130 38 199 78v80l-69 40-69-40V78Zm0 0v80m-69-40 69 40 69-40m-69 40v80','M130 22 220 74v100l-90 52-90-52V74Z']){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p)}
  for(const angle of [-28,38]){const e=document.createElementNS(ns,'ellipse');for(const [k,v] of Object.entries({cx:130,cy:118,rx:119,ry:48,transform:`rotate(${angle} 130 118)`}))e.setAttribute(k,v);svg.append(e)}art.append(svg);
- const go=state.features.chat?link('Open your community','community.html#'+(state.spaces.find(s=>s.name===state.member.primary_space)?.slug||'general'),'btn primary'):link('Explore your Spaces','#departments','btn primary');
+ const go=state.features.chat?link('Open your community','community.html#chat','btn primary'):link('Explore your Spaces','#departments','btn primary');
  const panel=card(el('div','','hero-copy'),art);panel.classList.add('home-hero');
  panel.firstChild.append(label('YOUR SPACE TO CREATE'),h('Make something out of nothing.'),txt('A new skill. A shared idea. Your next project. Start with the people and Spaces that inspire you.'),cluster(go,link('Find a project','#workspaces','btn')));
  // Respect feature availability rather than advertising a disabled workspace route.

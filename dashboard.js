@@ -1,6 +1,6 @@
-import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=vivid2';
+import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
 import {markSpace,spaceLabel} from './space-style.js';
-import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=dm1';
+import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=direct-chat1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {
@@ -251,6 +251,7 @@ function navigation() {
     const a=navLink(key,title,glyph);
     if(key===current)a.setAttribute('aria-current','page');
     nav.append(a);
+    if(key==='community_hub'){const shortcuts=el('div','','communication-links');if(state.features.chat)shortcuts.append(link('General chat','community.html#chat',''));if(state.features.voice_rooms)shortcuts.append(link('Voice rooms','community.html#rooms',''));nav.append(shortcuts)}
   }
   if(available('my_projects')){
     const joined=details('My Projects',jump('my_projects'),...state.joinedProjects.map(p=>stack(
@@ -1529,11 +1530,11 @@ function createHub(){
    ['project','Explore showcases','See work shared by the community.']].filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))));
 }
 function communityHub(){
- return stack(state.features.direct_messages&&jump('messages'),available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
-  state.features.chat&&card(h('Discussions'),cluster(...state.member.spaces.map(spaceLink)),jump('community')),
+ return stack(cluster(state.features.chat&&link('General chat','community.html#chat','btn primary'),state.features.voice_rooms&&link('Voice rooms','community.html#rooms','btn')),state.features.direct_messages&&jump('messages'),available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
+  state.features.chat&&card(h('Discussions'),link('General chat','community.html#chat','btn primary'),cluster(...state.member.spaces.map(spaceLink))),
   grid(...[['activity_feed','Catch up','See recent ideas, projects and announcements.'],['departments','Find a Space','Discover departments that match your interests.'],['event','Get together','Find upcoming events.'],['explore','Find people','Discover members through their shared interests.']]
    .filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))),
-  state.features.voice_rooms&&card(h('Voice rooms'),txt('Open the speaker menu beside your profile to browse rooms or return to your call.'),btn('Open voice menu',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice rooms are still loading. Try again shortly.')})),
+  state.features.voice_rooms&&card(h('Voice rooms'),txt('Browse rooms and choose when to join. You will not join automatically.'),link('Browse voice rooms','community.html#rooms','btn primary'),btn('Open voice menu',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice rooms are still loading. Try again shortly.')})),
   cluster(available('suggestion')&&jump('suggestion'),jump('settings')));
 }
 function projectUnread(p){
@@ -1707,7 +1708,7 @@ async function start() {
   if (!member.suspended) {
     await refresh();
     if (state.features.voice_rooms && state.features.chat) {
-      import('./lounge.js?v=call-recovery1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
+      import('./lounge.js?v=direct-rooms1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
     }
     window.addEventListener('storage',event=>{
       if (event.key==='bs-profile-change') refresh().catch(()=>notify('Refresh to see profile changes.'));

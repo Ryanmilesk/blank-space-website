@@ -33,8 +33,8 @@ const state={member,adult:true,role:null,features:{workspaces:true,project:true,
     if(variant!=='contrast')assert((await page.locator('.home-hero').evaluate(n=>getComputedStyle(n).backgroundImage)).includes('radial-gradient'));
     else assert.equal(await page.locator('.home-hero').evaluate(n=>getComputedStyle(n).backgroundImage),'none');
     assert.equal(await page.locator('.home-orbit linearGradient stop').count(),3);
-    assert.equal(await page.locator('.home-hero a').first().getAttribute('href'),'community.html#code');
-    await page.getByRole('link',{name:'Open your community',exact:true}).focus();await page.keyboard.press('Enter');await page.waitForURL('**/community.html#code');
+    assert.equal(await page.locator('.home-hero a').first().getAttribute('href'),'community.html#chat');
+    await page.getByRole('link',{name:'Open your community',exact:true}).focus();await page.keyboard.press('Enter');await page.waitForURL('**/community.html#chat');
     await page.goto('http://localhost/dashboard.html#home');await page.getByRole('heading',{name:'Your projects',exact:true}).waitFor();
     const joined=page.locator('.project-row').filter({hasText:'Orbital tools'}),invited=page.locator('.project-row').filter({hasText:'Creative weekend'});
     assert.equal(await joined.getByRole('link',{name:'Open Board',exact:true}).getAttribute('href'),'#workspaces/joined/board');

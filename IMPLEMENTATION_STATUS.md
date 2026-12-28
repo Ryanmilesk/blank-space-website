@@ -60,3 +60,22 @@ Profile now prioritizes cover/avatar/identity/bio/Space/showcase, with collapsib
 Edit profile and appearance groups. All original controls and profile.js remain
 unchanged; uploaded/equipped art and existing high-contrast behavior are preserved.
 Only these two pages and their scoped styles/UI are changed. No backend changes.
+
+## General/Voice navigation and profile app shell
+Primary Community now opens actual General chat. Direct General/Voice links are
+available in dashboard navigation/overview and profile header/sidebar; the voice
+button inside chat is text-labeled. #rooms opens the authorized room directory
+without joining, including same-page hash navigation. Profile uses an app-style
+left rail, compact header and existing mobile bottom navigation; public footer
+is hidden on this account screen. Existing account/artwork/voice protections stay.
+
+## Founder Ask Talia readiness · diagnosed, activation blocked by one setting
+Live DB flags and one eligible founder verified as booleans only. Edge v11 code
+matched source. Safe startup diagnostics verified only ASK_TALIA_ENABLED fails its
+exact true check; automatic/free-plan/review/model/key-presence/origin/fallback-off
+checks pass. No key value was retrieved; validity was not tested via provider.
+Connected tools cannot edit Function Secrets, and dashboard is signed out here.
+Required owner action: set ASK_TALIA_ENABLED=true in Supabase Function Secrets.
+No disabled gate was bypassed or default-enabled. Status now names the missing
+setting for the authorized founder, with manual recheck; ordinary-member denial
+remains. Missing/rejected-key errors direct secure input to Function Secrets.

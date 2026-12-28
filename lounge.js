@@ -935,7 +935,7 @@ export async function mountRooms(db, report, moderate) {
   const quickRooms = el('div', '', 'voice-directory');
   const popover = el('div');
   const link = el('a', 'Open Community');
-  link.href = 'community.html';
+  link.href = 'community.html#rooms';
   const close = voiceButton('minimize', 'Close voice menu', () => { menu.open = false; toggle.focus(); });
   const quickHeader = el('header');
   quickHeader.append(el('strong', 'Voice rooms'), close);
@@ -950,6 +950,7 @@ export async function mountRooms(db, report, moderate) {
     category.open = true;
     category.append(el('summary', 'Voice rooms'), rooms);
     channels.prepend(category);
+    if(location.hash==='#rooms'){document.querySelector('#workspace')?.classList.remove('inside');category.open=true;category.querySelector('summary').tabIndex=-1;category.querySelector('summary').focus();category.scrollIntoView({block:'nearest'})}
     document.querySelector('#search')?.addEventListener('input', event => {
       const term = event.target.value.trim().toLowerCase();
       if (term) category.open = true;
@@ -963,7 +964,7 @@ export async function mountRooms(db, report, moderate) {
         category.open = true;
         rooms.scrollIntoView({block:'nearest'});
       });
-      back.after(quick);
+      quick.classList.add('voice-rooms-shortcut');quick.append(el('span','Voice rooms'));back.after(quick);
     }
   }
   const host = document.querySelector('#identity') || document.querySelector('.profile-header nav, main>header');

@@ -23,3 +23,45 @@
 .profile-header nav[data-simple-nav] a:before{display:none!important}
 .profile-header nav[data-simple-nav] a svg{width:21px;height:21px;flex:none}
 .server:has(.ready) .profile-header nav[data-simple-nav] a{display:flex;flex-direction:column;font-size:11px;min-height:48px}
+/* Obvious communication destinations; shared profile app shell. */
+.communication-links{padding:0 .8rem .6rem 2rem;display:grid;gap:.15rem}
+.communication-links a{min-height:38px!important;font-size:.8rem;color:var(--text)}
+.compact-rail .communication-links{display:none}
+.member-layout{padding-left:220px}
+.member-rail{position:fixed;inset:0 auto 0 0;width:220px;z-index:9;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;padding:1rem .65rem}
+.member-brand{display:flex;gap:.7rem;align-items:center;padding:.5rem .6rem 1.5rem;font-size:1.2rem;font-weight:650;text-decoration:none;color:var(--text)}
+.member-rail nav{display:grid;align-content:start;gap:.35rem;padding:0}
+.member-rail nav a{display:flex;gap:.75rem;align-items:center;min-height:46px;padding:.7rem .8rem;border-radius:13px;text-decoration:none;color:var(--text);font-size:.92rem}
+.member-rail svg{width:21px;height:21px;flex:none}
+.member-rail nav a[aria-current]{background:linear-gradient(110deg,#205ed5,#6743c3);color:#fff}
+.member-rail nav a:hover{background:var(--hover)}
+.member-rail nav a.member-shortcut{min-height:38px;margin-left:1rem;font-size:.8rem;color:var(--dim)}
+.member-layout .profile-header{position:sticky;top:0;z-index:7;padding:.8rem 1.5rem;border-bottom:1px solid var(--line);background:var(--bg);display:flex;gap:1rem;align-items:center}
+.member-layout .profile-header>.brand{display:none}
+.member-layout .profile-header nav{display:flex;gap:.9rem;flex-wrap:wrap;margin-left:auto}
+.member-layout .profile-header nav a{font-size:.8rem;min-height:44px;display:inline-flex;align-items:center;padding:.4rem .5rem}
+.member-layout .member-search{min-width:0;max-width:26rem;flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;color:var(--dim);text-decoration:none;font-size:.85rem}
+.member-layout .member-menu{display:none;min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.member-layout .site-footer{display:none}
+.contrast .member-rail nav a[aria-current]{background:var(--text);color:var(--bg)}
+@media(max-width:860px){
+ .member-layout{padding-left:0}
+ .member-rail{display:none;width:min(85%,260px);bottom:calc(75px + env(safe-area-inset-bottom))}
+ .member-rail.open{display:flex;box-shadow:0 0 0 100vmax #0009}
+ .member-layout .member-menu{display:block}
+ .member-layout .profile-header{padding:.7rem 1rem;gap:.5rem}
+ .member-layout .profile-header nav{gap:.2rem}
+ .member-layout .profile-header nav a{font-size:.72rem;padding:.3rem}
+ .member-layout .profile-header nav a:last-child{display:none}
+ .member-layout .member-search{font-size:.75rem;padding:.75rem .5rem}
+ .communication-links{padding:.4rem .5rem}
+}
+.member-page-title{display:none}
+.community .bar .voice-rooms-shortcut{width:auto;padding:.4rem .6rem;gap:.35rem;font-size:.76rem;white-space:nowrap}
+@media(max-width:860px){.member-layout .member-search{display:none}.member-layout .member-page-title{display:block;font-size:1rem;font-weight:600;flex:1}.member-layout .profile-header nav{margin-left:0}}
+.member-rail nav{width:100%;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch}
+.member-rail nav a{justify-content:flex-start;border:0;background:transparent;box-shadow:none}
+.member-rail nav a[aria-current]{background:linear-gradient(110deg,#205ed5,#6743c3);color:white}
+.contrast .member-rail nav a[aria-current]{background:var(--text);color:var(--bg)}
+.contrast .member-layout .member-rail nav a{color:var(--text)}
+.contrast .member-layout .member-rail nav a[aria-current]{color:var(--bg);background:var(--text)}

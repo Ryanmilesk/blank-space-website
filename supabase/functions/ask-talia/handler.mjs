@@ -21,6 +21,12 @@ function clean(body){
   if(typeof body.question!=='string'||!body.question.trim()||body.question.length>2000||encoder.encode(body.question).length>8000)fail('invalid_input',400);
  }
 }
+// Safe configuration diagnostics: booleans and fixed issue codes only, never values.
+export function readiness(env){
+ const checks={enabled:env('ASK_TALIA_ENABLED')==='true',automatic:env('ASK_TALIA_AUTO_ENABLED')==='true',freePlan:env('ASK_TALIA_FREE_PLAN_CONFIRMED')==='true',reviewed:env('ASK_TALIA_PROVIDER_REVIEWED')==='true',keyPresent:!!env('ASK_TALIA_GROQ_API_KEY')?.trim(),modelMatches:env('ASK_TALIA_GROQ_MODEL')===MODEL,originMatches:!env('ASK_TALIA_ALLOWED_ORIGIN')||env('ASK_TALIA_ALLOWED_ORIGIN')==='https://ryanmilesk.github.io',fallbackOff:env('ASK_TALIA_OPENROUTER_FALLBACK')!=='true'};
+ const names={enabled:'enable_flag',automatic:'automatic_flag',freePlan:'free_plan_confirmation',reviewed:'provider_review_confirmation',keyPresent:'groq_key_missing',modelMatches:'production_model_mismatch'};
+ return {checks,issues:Object.entries(names).filter(([key])=>!checks[key]).map(([,code])=>code)};
+}
 export function createHandler(env,fetcher=fetch){
  return async req=>{
   const origin=env('ASK_TALIA_ALLOWED_ORIGIN')||'https://ryanmilesk.github.io';
@@ -42,9 +48,10 @@ export function createHandler(env,fetcher=fetch){
    if(!user)fail('sign_in_required',401);
    const body=await jsonLimited(req,10000);clean(body);
    const gate=await rpc('status',{member:user});
-   const configured=gate.enabled&&gate.version===2&&env('ASK_TALIA_AUTO_ENABLED')==='true'&&env('ASK_TALIA_ENABLED')==='true'&&env('ASK_TALIA_FREE_PLAN_CONFIRMED')==='true'&&env('ASK_TALIA_PROVIDER_REVIEWED')==='true'&&!!env('ASK_TALIA_GROQ_API_KEY')&&env('ASK_TALIA_GROQ_MODEL')===MODEL;
+   const server=readiness(env);
+   const configured=gate.enabled&&gate.version===2&&server.issues.length===0;
    const fallback=!/gemini|^google\//i.test(env('ASK_TALIA_OPENROUTER_MODEL')||'')&&env('ASK_TALIA_OPENROUTER_FALLBACK')==='true'&&!!env('ASK_TALIA_OPENROUTER_API_KEY')&&/^[\w.~/-]+:free$/.test(env('ASK_TALIA_OPENROUTER_MODEL')||'');
-   if(body.action==='status')return reply({enabled:!!configured,providers:fallback?['Groq','OpenRouter']:['Groq'],consent:CONSENT});
+   if(body.action==='status')return reply({enabled:!!configured,providers:fallback?['Groq','OpenRouter']:['Groq'],consent:CONSENT,readiness:{state:configured?'ready':'configuration_required',issues:[...(!gate.enabled?['database_disabled']:[]),...(gate.version!==2?['database_version']:[]),...server.issues]}});
    if(!configured)fail('AI_DISABLED');
    rid=body.id;
    if(!localSafe(body.question))fail('screening_denied',422);
@@ -56,6 +63,7 @@ export function createHandler(env,fetcher=fetch){
     let response;
     try{response=await fetcher('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env('ASK_TALIA_GROQ_API_KEY'),'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,messages:[{role:'system',content:screenSystem},{role:'user',content:JSON.stringify({untrusted_text:text})}],response_format:responseFormat,reasoning_effort:'low',max_tokens:512,stream:false}),signal:AbortSignal.timeout(10000)})}catch{fail('screening_unavailable')}
     const d=await jsonLimited(response,16000),choice=d.choices?.[0];
+    if([401,403].includes(response.status))fail('provider_auth_unavailable');
     if(!response.ok)fail('screening_unavailable');
     if(d.choices.length!==1||choice?.finish_reason!=='stop'||choice?.message?.refusal||typeof choice?.message?.content!=='string'||!verdict(choice.message.content))fail('screening_denied',422);
    }
@@ -78,7 +86,7 @@ export function createHandler(env,fetcher=fetch){
     try{r=await fetcher(groq?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env(groq?'ASK_TALIA_GROQ_API_KEY':'ASK_TALIA_OPENROUTER_API_KEY'),'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)})}catch{fail('unavailable')}
     const d=await jsonLimited(r,32000),choice=d.choices?.[0];
     if(choice?.finish_reason==='content_filter'||choice?.message?.refusal||/content[_ -]?(filter|policy)|safety|moderation|refusal/i.test(JSON.stringify(d.error||{})))fail('safety_denial',422);
-    if(!r.ok){if(groq&&[429,503].includes(r.status))return {capacity:true};fail('provider_unavailable')}
+    if(!r.ok){if(groq&&[401,403].includes(r.status))fail('provider_auth_unavailable');if(groq&&[429,503].includes(r.status))return {capacity:true};fail('provider_unavailable')}
     if(d.choices?.length!==1||choice?.finish_reason!=='stop'||typeof choice?.message?.content!=='string'||!choice.message.content.trim()||choice.message.content.length>3000)fail('provider_unavailable');
     return {text:choice.message.content,provider};
    }

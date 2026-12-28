@@ -595,7 +595,7 @@ async function start() {
       await query(client.rpc('bs_safety', {action:'mute', p:{id, hours:24, reason}}));
       window.memberFeedback?.('Moderation mute applied.', 'success');
     } : undefined;
-    import('./lounge.js?v=call-recovery1').then(module=>module.mountRooms(client,report,moderateVoice))
+    import('./lounge.js?v=direct-rooms1').then(module=>module.mountRooms(client,report,moderateVoice))
       .catch(()=>status('Voice rooms are temporarily unavailable.'));
   }
   window.addEventListener('storage',async event=>{
@@ -613,7 +613,9 @@ async function start() {
   $('#entry').hidden=true; $('#workspace').hidden=false;
   const [initial,anchor,intent]=location.hash.slice(1).split('/');
   const requestedMember = initial === 'members' && /^[0-9a-f-]{36}$/.test(anchor || '') ? anchor : undefined;
-  await openBoard(available.includes(initial) ? initial : available[0], Boolean(initial), requestedMember);
+  await openBoard(available.includes(initial) ? initial : available[0], Boolean(initial)&&initial!=='rooms', requestedMember);
+  if(initial==='rooms'&&!flags.data?.some(f=>f.kind==='voice_rooms'&&f.enabled))status('Voice rooms are unavailable for this account.');
+  window.addEventListener('hashchange',()=>{const destination=location.hash.slice(1);if(destination==='chat'&&available.includes('chat'))openBoard('chat',true).catch(e=>status(e.message));if(destination==='rooms'){workspace.classList.remove('inside');const category=document.querySelector('.voice-category');if(category){category.open=true;category.querySelector('summary')?.focus();category.scrollIntoView({block:'nearest'})}else status('Voice rooms are loading or unavailable for this account.')}});
   if(anchor&&/^[0-9a-f-]{36}$/.test(anchor)&&Object.hasOwn(chats,board)){
     const row=$('[data-id="'+anchor+'"]');
     if(row){row.tabIndex=-1;row.focus();row.scrollIntoView({block:'center'});}

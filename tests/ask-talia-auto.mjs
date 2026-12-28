@@ -38,7 +38,7 @@ for(const v of ['{"version":"public13-v2","decision":"deny","decision":"allow","
 for(const v of ['{}',JSON.stringify({version:POLICY,decision:'deny',reason:'sexual'})]){
  r=await fixture({verdicts:[allow,v]});assert.equal(r.providers.length,3);assert(!r.calls.some(c=>c.p.action==='complete'));assert(r.calls.some(c=>c.p.action==='fail'));
 }
-for(const code of [401,429,503]){r=await fixture({screenError:code,env:{ASK_TALIA_OPENROUTER_FALLBACK:'true',ASK_TALIA_OPENROUTER_API_KEY:'TEST_ONLY_OR',ASK_TALIA_OPENROUTER_MODEL:'test/model:free'}});assert.equal(r.providers.length,1);assert.equal(r.body.error,'screening_unavailable')}
+for(const code of [401,429,503]){r=await fixture({screenError:code,env:{ASK_TALIA_OPENROUTER_FALLBACK:'true',ASK_TALIA_OPENROUTER_API_KEY:'TEST_ONLY_OR',ASK_TALIA_OPENROUTER_MODEL:'test/model:free'}});assert.equal(r.providers.length,1);assert.equal(r.body.error,code===401?'provider_auth_unavailable':'screening_unavailable')}
 for(const finish of ['length','content_filter']){r=await fixture({finish});assert.equal(r.providers.length,1);assert(!r.calls.some(c=>c.p.action==='complete'))}
 for(const throwAt of [1,2,3]){r=await fixture({throwAt});assert.equal(r.status,503);assert(!r.calls.some(c=>c.p.action==='complete'));assert(!JSON.stringify(r.body).includes('DO NOT'))}
 r=await fixture({output:'Please send api_key=gsk_secretValue12345'});assert.equal(r.providers.length,2);assert.equal(r.body.error,'screening_denied');

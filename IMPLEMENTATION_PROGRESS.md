@@ -788,3 +788,39 @@ report/removal, public source preview, safe rendering and no private task copyin
 Screenshots /workspace/ask-profile-review. Physical phones/mobile keyboards and
 live accounts/providers untested. HTML control comparison and diff/syntax checks
 passed. No application JS outside Ask Talia modified.
+
+## Communication navigation fix · not another color-only pass
+Cause: primary Community led to an overview, General was not explicit, Voice
+relied on a speaker menu, and Profile retained a public header/footer shell.
+Changed destinations to community.html#chat and added community.html#rooms deep
+link handling (initial and same-page), while preserving backend feature/access
+checks and requiring explicit room join. Existing voice button now has text.
+Profile navigation reuses primary definitions in an app rail/header/mobile menu;
+existing profile form, save, guard, cosmetics and sign-out logic unchanged (only
+voice module import cache version updated). Cache versions bumped for changed
+modules/entry styles. No service-worker/account cache workaround: existing worker
+already fetches page navigations from network and does not cache account pages.
+Runtime fixtures passed actual General/voice directory/profile navigation at
+360/390/1440 without joining or mic access. Dashboard/Space/project regressions
+passed; profile real-script mocked save/readback/unsaved/sign-out/artwork checks
+passed mobile/desktop. No production accounts or real audio tests performed.
+
+## Readiness mismatch (alongside preserved navigation checkpoint 6a1d67b)
+User authorized non-secret readiness correction, no model requests/test posts.
+SQL read returned enabled/moderation_ready/automatic_enabled/founder_only=true
+and exactly one eligible founder. Edge v11 readback matched local sources.
+Connected tools lack secret editing; dashboard browser reaches sign-in (no
+credentials entered). Deployed boolean-only status diagnostics with JWT ON.
+One anonymous public-JWT status invocation returned401 before member gate/model;
+startup log filtered by exact prefix returned enabled=false, all other checks=true
+(automatic,freePlan,reviewed,keyPresent,modelMatches,originMatches,fallbackOff).
+Only secret PRESENCE was evaluated in backend; no secret values/digests/lengths,
+member content or model text printed/logged. No provider call or test post made.
+ASK_TALIA_ENABLED must be set to exact true by owner in Function Secrets; cannot
+change it with current connector access. Never override the disabled interlock.
+New founder-authorized status returns fixed issue codes, UI shows exact next step
+and recheck button; key missing/auth errors request secure input, never chat keys.
+Passed tests/ask-readiness.mjs, ask-talia-auto.mjs, ask-profile-ui.cjs (360/390/1440
+incl enabled typing/consent taps, disabled states, simulated keyboard resize),
+ask-talia-ui.cjs. Ordinary-member denial/moderation/quota/free-only guards retained.
+No SQL writes, secret updates, provider calls, test questions or migration changes.
