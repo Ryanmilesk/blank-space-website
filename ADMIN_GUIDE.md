@@ -170,30 +170,23 @@ Phase 1 and can then be moved. Discussions → Team decisions supports a questio
 2–6 options and one changeable vote per current member. Results show counts,
 not voter identities. Archived projects are read-only.
 
-### Ask Talia · public AI
-The public page is one shared feed, not an AI member or private conversation.
-It launches disabled. Only verified eligible adults with an adult server age band
-may submit a non-sensitive summary after explicit public/provider consent.
-Guests read approved pairs only. Task help links here without copying ANY task
-text or IDs. The author writes a new safe summary and can delete any submission.
+### Ask Talia · automatic public AI (disabled)
+Guests read published pairs. Only verified active adults may request a reply with
+explicit public/provider consent v2. Select an already-public project summary or
+write a sanitized summary/code/error; inspect the exact public preview first.
+Private tasks, projects and DMs are never fetched. No tools or task edits exist.
+Two automatic Groq checks must allow input and output; uncertainty/errors block
+publication. No routine manual approval is required or offered. The selected
+production GPT-OSS-20B classifier still needs synthetic safety evaluation before
+activation; automatic filtering is not a safety guarantee.
 
-Control Centre → Ask Talia public-chat moderation → Load review queue.
-An authorized adult founder/admin/moderator must review the question for a 13+
-audience/privacy, check the input-review box and Approve input. Generate reviewed
-question calls the authenticated Edge Function only after that approval and all
-activation/free-only gates. Review BOTH texts and check the output-review box
-before Publish reviewed pair. Reject unsafe input/output; Remove reported public
-posts with a recorded reason. Provider safety denials become rejected and do not
-expose a retry/fallback. Other failed generations can be retried manually with a
-fresh quota reservation. Every human approval/rejection/removal is audited.
-No access to DMs or private project records is granted by this tool. Keep
-moderation_ready false if review is unavailable. See DEPLOYMENT_GUIDE.md before
-any future activation; no credentials or activation are requested in the UI.
+Control Centre → Ask Talia public-chat moderation → Load review queue retains
+reported/exceptional cases and audited rejection/removal with a reason. It cannot
+publish or override screening. Legacy pending items remain private; no automatic
+migration/publication. Authors may delete their own requests at any stage.
 
-
-Ask Talia founder exception: only the server-owned founder flag exempts that
-request author from site daily caps. Ordinary admins/members retain both daily
-caps. Separate founder counters and per-author usage remain available for
-monitoring. Free-provider availability, rate/concurrency limits, consent, adult
-eligibility and both moderation approvals still apply. No UI role claim can
-activate the exception. This revision remains checked-in and unapplied.
+Only server-owned founder is exempt from site daily caps. Other admins stay
+capped. All users retain age/consent, abuse/single-flight, provider hard limits and
+screening. Separate founder counters do not consume/reset the member aggregate.
+See DEPLOYMENT_GUIDE.md: new additive v2 migration and activation require separate
+approval. Existing production key/configuration is preserved and not inspected.

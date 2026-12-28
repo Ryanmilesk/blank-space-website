@@ -66,20 +66,24 @@ recalled; workspace polling clears revoked online views on its existing cycle.
 Existing Supabase advisory: leaked-password protection is disabled (unrelated
 to this release); see https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
 
-### Ask Talia public AI
-New private tables deny direct client reads; guest RPC exposes only approved
-id/alias/question/answer/publication time. Two server-authorized human approvals
-are mandatory. Service-only quota/generation gate rechecks verified active adult
-eligibility against existing server age bands, including unknown-age denial.
-This is self-declared age, not independent age verification. Signups unchanged.
-Public consent is versioned; no private history/task/project fields are accepted.
-Provider text is never logged or returned raw to submitters before review.
-No model tools, posting actions, DM retrieval or member impersonation exists.
-Keys stay only in server environment. Atomic PostgreSQL locks enforce local and
-global budgets; run tokens protect retries/deletion and stale completions.
-Existing DM/privacy/access controls remain untouched. Disabled until verified
-free-account/provider review, keys, operator approval and moderation availability.
-Founder-only Ask Talia daily exemption (unapplied): server-owned admins.is_leader
-for the request author skips only site daily caps. Other admins remain capped.
-Founder counters are separate from the unchanged member aggregate; rate/lease,
-adult/consent, moderation, output bounds and free-provider guards remain enforced.
+### Ask Talia automatic public AI · disabled v2
+- Service-only v2 gate rechecks verified active adult server age band/consent.
+  Unknown/teen deny; bands remain self-declared, not independently verified.
+- Private tables retain RLS/no client reads. Public RPC exposes five approved
+  fields only. Existing manually published data is preserved. New pairs require
+  BOTH v2 screening markers; legacy manual mutator grants revoked by migration.
+- Conservative local PII/secret/injection screen before providers; strict Groq
+  production GPT-OSS-20B classifier for input/output; no classifier fallback.
+  Any ambiguous/malformed/error/refusal fails closed. No safety guarantee: live
+  model classification/adversarial evaluation remains a preactivation blocker.
+- Versioned public consent; explicitly selected guest-safe summary or authored
+  snippet only. No private task/DM/project fetch, code execution or autonomous edit.
+- Atomic 3/4-unit reservation plus actual-call counters, per-author advisory locks
+  across UTC midnight, separate founder/member totals, 10s spacing, 90s run lease,
+  max2 concurrent globally. Stale/deleted/disabled runs cannot publish.
+- Only existing server founder role exempts daily caps, never client/all admins.
+  Free-only provider guards, no paid fallback or retries; key values never read,
+  logged or committed. New automatic enable switch defaults off.
+- Local synthetic SQL, concurrent connections, mocked provider errors and mobile/
+  desktop Chromium checks only. No production test DDL/member-data/provider access.
+  New SQL not applied; flags not enabled. Existing chats/safety rules unchanged.

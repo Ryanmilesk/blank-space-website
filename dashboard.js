@@ -1561,7 +1561,7 @@ const views = {
   mentions: inbox,
   radio,
   voice: () => voice.open(),
-  admin: async () => (await import('./management.js?v=ask-public1')).management(context()),
+  admin: async () => (await import('./management.js?v=auto2')).management(context()),
   play: async () => (await import('./play.js?v=knockout-solo1')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.

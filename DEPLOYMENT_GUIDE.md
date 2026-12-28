@@ -87,85 +87,67 @@ revision table and an explicit team editor flag. It does not update existing
 projects or unarchive Stormbound. Rollback restores the previous static files;
 preserve revisions and editor permissions. Do not test on live projects.
 
-## Ask Talia · shared public AI · disabled launch
-Apply 202612280001_ask_talia.sql, deploy ask-talia (index.ts + handler.mjs) with
-JWT verification ON, then publish ask-talia.html/js, talia.js, matching dashboard,
-collaboration, management, landing and policy files. Keep the new private config
-row enabled=false AND moderation_ready=false. No private chat or real-member
-seed content is created. The deployed page reads only approved public pairs.
+## Ask Talia · automatic public AI · disabled v2
+Ryan reports 202612280001_ask_talia.sql installed (aa3d527), enabled=false and
+moderation_ready=false; Groq key/model/free confirmation saved, fallback=false.
+This session does not read keys or change those settings. The NEW additive
+202612280002_ask_talia_automatic.sql is checked in and locally tested ONLY.
+Do not apply it to production or enable any flags without separate approval.
 
-Future activation requires explicit founder approval and secure Supabase
-Dashboard → Edge Functions → Secrets configuration. Do not send keys through chat.
-Exact server variables are in supabase/functions/ask-talia/secrets.example:
-ASK_TALIA_GROQ_API_KEY, ASK_TALIA_GROQ_MODEL, ASK_TALIA_ENABLED,
-ASK_TALIA_FREE_PLAN_CONFIRMED, ASK_TALIA_PROVIDER_REVIEWED,
+Deploy ask-talia index.ts, handler.mjs and screening.mjs with JWT verification ON.
+New ASK_TALIA_AUTO_ENABLED defaults absent/false: the new Edge cannot run unless
+that flag AND the existing enable/free/provider-review flags are true AND the v2
+SQL gate reports enabled. Missing v2 APIs show a disabled/setup-incomplete UI.
+Edge ACTIVE means deployed code, not AI activation. Publish matching static files.
+No production test DDL, fixtures, member data or provider calls are needed.
+
+Activation (separate approval): apply only migration 202612280002; check v2 RPC
+permissions; evaluate real classifier safety against a curated synthetic 13+
+corpus, including obfuscation, injection, PII, code/error privacy and false negatives.
+Confirm provider terms/privacy and actual account free-plan hard limits/no billing;
+Ryan has confirmed Free, but this release makes no account/billing inspection.
+Then separately authorize cfg enabled/moderation_ready/automatic_enabled and
+ASK_TALIA_AUTO_ENABLED/ASK_TALIA_ENABLED. Keep all off until readiness is verified.
+No routine input/output human approvals remain; exceptional report/remove stays.
+Legacy manual publishing/generation grants are revoked by v2, preserving old posts.
+
+Exact secret names remain in supabase/functions/ask-talia/secrets.example:
+ASK_TALIA_ENABLED, ASK_TALIA_AUTO_ENABLED, ASK_TALIA_FREE_PLAN_CONFIRMED,
+ASK_TALIA_PROVIDER_REVIEWED, ASK_TALIA_GROQ_API_KEY, ASK_TALIA_GROQ_MODEL,
 ASK_TALIA_OPENROUTER_FALLBACK, ASK_TALIA_OPENROUTER_API_KEY,
 ASK_TALIA_OPENROUTER_MODEL, ASK_TALIA_ALLOWED_ORIGIN.
-Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY;
-never copy its service key into frontend config. No model/key is set by this release.
+Supabase supplies SUPABASE_URL/SUPABASE_ANON_KEY/SUPABASE_SERVICE_ROLE_KEY.
+Keys are server-only. Do not send keys through chat or copy them to client config.
+Only configured openai/gpt-oss-20b is accepted for generation/classification.
+Groq production catalogue and structured-output docs verify production status and
+strict json_schema support; safeguard-20b is preview and prohibited here. Model
+support does not establish classifier accuracy; real safety evaluation remains.
+Sources: https://console.groq.com/docs/models and /docs/structured-outputs.
 
-Before activating: verify the provider accepts this 13+ site with adult-only
-requesters; verify the selected model is free on the actual account, with no
-billing/top-up, and review privacy/model licensing. Groq IDs currently allowlisted
-from its production catalogue: openai/gpt-oss-20b and openai/gpt-oss-120b. They are
-NOT asserted to be free on every plan. No model defaults automatically. Then set
-the three server flags ENABLED/FREE_PLAN_CONFIRMED/PROVIDER_REVIEWED to true using
-their full ASK_TALIA_ names, and only after trained adult moderators are ready,
-authorized founder SQL may set bs_private.ask_talia_config.enabled and
-moderation_ready to true. This release does NOT perform these steps.
+Before providers: conservative server PII/secret/injection screening. Input and
+output use separate strict Groq-only JSON allow/deny calls. Allow requires exact
+policy/decision/reason; uncertainty/errors/refusals/truncation deny. No classifier
+fallback. Generation fallback remains optional/off, only after Groq 429/503 with
+no safety denial. It requires explicit :free (no Google/Gemini), live all-zero
+catalogue pricing, max_price 0, no provider fallback, ZDR/no collection; any failed
+guard denies. No retries, paid model or auto billing. Provider hard limits apply.
 
-OpenRouter is optional and off. Its model must be a specific catalogue :free
-entry, never openrouter/free or a paid ID; Google/Gemini IDs are rejected. Each
-fallback checks every reported price is zero, requires max_price prompt=0 and
-completion=0, disables provider fallbacks and paid add-ons, and requires ZDR/no
-provider data collection. If no compatible free endpoint exists, fail closed.
-Fallback is only after Groq HTTP 429/503 without safety-denial indicators, never
-for content/safety denial, auth, malformed response, timeout or unknown failures.
-No retry loop, auto billing or paid alternative exists.
+Reserve 3 calls/request (4 if free generation fallback configured), no refunds;
+every actual call also increments attempt counters before network access. Member
+caps: 8 reserved units/day/user, 60 aggregate (existing configurable bounds).
+Founder exemption uses ONLY server-owned admins.is_leader and skips daily site
+caps; separate founder counters never alter/unblock member aggregate. Founder
+still has one active run, 10-second spacing, two global concurrent requests,
+90-second expiring lease, age/consent/safety/bounds/provider limits. This is not
+an unlimited provider allowance or a billing circuit breaker.
 
-Ordinary member caps: 8 submissions and 8 reserved provider-attempt units per
-member/UTC day, 60 of each in the separate member aggregate; one or two units reserved per generation depending on whether
-fallback is configured. Unused reserved units are not refunded. At most one
-in-flight generation/author, 10 seconds between requests, 60-second lease; expired
-generations become failed when an authorized moderator reloads the queue.
-Questions ≤2000 characters/8000 bytes; 10000-byte request body; single-question
-model context; output ≤384 tokens and 3000 characters; provider JSON ≤32000 bytes.
-Public feed returns 30 pairs, own metadata 10, review queue 30. Old post rows are
-pruned on new submission after 30 days; quota rows are pruned opportunistically.
-There is no claim of scheduled deletion while disabled. Authors can delete at
-any stage. Deleted/rejected/removed content cannot be published by a stale run.
-
-Sources checked 2026-12-28: console.groq.com/docs/models.md and rate-limits.md;
-groq.com/privacy-policy (under-18 restriction); openrouter.ai/docs/guides/routing/
-model-variants/free.md and provider-selection.md; public /api/v1/models zero-price
-:free entries. Groq docs show Developer/Enterprise pricing, so current free
-account/model eligibility is unverified. Some OpenRouter legal/privacy pages
-returned 403. Founder legal/provider review remains mandatory; do NOT activate
-based solely on the presence of a key. Human moderation is the implemented path;
-no automatic moderation service is claimed. Account billing changes outside the
-app cannot be detected reliably, so recheck the free account before operation.
-
-Current hosted exception: migration tool calls were interrupted and no new SQL
-objects were created. Edge code and the disabled public UI can be shipped safely;
-missing database APIs fail closed with a clear setup-incomplete message. Applying
-the checked-in migration remains the first activation prerequisite. No secrets
-or enable switches were set. Do not interpret Edge status ACTIVE as AI enabled.
-
-
-### Founder-only site daily-cap exemption (unapplied migration revision)
-Only bs_private.admins.is_leader=true for the request AUTHOR bypasses site daily
-submission/attempt-unit checks. Other admins remain capped; a founder generating
-another member's reviewed question does not exempt that member. No client claim
-or profile field grants this exemption. Role revocation takes effect on new
-requests. Age/consent, disabled gates, two reviews, free-only routing, 10-second
-rate limits, single-flight lease, payload/output bounds and provider hard limits
-are unchanged. Founder access is not a promise of unlimited free-provider capacity.
-
-ask_talia_days.submissions/requests count only capped member usage. New
-founder_submissions/founder_requests count exempt usage separately; individual
-ask_talia_users counters still count all author usage. Requests are reserved
-provider-attempt units, not a billing/token measurement. Sum member + founder
-columns for monitoring; never decrement/reset member counters to grant the
-founder exception. This change does not apply the production migration, redeploy
-Edge code, set secrets, change billing or enable the provider. Production SQL
-and activation still require separate approval.
+Public consent v2; total preview ≤2000 chars/8000 bytes, request ≤10000 bytes.
+Generation ≤1536 tokens and 3000 chars, classifiers ≤512 tokens, no tools/history.
+Per-call timeout10s, RPC5s; lease expires safely before stale completion. Feed30,
+my metadata10, exceptional queue30. Random aliases only; no author IDs/email.
+Public source picker reads only bs_guest_catalogue project summaries, not private
+tasks, projects or DMs. Code/error snippets are explicitly authored and rendered
+inert, never executed. Authors delete; members report; removals retain audit.
+Old posts/counters pruned opportunistically after30 days, not scheduled offline.
+Tests use local PostgreSQL/Chromium and mocked providers; real-device/provider
+classification and cross-browser real-account behavior remain unverified.

@@ -682,3 +682,32 @@ redeployment is authorized/performed. Only tested static/source changes publish.
 Public AI UI fixtures passed at 360/1280px light/dark, including the quota notice
 and disabled/setup-incomplete behavior. Mock provider tests retain fail-closed
 rate-limit behavior without fallback and reject client founder/role claims.
+Published static/source revision aa3d527c2d3a4a9aa407e3e160874eaf536ec9e5.
+Both live public-AI static files byte-match cebffea. No Supabase write, production
+migration, Edge redeployment, secret update or provider activation was performed.
+The exemption is prepared/tested only; Ask Talia remains disabled.
+
+## Automatic Ask Talia v2 · local checks complete, disabled release
+Replaced routine human approvals with production GPT-OSS-20B strict input/output
+classifiers and pre-provider local secret/PII screening. Both allows are required
+for publication; uncertainty, malformed JSON, errors and safety denials fail closed.
+Every model attempt is counted; 3/4 units reserved atomically, founder-only daily
+exemption preserved with separate member aggregate, single-flight/rate/global slots.
+Public project summaries and authored sanitized code/error use an exact public
+preview; no private project/task/DM reads or autonomous actions. Exceptional
+report/remove remains audited; no manual publish bypass after the v2 migration.
+
+Existing 202612280001 installed per Ryan. New 202612280002_ask_talia_automatic.sql
+is additive/local-only, with default-off automatic_enabled. Edge also requires
+new ASK_TALIA_AUTO_ENABLED (absent/false). Saved keys/config not read or changed.
+No production SQL/test DDL, real-member data or live provider requests performed.
+Passed: node tests/ask-talia.mjs; python3 tests/ask-talia-auto-postgres.py (local
+PostgreSQL incl six independent concurrent connections and direct-role denial);
+node tests/ask-talia-ui.cjs (360/1280 light/dark); node tests/visual-polish.cjs
+(existing Home/project/mobile/nav/access fixtures incl contrast/lite/reduced motion);
+node --check modified runtime modules and git diff --check. Initial test-only
+RLS assertion/selector issues corrected. No outstanding observed test failures.
+Deployment: scoped static/Edge may ship disabled; migration/activation separately
+held. Real classifier accuracy/adversarial evaluation, physical phones and live
+authenticated behavior unverified. Production-model/strict-schema docs verified;
+actual safety readiness is not inferred from model availability.
