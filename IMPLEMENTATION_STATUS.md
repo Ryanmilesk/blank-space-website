@@ -35,3 +35,18 @@ Static CSS/SVG adds blue/cyan/violet hero art, saturated Space surfaces, geometr
 project accents, vivid progress/nav/focus, and violet/cyan Ask Talia presentation.
 Home accurately labels the founder-only pilot and defers availability to its page.
 No migration, backend/auth/AI flags or deployment configuration changes.
+
+## Shared vivid website layer
+One reusable vivid-site.css is loaded by landing/guest, dashboard, Community,
+profile, wallet, Ask Talia, policies, updates and offline entry documents.
+Content styling covers project Board/Chat/Notes, learning, shop/inventory,
+blank.play catalogue/frame, notifications, settings/admin, directory/profile,
+DM bubbles, public sections and form controls. Existing scripts, private data,
+artwork, game-state colors, AI pilot and backend remain unchanged.
+Verification uses actual page shells with presentation fixtures plus existing
+DM/shared-code/AI/dashboard component regressions. Real member sessions, physical
+phones and live multiplayer/audio are not tested by this styling-only release.
+Passed cross-page fixture matrix: 360/390/1440, dark/light, both high-contrast
+modes and orchid; readable text, no horizontal overflow, keyboard and link checks.
+Existing dashboard/Space, DM, shared code, safety-review and AI UI regressions
+passed with the shared style. Live functional accounts/games/audio remain untested.

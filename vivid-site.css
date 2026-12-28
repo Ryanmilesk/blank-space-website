@@ -1,0 +1,126 @@
+/* Shared visual layer. Presentation only: no visibility, permissions or layout routing. */
+body.vivid-site{
+ --v-blue:#6abaff;--v-cyan:#69e4ff;--v-violet:#c5a2ff;--v-pink:#f0a0d7;--v-green:#65e4b6;--v-orange:#ffbc76;
+ --v-tone:var(--v-blue);--v-text:var(--text,var(--surface-ink,#f4f5fa));--v-muted:var(--dim,var(--muted,#bcc3d4));
+ --v-base:var(--bg,var(--hero-bg,#0b0c0e));--v-panel:var(--panel,#15171e);--v-line:var(--line,#303849);
+ background-color:var(--v-base);color:var(--v-text);
+}
+html[data-mode=light] body.vivid-site,body.vivid-site[data-theme=light]{--v-blue:#125cba;--v-cyan:#066c8b;--v-violet:#7442bc;--v-pink:#a82b80;--v-green:#086e51;--v-orange:#a04d09}
+.vivid-site :is(main[data-view=learning],main[data-view=rankings]){--v-tone:var(--v-green)}
+.vivid-site :is(main[data-view=shop],main[data-view=inventory]){--v-tone:var(--v-pink)}
+.vivid-site :is(main[data-view=play],main[data-view=wallet],#wallet){--v-tone:var(--v-orange)}
+.vivid-site :is(main[data-view=admin],main[data-view=settings],main[data-view=messages],#ask-compose){--v-tone:var(--v-violet)}
+.vivid-site :is(main[data-view=create],main[data-view=workspaces],main[data-view=my_projects],.community){--v-tone:var(--v-cyan)}
+.vivid-site :focus-visible{outline:3px solid var(--v-cyan);outline-offset:3px}
+.vivid-site :is(main:not([data-view=home])>h1,.profile-main h1,.community-title h2,.guest-group>h3){color:var(--v-tone);text-wrap:balance}
+.vivid-site main:not([data-view=home])>h1:after{content:'';display:block;width:72px;height:4px;margin-top:.6rem;border-radius:4px;background:linear-gradient(90deg,var(--v-tone),var(--v-violet),var(--v-cyan))}
+/* Calm reading surfaces; richer corners and borders carry the color. */
+.vivid-site.dashboard-app main:not([data-view=home]) article:not(.dm-bubble):not(.feature):not(.space-surface),
+.vivid-site :is(.profile-card,.profile-summary,.centre section,#ask-feed>article,#ask-compose>article),
+.vivid-site.updates-page main article,
+.vivid-site .guest-group .space-card{
+ background-color:var(--v-panel);background-image:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--v-tone) 15%,transparent),transparent 62%);
+ border:1px solid color-mix(in srgb,var(--v-tone) 42%,var(--v-line));border-radius:18px;
+ box-shadow:inset 0 2px color-mix(in srgb,var(--v-tone) 55%,var(--v-panel));color:var(--v-text);
+}
+.vivid-site :is(main[data-view=workspaces],main[data-view=create],main[data-view=learning],main[data-view=admin]) article h2{color:var(--v-tone)}
+.vivid-site :is(.section-tabs a[aria-current],.work-tabs button[aria-pressed=true]){background:linear-gradient(110deg,#235dc3,#6d3fba);color:#fff;border-color:#8fafff;box-shadow:inset 0 -2px #6be9ff}
+.vivid-site :is(.section-tabs a,.work-tabs button):hover{background-color:color-mix(in srgb,var(--v-tone) 17%,var(--v-panel));color:var(--v-text)}
+.vivid-site :is(.btn.primary,button.primary,.join-submit,.button-light,#profile-save,#claim:enabled):not(.danger){background:linear-gradient(110deg,#205dc2,#6840b4);color:#fff;border:1px solid #8aaaff}
+.vivid-site :is(.btn.primary,button.primary,.join-submit,.button-light,#profile-save,#claim:enabled):not(.danger):hover{background:linear-gradient(110deg,#174a9f,#54339b);color:#fff}
+.vivid-site :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){background-color:var(--v-panel);color:var(--v-text);border-color:color-mix(in srgb,var(--v-tone) 34%,var(--v-line));border-radius:10px;caret-color:var(--v-tone)}
+.vivid-site :is(input,select,textarea):focus-visible{border-color:var(--v-tone)}
+.vivid-site input::placeholder,.vivid-site textarea::placeholder{color:var(--v-muted);opacity:1}
+.vivid-site :is(.pill,.card-status){color:var(--v-text);border-color:color-mix(in srgb,var(--v-tone) 42%,var(--v-line));background-color:color-mix(in srgb,var(--v-tone) 9%,var(--v-panel))}
+.vivid-site progress{accent-color:#2587ee}
+.vivid-site progress::-webkit-progress-value{background:linear-gradient(90deg,#289fff,#32d6a4);border-radius:6px}
+.vivid-site progress::-moz-progress-bar{background:linear-gradient(90deg,#289fff,#32d6a4);border-radius:6px}
+/* Project Board, Chat and Notes retain their structure and inert code rendering. */
+.vivid-site .work-board>.stack{border-color:#6abaff;border-radius:10px;background:color-mix(in srgb,var(--v-blue) 5%,var(--v-panel));padding:.8rem}
+.vivid-site .work-board>.stack:nth-child(2){border-color:#ffc06b}
+.vivid-site .work-board>.stack:last-child{border-color:#5cdeac}
+.vivid-site main[data-view=workspaces] details{border-color:color-mix(in srgb,var(--v-tone) 35%,var(--v-line))}
+.vivid-site main[data-view=workspaces] details>summary{color:var(--v-text)}
+.vivid-site :is(.shared-code-text,.shared-code-input,.work-copy,.ask-ai-text){border-left:2px solid var(--v-tone);background-color:color-mix(in srgb,var(--v-tone) 5%,var(--v-panel));padding:.8rem;color:var(--v-text);max-width:100%;tab-size:4}
+.vivid-site .project-message-list>.stack{border-color:color-mix(in srgb,var(--v-cyan) 25%,var(--v-line))}
+/* DM alignment/labels remain meaningful without color; no message data changes. */
+.vivid-site .dm-message-list>.dm-own{background:color-mix(in srgb,var(--v-blue) 17%,var(--v-panel));border-color:color-mix(in srgb,var(--v-blue) 65%,var(--v-line));color:var(--v-text);box-shadow:inset -2px 0 var(--v-blue)}
+.vivid-site .dm-message-list>.dm-other{background:color-mix(in srgb,var(--v-violet) 5%,var(--v-panel));border-color:var(--v-line);color:var(--v-text)}
+.vivid-site .dm-text{color:var(--v-text)}
+.vivid-site .dm-time{color:var(--v-muted)}
+.vivid-site .dm-disclosure{border-color:var(--v-violet);background:color-mix(in srgb,var(--v-violet) 7%,var(--v-panel))}
+/* Community/Space content, directory and composer; feed backgrounds stay quiet. */
+html[data-mode] .vivid-site.server .community .board{background:var(--v-base)}
+.vivid-site .community .bar{background:linear-gradient(110deg,color-mix(in srgb,var(--v-blue) 20%,var(--v-panel)),color-mix(in srgb,var(--v-violet) 16%,var(--v-panel)));border-color:color-mix(in srgb,var(--v-cyan) 40%,var(--v-line))}
+.vivid-site .community .bar #heading{color:var(--v-text)}
+.vivid-site .community-title{background:radial-gradient(ellipse at 100% 0%,#7541d93d,transparent 80%);border-bottom:1px solid var(--v-line)}
+.vivid-site .community-title span{color:var(--v-cyan)}
+.vivid-site .community .space-rail button[aria-pressed=true],.vivid-site .community .channels button[aria-pressed=true]{background:linear-gradient(115deg,#205ac0,#653ab0);color:#fff;border-color:#67cbff}
+.vivid-site .community .message{border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--v-blue) 5%,var(--v-base)),transparent 80%)}
+.vivid-site .community .message p{color:var(--v-text)}
+.vivid-site .community .message time{color:var(--v-muted)}
+.vivid-site .community .day{color:var(--v-muted)}
+.vivid-site .community .message strong{color:var(--v-blue)}
+.vivid-site .community .portrait{background:linear-gradient(135deg,#244d8a,#5d358c);color:#fff}
+.vivid-site .community #items>article:not(.message){padding:1rem;border:1px solid color-mix(in srgb,var(--v-violet) 35%,var(--v-line));border-radius:14px;margin-block:.7rem;background:radial-gradient(ellipse at 100% 0%,#613ac126,transparent 70%),var(--v-panel);color:var(--v-text)}
+.vivid-site .community #items>article:not(.message) h3{color:var(--v-tone)}
+.vivid-site .community #compose{border-top-color:color-mix(in srgb,var(--v-blue) 50%,var(--v-line))}
+.vivid-site .community #send{background:linear-gradient(135deg,#245fcb,#773eb9);color:#fff}
+.vivid-site .community .channels a{color:var(--v-text)}
+/* Profile art and purchased artwork always keep precedence. */
+.vivid-site .profile-cover:empty:not([style*="background"]){background:radial-gradient(ellipse at 70% 15%,#16b9cd55,transparent 60%),linear-gradient(115deg,#172f79,#6429aa);border-bottom:2px solid #7bcaff}
+.vivid-site .profile-editor-heading{border-bottom-color:color-mix(in srgb,var(--v-violet) 40%,var(--v-line))}
+.vivid-site .profile-summary .profile-kicker{color:var(--v-cyan)}
+.vivid-site .profile-card :is(fieldset,.profile-editor-heading){border-color:color-mix(in srgb,var(--v-violet) 35%,var(--v-line))}
+/* Catalogues, learning, announcements, account/admin all get content treatments. */
+.vivid-site main[data-view=learning] article{--v-tone:var(--v-green)}
+.vivid-site main[data-view=shop] article{--v-tone:var(--v-pink)}
+.vivid-site main[data-view=play] .play-catalogue-grid>article{border-top:3px solid var(--v-orange)}
+.vivid-site main[data-view=play] .play-catalogue-grid>article:nth-child(3n+2){border-top-color:var(--v-cyan)}
+.vivid-site main[data-view=play] .play-catalogue-grid>article:nth-child(3n){border-top-color:var(--v-violet)}
+.vivid-site :is(main[data-view=alerts],main[data-view=settings],main[data-view=admin]) details{border-color:color-mix(in srgb,var(--v-tone) 38%,var(--v-line));background-color:color-mix(in srgb,var(--v-tone) 4%,var(--v-panel))}
+.vivid-site .ask-talia-page,.vivid-site.ask-talia-page{--v-tone:var(--v-violet)}
+.vivid-site.ask-talia-page #ask-status{border-color:var(--v-cyan);background:color-mix(in srgb,var(--v-violet) 10%,var(--v-panel));border-radius:8px}
+.vivid-site.ask-talia-page #ask-feed>article{padding:1.25rem}
+/* Public pages share the palette, while the original logo/art and layout remain. */
+.vivid-site.landing .hero{background:radial-gradient(ellipse at 85% 30%,#213ec966,transparent 62%),var(--v-base);color:var(--v-text)}
+.vivid-site.landing .hero:before{background:linear-gradient(120deg,transparent 30%,#6d25ae22)}
+.vivid-site.landing .eyebrow,.vivid-site.landing .section-label{color:var(--v-tone)}
+.vivid-site.landing .light-section{background:var(--v-base);color:var(--v-text)}
+.vivid-site.landing :is(.about-copy p,.section-intro,.guest-group p,.join p){color:var(--v-muted)}
+.vivid-site.landing :is(.space-card,.join-panel){background:radial-gradient(ellipse at 100% 0%,#4d7edb35,transparent 65%),var(--v-panel);color:var(--v-text);border:1px solid color-mix(in srgb,var(--v-blue) 40%,var(--v-line));border-radius:18px}
+.vivid-site.landing .space-card:nth-child(3n+2){--v-tone:var(--v-violet);border-color:var(--v-violet);background-image:radial-gradient(ellipse at 100% 0%,#9d4ed438,transparent 70%)}
+.vivid-site.landing .space-card:nth-child(3n){--v-tone:var(--v-orange);border-color:var(--v-orange);background-image:radial-gradient(ellipse at 100% 0%,#e08a2435,transparent 70%)}
+.vivid-site.landing .space-card h3{color:var(--v-tone)}
+.vivid-site.landing :is(.contact,.guest){background-color:var(--v-base);color:var(--v-text)}
+.vivid-site.landing .guest-tabs a[aria-current]{background:#235ac1;color:white}
+.vivid-site.landing .guest-links a{border-color:var(--v-tone);color:var(--v-text)}
+.vivid-site :is(dialog,.board){color:var(--v-text)}
+/* Preferences have final authority. No animations or media are added. */
+html[data-mode=light] .vivid-site:not(.dashboard-app){--v-base:#f5f7fc;--v-text:#151a27;--v-muted:#4d586d;--v-panel:#fff;--v-line:#ccd5e5}
+html.contrast .vivid-site{--v-tone:var(--v-text);--v-blue:var(--v-text);--v-cyan:var(--v-text);--v-violet:var(--v-text);--v-pink:var(--v-text);--v-green:var(--v-text);--v-orange:var(--v-text)}
+html.contrast .vivid-site :is(article,section,.profile-card,.profile-summary,.profile-cover,.join-panel,.bar,details,.shared-code-text,.shared-code-input,.work-copy,.ask-ai-text){background-image:none!important;box-shadow:none!important;border-color:var(--v-text)}
+html.contrast .vivid-site :is(.dm-own,.dm-other,.dm-disclosure){background:var(--v-panel);border:2px solid var(--v-text);box-shadow:none}
+html.contrast .vivid-site :is(.section-tabs a[aria-current],.work-tabs button[aria-pressed=true],.community .channels button[aria-pressed=true],.community .space-rail button[aria-pressed=true],.primary,.button-light,.join-submit,#send){background:var(--v-text);color:var(--v-base);border-color:var(--v-text);box-shadow:none}
+html.lite .vivid-site :is(article,.profile-card,.profile-summary,.join-panel),html.quiet .vivid-site :is(article,.profile-card,.profile-summary,.join-panel){box-shadow:none}
+@media(prefers-reduced-motion:reduce){.vivid-site :is(article,.profile-card,.profile-summary,.join-panel){box-shadow:none}}
+@media(max-width:600px){.vivid-site :is(.shared-code-text,.shared-code-input,.work-copy,.ask-ai-text){padding:.65rem}.vivid-site .community .message{padding-block:.7rem}}
+.vivid-site.landing :is(.light-section h2,.light-section h3,.join label,.contact h2){color:var(--v-text)}
+.vivid-site.landing .space-card p{color:var(--v-muted)}
+html[data-mode=light] .vivid-site.landing{--hero-bg:#f5f7fc;--hero-fg:#151a27;--hero-soft:#4d586d;--rule:#ccd5e5}
+html.contrast .vivid-site progress::-webkit-progress-value{background:var(--v-text)}
+html.contrast .vivid-site progress::-moz-progress-bar{background:var(--v-text)}
+.vivid-site.profile-page .hub a:not(.btn):not(.member-profile-link):not(.voice-control){color:var(--v-blue)}
+.vivid-site .community.ready #notice{background:var(--v-panel);color:var(--v-text);border-bottom:1px solid var(--v-line)}
+.vivid-site .profile-summary p,.vivid-site #profile-preview-bio{color:var(--v-muted)}
+.vivid-site #profile-preview-name{color:var(--v-text)}
+.vivid-site .profile-summary-space span{color:var(--v-muted)}
+.vivid-site main[data-view=workspaces] details[open]>summary{color:var(--v-tone);border-bottom:1px solid var(--v-line)}
+.vivid-site main[data-view=shop] article>button:not(.danger),.vivid-site main[data-view=play] .play-catalogue-grid>article>button:not(.danger){background:linear-gradient(110deg,#205dc2,#6840b4);color:#fff;border-color:#8aaaff}
+.vivid-site.landing section:not(.hero){background-color:var(--v-base);color:var(--v-text)}
+.vivid-site.landing .contact p{color:var(--v-muted)}
+.vivid-site.landing section:not(.hero) p:not(.section-label){color:var(--v-muted)}
+.vivid-site.landing .contact-bottom{color:var(--v-muted);border-color:var(--v-line)}
+
+.vivid-site.offline-page h1{color:var(--v-cyan)}
+html.contrast .vivid-site main :is(label,p,small,time){color:var(--v-text)}

@@ -748,3 +748,24 @@ custom orchid, lightweight/reduced motion, keyboard Enter/focus, sidebar Escape,
 Board/invitation/Chat/unread/Space links, overflow, and gradient text contrast.
 Syntax and git diff --check passed. Physical-device/member-session behavior was
 not tested; all visual data came from fixtures. Release verification follows.
+
+## Shared site visual system · styling only
+Synced main 8c2059b (retains d8bdf9b founder pilot). Shared vivid-site.css and
+body/link integration across all nine HTML entry points. No application JS,
+Supabase, auth, AI, migrations, data, dependencies or deploy config changes.
+Route-specific content tokens/corners/buttons/tabs/progress for workspaces,
+learning, shop/play, alerts/settings/admin; Community feed/composer/directory;
+profile summary/editor; DM own/other bubbles; Ask Talia public page; public
+landing/guest sections, wallet, policies/updates/offline. Uploaded art and
+state-dependent game tiles retain precedence; gameplay palette is not rewritten.
+Fixed discovered legacy light-mode notice/bio/public-section text contrast and
+light-high-contrast Community labels in the shared layer. Test artifacts and
+before/after fixture captures: /workspace/site-visual-review.
+Passed focused fixtures: tests/site-visual.cjs at 360/390/1440 in dark/light,
+dark and light high contrast, orchid; reading-text contrast >=4.5:1, overflow,
+keyboard controls and existing links. Actual component regressions passed:
+tests/messages-ui.cjs, shared-code-layout.cjs, dm-safety-layout.cjs,
+ask-talia-ui.cjs and visual-polish.cjs (incl lightweight/reduced motion).
+All nine HTML documents preserve script contents/sources. No live member sessions,
+physical devices, multiplayer/audio or backend writes were exercised. Production
+verification will compare static files after the normal Pages build.

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  for(const width of [360,1280])for(const mode of ['light','dark']){
   const page=await browser.newPage({viewport:{width,height:850}});page.setDefaultTimeout(6000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='localhost')return r.fulfill({body:''});
-   if(u.pathname==='/fixture.html')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><body class="ask-talia-page"><main><div id="ask-status"></div><div id="ask-feed"></div><div id="ask-compose"></div></main><div id="status"></div>'});
+   if(u.pathname==='/fixture.html')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="vivid-site.css"><body class="ask-talia-page vivid-site"><main><div id="ask-status"></div><div id="ask-feed"></div><div id="ask-compose"></div></main><div id="status"></div>'});
    if(u.pathname==='/ask-talia.html')return r.fulfill({body:'<h1>Public AI destination</h1>'});
    const f=path.resolve('.'+u.pathname);return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
   await page.goto('http://localhost/fixture.html');

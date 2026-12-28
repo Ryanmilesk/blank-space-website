@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.route('**/*',route=>{
     const u=new URL(route.request().url());
     if(u.hostname!=='localhost')return route.fulfill({body:''});
-    if(u.pathname==='/fixture.html')return route.fulfill({contentType:'text/html',body:'<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><div id="status"></div><main></main>'});
+    if(u.pathname==='/fixture.html')return route.fulfill({contentType:'text/html',body:'<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="vivid-site.css"><body class="vivid-site"><div id="status"></div><main></main>'});
     const f=path.resolve('.'+u.pathname);return fs.existsSync(f)&&f.startsWith(process.cwd()+'/')?route.fulfill({path:f}):route.fulfill({status:404,body:''});
    });
    await page.goto('http://localhost/fixture.html');
