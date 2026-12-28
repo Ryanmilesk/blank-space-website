@@ -1,4 +1,7 @@
 import {stack,card,line,cluster,h,txt,label,pill,link,btn,field,form,details,notify,when,el} from './ui.js';
+// Memory-only preview of messages already read through the authorized thread API.
+let previewOwner;const previews=new Map();
+const rowTime=stamp=>{const date=new Date(stamp);return date.toDateString()===new Date().toDateString()?date.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):date.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 export const disclosure='Direct messages aren’t public. The founder may review reported messages or messages relevant to a specific safety investigation.';
 
 export async function messageAction({call},member){
@@ -12,7 +15,8 @@ export async function messageAction({call},member){
 
 export async function messages(ctx){
  const {call,render,state}=ctx;
- const box=stack(),data=await call('dm','inbox');
+ const box=stack(),data=await call('dm','inbox');box.classList.add('dm-inbox');
+ if(previewOwner!==state.member?.id){previews.clear();previewOwner=state.member?.id}for(const key of previews.keys())if(!data.threads.some(t=>t.id===key))previews.delete(key);
  // This per-account browser marker only controls disclosure presentation, never permission.
  const privacyKey=state.member?.id?'bs-dm-disclosure:'+state.member.id:null;
  const remember=()=>{try{if(privacyKey)localStorage.setItem(privacyKey,'1')}catch{}};
@@ -29,25 +33,56 @@ export async function messages(ctx){
  privacy.open=!acknowledged;privacy.classList.add('dm-privacy');box.append(privacy);
  if(data.safety.length)box.append(details('Safety access notices',...data.safety.map(r=>txt('The founder reviewed one message for safety · '+when(r.stamp)+' · review '+r.id+' · conversation '+r.thread))));
  const parts=location.hash.split('/'),id=parts[1],member=parts[2];
+ box.classList.toggle('dm-thread-open',Boolean(id));
+ const listPane=el('section','','dm-conversations');listPane.setAttribute('aria-label','Conversations');
+ const threadPane=el('section','','dm-thread');threadPane.setAttribute('aria-label','Selected conversation');
+ const workspace=el('div','','dm-workspace');workspace.append(listPane,threadPane);box.append(workspace);
+ const title=h('Messages'),search=field('conversation_search','Search conversations','search','',false),rows=el('div','','dm-rows');search.lastChild.placeholder='Search messages by name';
+ const count=data.threads.filter(t=>t.status==='pending').length;let requestsOnly=false;
+ const requests=btn('Requests'+(count?' · '+count:''),()=>{requestsOnly=!requestsOnly;requests.setAttribute('aria-pressed',String(requestsOnly));filter()});requests.setAttribute('aria-pressed','false');
+ let finder;
+ const start=btn('New chat',()=>{if(finder){finder.open=true;finder.querySelector('input')?.focus()}else{privacy.open=true;privacy.querySelector('input')?.focus()}});
+ listPane.append(line(title,requests,start),search);
+ if(data.enabled){
+  const results=stack();finder=details(data.founder?'Find opted-in members · founder outreach':'Find a discoverable member',
+   form([field('query','Username or display name · at least 3 characters')],'Find members',async p=>{
+    const found=await call('dm','find',p);results.replaceChildren(...found.map(m=>line(txt(m.display_name+' · @'+m.username),link('Message','#messages/new/'+m.id))));
+    if(!found.length)results.append(txt('No eligible opted-in members found.'));
+   }),results);listPane.append(finder);
+ }else listPane.append(txt('Direct messages are optional. Enable requests to appear in recipient searches. This first release supports eligible verified adults aged 18 and older.'));
+ const rowNodes=data.threads.map(t=>{
+  const a=link('','#messages/'+t.id,'dm-conversation-row'),name=t.display_name||'@'+t.username,photo=el('span',name.slice(0,1).toUpperCase(),'dm-row-avatar');
+  // Only render artwork supplied by an already-authorized response, never look up hidden profiles.
+  if(typeof t.avatar_url==='string'&&/^(?:data:image\/(?:png|jpeg|webp);base64,|images\/)/.test(t.avatar_url)){const image=el('img');image.src=t.avatar_url;image.alt='';photo.replaceChildren(image)}
+  const preview=previews.get(t.id),text=el('span','','dm-row-copy'),top=el('span','','dm-row-top'),stamp=preview?.stamp||t.changed;
+  top.append(el('strong',name));if(stamp){const time=el('time',rowTime(stamp));time.dateTime=stamp;time.title=when(stamp);top.append(time)}
+  text.append(top,el('span',t.status==='pending'?(t.outgoing?'Request sent · awaiting acceptance':'Message request'):preview?.body||'Open conversation','dm-row-preview'));
+  a.append(photo,text);if(t.unread){a.classList.add('has-unread');a.append(el('span','Unread','dm-row-unread'))}if(t.id===id)a.setAttribute('aria-current','page');
+  a.dataset.search=(name+' '+t.username).toLowerCase();a.dataset.pending=String(t.status==='pending');a.setAttribute('aria-label',name+(t.status==='pending'?' · Message request':' · Conversation')+(t.unread?' · Unread':''));return a;
+ });
+ function filter(){const query=search.lastChild.value.trim().toLowerCase();for(const row of rowNodes)row.hidden=!row.dataset.search.includes(query)||(requestsOnly&&row.dataset.pending!=='true')}
+ search.oninput=filter;rows.append(...rowNodes);listPane.append(rows,...(!data.threads.length?[txt('No conversations yet.')]:[]));
+ if(!id){threadPane.append(txt('Choose a conversation to start reading.'));return box}
  if(id){
-  box.append(link('← Messages','#messages'));
+  const back=link('← Messages','#messages','dm-back');threadPane.append(back);
   if(id==='new'){
    if(!/^[a-f0-9-]{36}$/.test(member||''))return stack(box,txt('Member unavailable.'));
    const target=await call('dm','status',{member});
-   if(target.thread){box.append(link('Open existing conversation','#messages/'+target.thread));return box}
-   box.append(txt('No message text is sent with a request. They must accept before you can write to each other.'),
+   if(target.thread){threadPane.append(link('Open existing conversation','#messages/'+target.thread));return box}
+   threadPane.append(txt('No message text is sent with a request. They must accept before you can write to each other.'),
     data.enabled?btn('Send message request',async()=>{const thread=await call('dm','request',{member});location.hash='messages/'+thread}):
     txt('Enable requests above before sending one.'));
    return box;
   }
   const thread=data.threads.find(t=>t.id===id);
   if(!thread)return stack(box,txt('Conversation unavailable. Check opt-in, blocking or account restrictions.'));
-  box.append(h(thread.display_name||'@'+thread.username),txt('@'+thread.username),pill(thread.status));
+  threadPane.append(h(thread.display_name||'@'+thread.username),txt('@'+thread.username),pill(thread.status));
   if(thread.status==='pending'){
-   box.append(txt(thread.outgoing?'Request pending. You can write after they accept.':'Accept this request to allow messages.'),
+   threadPane.append(txt(thread.outgoing?'Request pending. You can write after they accept.':'Accept this request to allow messages.'),
     !thread.outgoing&&cluster(btn('Accept request',()=>act('accept',{thread:id})),btn('Decline request',()=>act('decline',{thread:id}))));
   }else if(['accepted','closed'].includes(thread.status)){
    const area=stack(),status=txt('Loading messages…'),input=field('body','Message','textarea');
+   area.classList.add('dm-thread-body');
    input.lastChild.maxLength=1200;input.lastChild.rows=2;
    const log=stack();log.className='dm-message-list';log.setAttribute('role','list');log.setAttribute('aria-label','Conversation messages');status.setAttribute('role','status');
    let stopped=false,busy=false,timer,nonce=null,pending='',first=null,historyOpen=false;
@@ -87,24 +122,25 @@ export async function messages(ctx){
     try{
      const content=await call('dm','read',{thread:id});
      if(!active())return;
+     const latest=content.messages.at(-1),currentRow=rowNodes.find(n=>n.getAttribute('href')==='#messages/'+id);if(latest){previews.set(id,{body:latest.body,stamp:latest.stamp});if(currentRow){currentRow.querySelector('.dm-row-preview').textContent=latest.body;const stamp=currentRow.querySelector('time');if(stamp){stamp.textContent=rowTime(latest.stamp);stamp.dateTime=latest.stamp;stamp.title=when(latest.stamp)}}}
      log.replaceChildren(...content.messages.map(entry));first=content.messages[0]?.id;
      older.hidden=content.messages.length<50;send.hidden=!content.can_send;
      status.replaceChildren(...content.reviews.map(r=>txt(r.note+' '+when(r.stamp)+' · '+r.id)));
      if(!first)status.append(txt('No messages yet.'));
      const last=content.messages.at(-1)?.id;
-     if(last&&active()&&!document.hidden)await call('dm','seen',{thread:id,cursor:last});
+     if(last&&active()&&!document.hidden){await call('dm','seen',{thread:id,cursor:last});if(currentRow){currentRow.classList.remove('has-unread');currentRow.querySelector('.dm-row-unread')?.remove();currentRow.setAttribute('aria-label',currentRow.getAttribute('aria-label').replace(' · Unread',''))}}
     }catch(e){
      if(active()){log.replaceChildren();send.hidden=true;status.textContent=e.publicMessage||'Conversation unavailable.'}
     }finally{busy=false}
    }
-   area.append(older,log,status,send,btn('Refresh messages',()=>{historyOpen=false;return load()}));box.append(area);
+   area.append(older,log,status,send,btn('Refresh messages',()=>{historyOpen=false;return load()}));threadPane.append(area);
    box.mountInbox=()=>{
     timer=setInterval(()=>{if(!historyOpen)load()},document.documentElement.classList.contains('lite')?20000:10000);
     const wake=()=>{historyOpen=false;load()};document.addEventListener('visibilitychange',wake);window.addEventListener('online',wake);load();
     return ()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake)};
    };
   }
-  box.append(cluster(thread.status!=='closed'&&btn('Close conversation',()=>confirm('Close this conversation?')&&act('close',{thread:id})),
+  threadPane.append(cluster(thread.status!=='closed'&&btn('Close conversation',()=>confirm('Close this conversation?')&&act('close',{thread:id})),
    btn('Block member',async()=>{
     if(!confirm('Block this member and stop contact?'))return;
     const other=await call('dm','participant',{thread:id});
@@ -112,19 +148,6 @@ export async function messages(ctx){
    })));
   return box;
  }
- if(data.enabled){
-  const results=stack();
-  box.append(details(data.founder?'Find opted-in members · founder outreach':'Find a discoverable member',
-   form([field('query','Username or display name · at least 3 characters')],'Find members',async p=>{
-    const rows=await call('dm','find',p);
-    results.replaceChildren(...rows.map(m=>line(txt(m.display_name+' · @'+m.username),link('Message','#messages/new/'+m.id))));
-    if(!rows.length)results.append(txt('No eligible opted-in members found.'));
-   }),results));
- }else box.append(txt('Direct messages are optional. Enable requests to appear in recipient searches. This first release supports eligible verified adults aged 18 and older.'));
- box.append(h('Conversations'));
- box.append(...data.threads.map(t=>card(line(h('@'+t.username),pill(t.status),t.unread&&pill('Unread')),
-  link(t.status==='pending'?'View request':'Open conversation','#messages/'+t.id))),
-  ...(!data.threads.length?[txt('No conversations yet.')]:[]));
  return box;
 }
 

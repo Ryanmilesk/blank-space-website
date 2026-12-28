@@ -1,3 +1,4 @@
+import {accountStrip} from './account-strip.js?v=strip1';
 import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
 import {markSpace,spaceLabel} from './space-style.js';
 import {primary,groups,sectionOf,mobile,navLink,movableTalia} from './navigation.js?v=mobile1';
@@ -262,7 +263,7 @@ function navigation() {
     btn('Sign out',()=>signOut('local')),btn('Sign out everywhere',()=>signOut('global')));
   const install=el('button','Install blank.space');install.type='button';install.id='install-app';
   tools.append(install);
-  tools.className='account-tools';nav.append(tools);
+  tools.className='account-tools';tools.id='account-tools';nav.append(tools);
   document.dispatchEvent(new Event('install-controls'));
   const bottom=$('#mobile-destinations');
   bottom.replaceChildren(...mobile.map(([key,title,glyph])=>{
@@ -284,13 +285,14 @@ function navigation() {
     34,
   );
   avatar.className = 'avatar';
-  const identity = link('@' + u.username, 'profile.html', '');
-  identity.prepend(avatar);
+  const identity = link('', 'profile.html', 'account-profile');
+  const accountName=el('span','','account-name');accountName.append(el('strong',u.display_name||u.username),el('small','@'+u.username));
+  identity.append(avatar,accountName);
   styleName(
     identity,
     state.equipped.find((i) => i.slot === 'name'),
   );
-  $('#identity').replaceChildren(identity);
+
   const balance = link(founderShopping() ? '∞' : state.wallet.balance.toLocaleString(), '#shop');
   balance.prepend(image(art.get('bits') || 'images/favicon.svg', 19));
   balance.title = founderShopping() ? 'Unlimited founder shopping · ' + state.wallet.balance + ' Bits in wallet' : state.wallet.balance + ' Bits';
@@ -301,6 +303,8 @@ function navigation() {
   const alerts = link('', '#alerts', 'btn' + (unread ? ' unread' : ''));
   alerts.append(icon('alerts'));
   alerts.setAttribute('aria-label', unread + ' unread notifications');
+  const ownBanner=cosmeticSource(state.equipped.find(i=>i.slot==='banner'),art);
+  $('#identity').replaceChildren(accountStrip(identity,alerts,ownBanner,()=>{tools.open=!tools.open;if(tools.open){tools.scrollIntoView({block:'nearest'});tools.querySelector('a,button')?.focus()}return tools.open}));
   const quickProfile=identity.cloneNode(true);quickProfile.classList.add('quick-profile');quickProfile.setAttribute('aria-label','Open your profile');quickProfile.title='Your profile';
   $('#quick').replaceChildren(balance, alerts,quickProfile);
   menu.hidden = false;
@@ -1546,7 +1550,7 @@ async function myProjects(){
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
-  messages:()=>import('./messages.js?v=inbox-ui1').then(m=>m.messages(context())),
+  messages:()=>import('./messages.js?v=inbox-list1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
   workspaces: async () => (await import('./collaboration.js?v=facelift1')).directory(context(),location.hash.split('/')[1]),
@@ -1721,8 +1725,8 @@ async function start() {
       'bits',
       state.member.avatar,
       ...state.ranks.map((r) => r.slot),
-      'portrait',
-      ...state.equipped.filter((i) => i.slot === 'portrait').map((i) => 'item-' + i.id),
+      'portrait','banner',
+      ...state.equipped.filter((i) => ['portrait','banner'].includes(i.slot)).map((i) => 'item-' + i.id),
     ]);
     if (state.features.media) {
       const avatar = await call('media', 'show', { slot: 'avatar', id: user });

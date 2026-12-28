@@ -1,0 +1,64 @@
+/* Private inbox and existing signed-in account control; no permission/presence changes. */
+.dashboard-app main[data-view=messages]{padding:1rem clamp(.75rem,2vw,2rem);max-width:none}
+.dashboard-app main[data-view=messages]>:is(h1,.label,.section-tabs){display:none}
+.dm-inbox{gap:.6rem;min-width:0}
+.dm-inbox>.dm-privacy{margin:0;padding:0;border:0;font-size:.78rem}
+.dm-inbox>.dm-privacy>summary{padding:.4rem 0}
+.dm-workspace{display:grid;grid-template-columns:minmax(260px,34%) minmax(0,1fr);min-height:65dvh;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg,#08090d)}
+.dm-conversations{min-width:0;border-right:1px solid var(--line);padding:.8rem;background:var(--bg,#08090d)}
+.dm-conversations>.line{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.dm-conversations h2{font-size:1.15rem;letter-spacing:-.03em;margin:0;flex:1}
+.dm-conversations>.line>button{font-size:.75rem;padding:.45rem .65rem;min-height:40px}
+.dm-conversations>label{font-size:.75rem;margin:.7rem 0}
+.dm-conversations input{min-width:0;width:100%;box-sizing:border-box}
+.dm-conversations>details{border:0;font-size:.75rem;padding:0;margin:.4rem 0}
+.dm-conversations>details>summary{padding:.45rem 0}
+.dm-rows{display:grid;gap:3px;max-height:65dvh;overflow:auto}
+.dm-conversation-row{display:flex;align-items:center;width:100%;min-width:0;gap:.7rem;min-height:76px;padding:.7rem .55rem;box-sizing:border-box;border:1px solid transparent;border-radius:12px;color:var(--text);text-decoration:none;background:none}
+.dm-conversation-row:hover,.dm-conversation-row:focus-visible{background:var(--hover);border-color:var(--accent);outline-offset:-2px}
+.dm-conversation-row.has-unread{background:color-mix(in srgb,var(--v-blue,#5e9dff) 9%,var(--panel));border-color:color-mix(in srgb,var(--v-blue,#5e9dff) 30%,var(--line))}
+.dm-conversation-row[aria-current]{background:color-mix(in srgb,var(--v-violet,#9d7aff) 16%,var(--panel));border-color:var(--v-violet,var(--accent))}
+.dm-row-avatar{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:650;background:var(--hover);border:1px solid var(--line);overflow:hidden}
+.dm-row-avatar img{width:100%;height:100%;object-fit:cover}
+.dm-row-copy{min-width:0;flex:1;display:grid;gap:.3rem}
+.dm-row-top{display:flex;gap:.5rem;align-items:center;min-width:0}
+.dm-row-top strong{font-size:.88rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.dm-row-top time{font-size:.65rem;color:var(--dim);max-width:5rem;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-row-preview{font-size:.78rem;line-height:1.4;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-row-unread{flex:none;font-size:.6rem;padding:.2rem .35rem;border:1px solid var(--v-blue,var(--accent));border-radius:12px;color:var(--text)}
+.dm-thread{padding:1rem;min-width:0;background:var(--panel);overflow-wrap:anywhere;display:flex;flex-direction:column;gap:.6rem}
+.dm-thread>h2{font-size:1.2rem;margin:.3rem 0}
+.dm-thread>p{font-size:.8rem;margin:.2rem 0;color:var(--dim)}
+.dm-back{font-size:.85rem;width:fit-content;min-height:40px;display:flex;align-items:center}
+.dm-thread-body{min-width:0;flex:1}
+.dm-thread .dm-message-list{max-height:50dvh;min-height:15rem}
+.dm-thread-body form textarea{min-height:66px;max-height:25dvh;tab-size:4}
+.dm-thread-body>button{font-size:.75rem;width:fit-content}
+/* Equipped art stays intact beneath a readable overlay. No online/music status invented. */
+#identity{margin-top:auto;padding:.8rem .6rem max(.6rem,env(safe-area-inset-bottom));border-top:0;flex:none}
+.account-strip{position:relative;isolation:isolate;display:flex;align-items:center;gap:3px;min-height:66px;padding:6px;border:1px solid var(--line);border-radius:16px;overflow:visible;background:var(--panel)}
+#identity .account-strip-banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:15px;z-index:-2}
+.account-strip::before{content:'';position:absolute;inset:0;border-radius:15px;background:linear-gradient(90deg,#070a15e8,#070a15b8);z-index:-1}
+#identity .account-profile{padding:0;min-width:0;flex:1;gap:.5rem;color:#fff;position:relative;z-index:0}
+.account-profile>.avatar{width:39px;height:39px;flex:none;box-shadow:0 0 0 3px var(--panel);transform:translateY(-7px)}
+.account-name{display:grid;gap:2px;min-width:0}
+.account-name strong{font-size:.8rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.account-name small{font-size:.65rem;color:inherit;opacity:.85;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#identity .account-bell,.account-chevron{display:grid;place-items:center;flex:none;padding:0;width:32px;min-height:38px;border:0;border-radius:9px;background:#10172399;color:#fff}
+#identity .account-bell svg{width:17px;height:17px}
+.quick-profile .account-name{display:none}
+.quick-profile>.avatar{transform:none;box-shadow:none}
+.contrast .account-strip::before{background:var(--panel)}
+.contrast #identity :is(.account-profile,.account-bell,.account-chevron){color:var(--text);background:var(--panel)}
+.contrast .dm-conversation-row{border-color:var(--text)}
+@media(min-width:861px){body.compact-rail .account-strip{padding:4px;justify-content:center}body.compact-rail #identity{padding:.4rem}body.compact-rail .account-strip :is(.account-name,.account-bell,.account-chevron){display:none}}
+@media(max-width:720px){
+ .dm-workspace{display:block;min-height:0;border:0;border-radius:0}
+ .dm-conversations{border:0;padding:.25rem 0}
+ .dm-thread{padding:.25rem 0;background:none}
+ .dm-inbox:not(.dm-thread-open) .dm-thread,.dm-inbox.dm-thread-open .dm-conversations{display:none}
+ .dm-rows{max-height:none}
+ .dm-thread .dm-message-list{max-height:46dvh;min-height:8rem}
+ .dm-conversation-row{min-height:78px}
+ .dm-row-top time{max-width:5.5rem}
+}

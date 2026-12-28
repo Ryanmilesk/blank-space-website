@@ -867,3 +867,32 @@ policies and gated public definer RPCs; existing leaked-password protection warn
 is outside this scoped change. No provider calls, production member fixtures,
 public test posts, account sign-outs or API-key changes. Real phones untested.
 ASK_TALIA_ENABLED=true remains required in server secrets; not changed here.
+
+Verified release 709cd234dfc0f0727c9983d88de31df00e901430: Pages built exact commit; all 11 runtime files and four normal entry URLs match tested bytes. Production consent RLS/grants, no core bypass, service-only gate and unchanged founder pilot flags verified as booleans. No provider calls or key changes.
+
+## Separate Messages/account-strip visual pass
+Private Messages now uses a compact header, name search, request filter, existing
+new-chat/founder finder, full-width keyboard/touch conversation rows, quiet actual
+activity timestamps, existing unread labels and selected accents. Desktop keeps
+list plus conversation; mobile opens the thread with a clear Back link. Existing
+bubbles, first-use/return disclosure, request/accept/decline, report/block, safety
+notices, polling/seen and notification authorization stay on their original RPCs.
+No presence is invented. The inbox API does not supply avatar/last-message fields;
+neutral initials are used when authorized artwork is absent. Only an existing
+authorized read populates a per-account in-memory snippet, cleared on account
+change/removal from inbox; unopened conversations are not fetched or marked read
+to fill previews. Last-message metadata/artwork require a separately scoped backend
+change and are not claimed complete here. No body is saved to localStorage.
+Signed-in sidebar Account strip reuses own equipped banner/avatar/name style,
+existing bell and account controls; quiet overlay/rounded shape and overlapping
+avatar. No fake status; mobile strip remains inside the navigation drawer above
+the existing safe-area bottom nav, not over the composer.
+Focused checks passed: messages-ui.cjs founder/regular 360/390/1440 light/dark
+(search/request/new-chat/accept/decline, no unopened reads, successful-seen unread
+clear, inert multiline/code, reports, disclosure/Terms, simulated phone resize,
+no overflow); account-strip.cjs 360/390/1440 light/dark/contrast with/without art;
+visual-polish.cjs Home/Space/project regressions and communication-nav.cjs. Syntax
+and diff checks passed. Fixture screenshots inspected in /workspace/inbox-review.
+No database, AI, permissions or provider changes in this pass. Existing full
+SQL DM suite could not run because optional PGlite is absent; no dependency added.
+Real devices and real private conversations were not used.

@@ -2,38 +2,50 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium'});
  try{
-  for(const founder of [false,true])for(const mode of ['light','dark'])for(const width of [360,1280]){
+  for(const founder of [false,true])for(const mode of ['light','dark'])for(const width of (process.env.BS_MESSAGE_WIDTHS?process.env.BS_MESSAGE_WIDTHS.split(',').map(Number):[360,390,1440])){
    const page=await browser.newPage({viewport:{width,height:850}});page.setDefaultTimeout(6000);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',route=>{
     const u=new URL(route.request().url());if(u.hostname!=='localhost')return route.fulfill({body:''});
-    if(u.pathname==='/fixture.html')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="vivid-site.css"><div id="status"></div><body class="vivid-site"><main style="padding:16px"></main>'});
+    if(u.pathname==='/fixture.html')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="vivid-site.css"><link rel="stylesheet" href="messages-layout.css"><div id="status"></div><body class="vivid-site dashboard-app"><main style="padding:16px"></main>'});
     const f=path.resolve('.'+u.pathname);return fs.existsSync(f)&&f.startsWith(process.cwd()+'/')?route.fulfill({path:f}):route.fulfill({status:404,body:''});
    });
    await page.goto('http://localhost/fixture.html#messages');
    await page.evaluate(async({founder,mode})=>{
     document.documentElement.dataset.mode=mode;
-    window.calls=[];window.enabled=true;window.thread='fixture-thread';window.cleanup=()=>{};
+    window.calls=[];window.enabled=true;window.threadStatus='accepted';window.thread='fixture-thread';window.cleanup=()=>{};
     window.source='Hello\nif True:\n\tprint("café 🐍")\n    # <script>window.executed=true</script>\n'+'long'.repeat(250);
     window.ctx={state:{member:{id:'fixture-member'}},render:async()=>{},change:async(...p)=>calls.push(['change',...p]),call:async(name,action,p)=>{
      calls.push([name,action,p]);if(name!=='dm')throw Error('Unexpected safety request');
-     if(action==='inbox')return {enabled,founder,safety:[],threads:[{id:thread,username:'fixture_member',display_name:'Fixture member',status:'accepted',unread:true}]};
+     if(action==='inbox')return {enabled,founder,safety:[],threads:[{id:thread,username:'fixture_member',display_name:'Fixture member',status:threadStatus,unread:true,changed:'2026-12-21T12:01:00Z'}]};
      if(action==='read')return {can_send:true,reviews:[{id:'review-fixture',stamp:'2026-12-21T12:02:00Z',note:'A message in this conversation was reviewed by the founder for safety.'}],messages:[{id:'1',body:source,own:false,stamp:'2026-12-21T12:00:00Z'},{id:'2',body:source,own:true,stamp:'2026-12-21T12:01:00Z'}]};
-     if(['seen','report','preferences'].includes(action))return true;
+     if(['seen','report','preferences','accept','decline'].includes(action))return true;
      if(action==='find')return [];
      throw Error('Unexpected action '+action);
     }};
     const {messages}=await import('./messages.js');window.draw=async hash=>{cleanup();location.hash=hash;const node=await messages(ctx);document.querySelector('main').replaceChildren(node);cleanup=node.mountInbox?.()||(()=>{})};
     await draw('messages');
    },{founder,mode});
-   await page.getByRole('heading',{name:'Conversations',exact:true}).waitFor();
+   await page.getByRole('heading',{name:'Messages',exact:true}).waitFor();
    const finder=page.getByText(founder?'Find opted-in members · founder outreach':'Find a discoverable member',{exact:true});
    assert.equal(await finder.count(),1);
    assert.equal(await page.getByText('Founder tools',{exact:true}).count(),0);
    assert.equal(await page.getByText('Direct message safety review',{exact:true}).count(),0);
-   assert(await page.evaluate(()=>[...document.querySelectorAll('details')].find(d=>d.firstElementChild.textContent.startsWith('Find ')).compareDocumentPosition(document.querySelector('article'))&Node.DOCUMENT_POSITION_FOLLOWING),'Recipient finder stays before conversations');
+   assert(await page.evaluate(()=>[...document.querySelectorAll('details')].find(d=>d.firstElementChild.textContent.startsWith('Find ')).compareDocumentPosition(document.querySelector('.dm-conversation-row'))&Node.DOCUMENT_POSITION_FOLLOWING),'Recipient finder stays before conversations');
+   assert.equal(await page.locator('.dm-conversation-row').count(),1);assert.equal(await page.locator('.dm-row-unread').count(),1);
+   assert(!(await page.evaluate(()=>calls)).some(c=>c[1]==='read'),'Inbox list must not read unopened messages for previews');
+   await page.evaluate(()=>Promise.all(document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
+   if(mode==='dark'&&width!==360){fs.mkdirSync('/workspace/inbox-review',{recursive:true});await page.screenshot({path:'/workspace/inbox-review/list-'+width+'.png',fullPage:true})}
+   await page.getByLabel('Search conversations',{exact:true}).fill('No match');assert.equal(await page.locator('.dm-conversation-row').isVisible(),false);await page.getByLabel('Search conversations',{exact:true}).fill('fixture');
+   await page.getByRole('button',{name:'New chat',exact:true}).click();assert.equal(await finder.evaluate(n=>n.parentElement.open),true);
+   await page.locator('.dm-conversation-row').focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>location.hash==='#messages/'+thread);
    await page.evaluate(()=>draw('messages/'+thread));
+
    await page.locator('.dm-bubble').first().waitFor();
+   assert.equal(await page.locator('.dm-conversations').isVisible(),width>720);assert(await page.locator('.dm-back').isVisible());
+   await page.waitForFunction(()=>document.querySelectorAll('.dm-row-unread').length===0);
+   assert.equal(await page.locator('.dm-row-preview').textContent(),await page.evaluate(()=>source));
+   if(width<721){await page.setViewportSize({width,height:560});await page.getByLabel('Message',{exact:true}).fill('Fixture text');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.setViewportSize({width,height:850})}
    assert.equal(await page.locator('.dm-text').first().textContent(),await page.evaluate(()=>source));
    assert.equal(await page.evaluate(()=>window.executed),undefined);
    await page.getByText(/A message in this conversation was reviewed by the founder for safety/).waitFor();
@@ -58,6 +70,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert((await page.evaluate(()=>calls)).some(c=>c[0]==='dm'&&c[1]==='report'&&c[2].message==='1'&&c[2].thread==='fixture-thread'));
    assert.equal(await page.locator('.dm-own').getByText('Report this message',{exact:true}).count(),0);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile overflow with actions open');
+   if(mode==='dark'&&width!==360)await page.screenshot({path:'/workspace/inbox-review/thread-'+width+'.png',fullPage:true});
+   await page.evaluate(async()=>{threadStatus='pending';await draw('messages')});await page.getByRole('button',{name:'Requests · 1',exact:true}).click();assert(await page.locator('.dm-conversation-row').isVisible());
+   await page.evaluate(()=>draw('messages/'+thread));assert.equal(await page.getByRole('button',{name:'Send message',exact:true}).count(),0);
+   await page.getByRole('button',{name:'Accept request',exact:true}).click();assert((await page.evaluate(()=>calls)).some(c=>c[1]==='accept'&&c[2].thread==='fixture-thread'));
+   await page.getByRole('button',{name:'Decline request',exact:true}).click();assert((await page.evaluate(()=>calls)).some(c=>c[1]==='decline'&&c[2].thread==='fixture-thread'));
+   await page.evaluate(async()=>{threadStatus='accepted';await draw('messages/'+thread)});
    await page.getByText('Message requests & privacy',{exact:true}).click();
    await page.getByText('Direct messages aren’t public. The founder may review reported messages or messages relevant to a specific safety investigation.',{exact:true}).waitFor();
    assert.equal(await page.getByRole('link',{name:'Direct messages and safety review · Terms'}).getAttribute('href'),'guidelines.html#terms');
@@ -75,6 +93,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(await page.locator('dialog[open]').count(),0);assert.deepEqual(errors,[]);
    await page.evaluate(()=>cleanup());await page.close();
   }
-  console.log('Founder/regular list and thread fixtures passed at 360/1280px in light/dark: unchanged founder controls, first-use/returning disclosure and Terms, aligned/labeled bubbles, inert multiline/indented text, keyboard actions/report and no overflow.');
+  console.log('Founder/regular list and thread fixtures passed at 360/390/1440px in light/dark: unchanged founder controls, first-use/returning disclosure and Terms, aligned/labeled bubbles, inert multiline/indented text, keyboard actions/report and no overflow.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
