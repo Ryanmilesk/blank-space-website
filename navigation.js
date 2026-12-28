@@ -1,3 +1,5 @@
+import {mobileTools,movableTalia} from './mobile-tools.js?v=mobile1';
+export {movableTalia};
 import {link,icon,el} from './ui.js';
 export const primary=[['home','Home','home'],['community_hub','Community','community'],['create','Create','workspaces'],['play','blank.play','play'],['shop','Bits Shop','shop']];
 export const groups={
@@ -8,11 +10,12 @@ export const groups={
  shop:['shop','inventory','wallet','rankings'],
 };
 export const sectionOf=page=>Object.keys(groups).find(s=>groups[s].includes(page));
-export const mobile=[...primary.slice(0,4),['profile','Profile','profile']];
+export const mobile=[['home','Home','home'],['community_hub','Community','community'],['my_projects','My Projects','workspaces'],['more','More','profile']];
 export function destination(key){return key==='profile'?'profile.html':key==='community_hub'?'community.html#chat':'#'+key}
 export function navLink(key,title,glyph,base=''){
  const target=destination(key);const a=link('',target.startsWith('#')?base+target:target,'');
  a.append(icon(glyph),el('span',title));
+ if(key==='more'){a.href=base+'#settings';a.dataset.mobileMore='true';a.setAttribute('aria-haspopup','dialog');a.setAttribute('aria-controls','mobile-more');a.setAttribute('aria-expanded','false')}
  a.title=title;
  return a;
 }
@@ -43,3 +46,6 @@ if(!document.querySelector('#shell')){
   document.body.append(bottom);
  }
 }
+
+mobileTools();
+if(!document.querySelector('#shell')&&document.querySelector('.profile-header')){const ai=link('Ask Talia · AI','ask-talia.html','');ai.id='talia-launch';document.body.append(ai);movableTalia(ai)}

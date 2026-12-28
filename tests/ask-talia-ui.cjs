@@ -8,8 +8,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    const f=path.resolve('.'+u.pathname);return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
   await page.goto('http://localhost/fixture.html');
   await page.evaluate(async mode=>{
-   document.documentElement.dataset.mode=mode;window.calls=[];window.enabled=false;window.signed=false;
-   window.db={auth:{getSession:async()=>({data:{session:signed?{user:{id:'fixture'}}:null}})},rpc:async(name,p)=>{calls.push([name,p]);return {data:p.action==='sources'?[{title:'Public fixture project',description:'Public fixture description'}]:p.action==='list'?[{id:'fixture-post',alias:'Member 1234',question:'Public approved fixture',answer:'<script>window.bad=true</script>\n    code hint',published:new Date().toISOString()}]:[]}},functions:{invoke:async(name,p)=>{calls.push([name,p.body]);return {data:p.body.action==='status'?{enabled}: {status:'published'}}}}};
+   document.documentElement.dataset.mode=mode;window.calls=[];window.enabled=false;window.signed=false;window.aiConsent=false;
+   window.db={auth:{getSession:async()=>({data:{session:signed?{user:{id:'fixture'}}:null}})},rpc:async(name,p)=>{calls.push([name,p]);if(name==='bs_ask_talia_consent'){if(p.action==='accept')aiConsent=true;if(p.action==='revoke')aiConsent=false;return {data:{policy:'ask-talia-public-v2',scope:'public',accepted:aiConsent}}}return {data:p.action==='sources'?[{title:'Public fixture project',description:'Public fixture description'}]:p.action==='list'?[{id:'fixture-post',alias:'Member 1234',question:'Public approved fixture',answer:'<script>window.bad=true</script>\n    code hint',published:new Date().toISOString()}]:[]}},functions:{invoke:async(name,p)=>{calls.push([name,p.body]);return {data:p.body.action==='status'?{enabled}: {status:'published'}}}}};
    const module=await import('./ask-talia.js');window.mount=module.mountPublicAI;await mount(db);
   },mode);
   await page.getByText('Public approved fixture',{exact:true}).waitFor();await page.getByText('Info & Terms',{exact:true}).click();await page.getByText('Ordinary members have site daily caps. Only the server-owned founder role is exempt from those daily caps; provider free-tier limits, rate/concurrency limits and all safety/moderation rules still apply.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Ask publicly'}).count(),0);assert.equal(await page.evaluate(()=>window.bad),undefined);
@@ -35,11 +35,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await page.getByText('Preview exactly what will be public',{exact:true}).click();
   assert((await page.getByLabel('Public text preview').textContent()).includes('Public fixture description'));
   assert((await page.getByLabel('Public text preview').textContent()).includes('    print(i)'));
-  await page.getByLabel('I consent to public posting and Groq/free OpenRouter processing. I authored or selected public, non-sensitive content.',{exact:true}).check();
+  assert.equal(await page.locator('input[name=consent]').count(),0);
   await page.getByRole('button',{name:'Ask publicly',exact:true}).click();
   await page.waitForFunction(()=>calls.filter(c=>c[1]?.action==='submit').length===2);
   const combined=(await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit')[1][1].question;
   assert(combined.includes('Public fixture description')&&combined.includes('    print(i)'));
+  // Returning view reads consent from server, not a device flag. Revocation restores first-use consent.
+  await page.evaluate(async()=>{await mount(db)});assert.equal(await page.locator('input[name=consent]').count(),0);
+  await page.getByText('AI consent & privacy',{exact:true}).click();await page.getByRole('button',{name:'Revoke AI consent',exact:true}).click();
+  await page.locator('input[name=consent]').waitFor();assert.equal(await page.locator('input[name=consent]').isChecked(),false);
+  const before=(await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit').length;
+  await page.evaluate(async()=>{const old=db.rpc;db.rpc=async(name,p)=>name==='bs_ask_talia_consent'?{error:{code:'unavailable'}}:old(name,p);await mount(db)});
+  await page.getByText('Consent settings unavailable. Requests remain off.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Ask publicly',exact:true}).count(),0);
+  assert.equal((await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit').length,before);
   await page.evaluate(async()=>{
    const {publicAIModeration}=await import('./talia.js');
    const ctx={call:async(name,action,p)=>{calls.push([name,{action,...p}]);return action==='queue'?[{id:'fixture-post',alias:'Member fixture',question:'Reported public question',answer:'Public AI code hint\n    indented text',state:'published',reports:1,report_reasons:['Fixture report only']}]:true}};

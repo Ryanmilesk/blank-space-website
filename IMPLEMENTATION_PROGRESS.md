@@ -824,3 +824,46 @@ Passed tests/ask-readiness.mjs, ask-talia-auto.mjs, ask-profile-ui.cjs (360/390/
 incl enabled typing/consent taps, disabled states, simulated keyboard resize),
 ask-talia-ui.cjs. Ordinary-member denial/moderation/quota/free-only guards retained.
 No SQL writes, secret updates, provider calls, test questions or migration changes.
+
+## Verified communication/readiness release
+Published scoped release f9c967f7caeb05712b95225bbd2d2ff350bc40de through existing
+GitHub Pages workflow; build reported built at that exact commit. All 12 changed
+runtime files matched local tested bytes, plus normal unversioned Community,
+dashboard, profile and Ask Talia page URLs. Edge v13 JWT enforcement and deployed
+source readback verified. Founder requests remain unavailable until the owner
+sets ASK_TALIA_ENABLED=true in Function Secrets; all other readiness comparisons
+passed. No provider requests, production test posts, member-session changes or
+database migrations applied. Real-device keyboard/audio/provider-key validity
+remain untested; mobile touch/keyboard sizing was checked using browser fixtures.
+
+## Compact mobile navigation + remembered AI consent
+Replaced mobile primary destinations with Home, Community, My Projects and More.
+Community's tall Spaces rail is desktop-only; More & Spaces contains all Space
+labels, board destinations, General/Voice/Messages and existing account/founder
+actions. Drawer uses native modal focus/Escape, scrolling and deduplicated links.
+Ask Talia shortcut now supports thresholded touch drag, saved/clamped position,
+keyboard arrows/Enter, avoidance of composers/navigation and hiding under dialogs.
+Desktop layout, voice manager, project data and provider secrets are unchanged.
+Consent is explicit once per account/public-policy version, stored privately with
+RLS, revocable in AI consent & privacy; the existing service gate is wrapped with
+additional saved-consent checks before begin, every provider authorization and
+publication. Revocation cannot recall text already sent. Existing moderation,
+founder/age gate, quotas, duplicate/rate protections and free-only routing remain.
+Migration: 202612280004_ask_talia_remembered_consent.sql (CLI unavailable; applied
+via existing migration connector only after local SQL fixture validation).
+Mentions remain INACTIVE: the existing provider pipeline publishes to the public
+AI feed. Same-chat replies need separately authorized scoped storage, scoped
+consent and project membership rechecks; redirecting team questions there would
+leak scope. No chat/DM history or files are fetched or sent.
+Checks passed: mobile-tools.cjs (360/390/1440 dark/light/contrast; real browser touch
+input), communication-nav.cjs (actual General/room/Space/drawer entry points),
+ask-talia-ui.cjs (first/return/revoke and unavailable consent), ask-profile-ui.cjs
+(phone/desktop themes, consent taps and simulated keyboard resize), visual-polish.cjs
+(Home/Space/project navigation), ask-talia-auto.mjs, ask-readiness.mjs, local
+ask-consent-postgres.py and ask-talia-auto-postgres.py (permissions, founder/member
+caps, concurrency, duplicates and in-flight revocation). Syntax/diff checks passed.
+Existing security advisor notices: intentionally private RLS tables with no
+policies and gated public definer RPCs; existing leaked-password protection warning
+is outside this scoped change. No provider calls, production member fixtures,
+public test posts, account sign-outs or API-key changes. Real phones untested.
+ASK_TALIA_ENABLED=true remains required in server secrets; not changed here.

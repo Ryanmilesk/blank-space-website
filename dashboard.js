@@ -1,6 +1,6 @@
 import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
 import {markSpace,spaceLabel} from './space-style.js';
-import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=direct-chat1';
+import {primary,groups,sectionOf,mobile,navLink,movableTalia} from './navigation.js?v=mobile1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {
@@ -270,8 +270,7 @@ function navigation() {
     if(key===current)a.setAttribute('aria-current','page');
     return a;
   }));
-  document.querySelector('#talia-launch')?.remove();
-  const ai=link('Ask Talia · public AI','ask-talia.html');ai.id='talia-launch';document.querySelector('#shell').append(ai);
+  let ai=document.querySelector('#talia-launch');if(!ai){ai=link('Ask Talia · AI','ask-talia.html');ai.id='talia-launch';document.querySelector('#shell').append(ai);movableTalia(ai);}
   const u = state.member;
   const avatar = image(
     cosmeticSource(

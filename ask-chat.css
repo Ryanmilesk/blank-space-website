@@ -45,3 +45,5 @@ body.ask-chat{height:var(--ask-height,100dvh);min-height:0;display:grid;grid-tem
 .ask-chat .ask-composer [type=checkbox]{order:-1}
 .ask-chat .ask-home img{display:block;width:20px;height:20px}
 @media(max-width:600px){.ask-chat .ask-home>span{display:none}.ask-chat .ask-chat-header>.ask-home{min-width:44px}}
+
+.ask-chat #ask-compose>button{font-size:.72rem;padding:.3rem .1rem;min-height:32px;background:none;border:0;color:var(--dim)}
