@@ -17,10 +17,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await page.goto('http://localhost/community.html#rooms');await page.getByRole('button',{name:'Join · General Hangout  00/04',exact:true}).waitFor();assert.equal(await page.locator('#workspace').evaluate(n=>n.classList.contains('inside')),false);
   if(width<721){
    assert.equal(await page.locator('.space-rail').isVisible(),false);
-   assert.deepEqual(await page.locator('.mobile-destinations a').allTextContents(),['Home','Community','My Projects','More']);
+   assert.deepEqual(await page.locator('.mobile-destinations a').allTextContents(),['Home','Community','My Projects','blank.play','More']);
    await page.locator('.mobile-destinations [data-mobile-more]').tap();
    await page.getByRole('dialog',{name:'More & Spaces'}).waitFor();
-   assert(await page.locator('#mobile-more').getByRole('link',{name:'Messages',exact:true}).isVisible());
+   assert.equal(await page.locator('#mobile-more').getByRole('link',{name:'Messages',exact:true}).count(),0);
    await page.locator('#mobile-more').getByRole('button',{name:'Space 11 Space',exact:true}).click();
    await page.getByRole('heading',{name:'# Space 11',exact:false}).waitFor();
    assert.equal(await page.locator('#mobile-more').isVisible(),false);
@@ -32,7 +32,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   assert.equal(await page.locator('.member-rail a').filter({hasText:'General chat'}).getAttribute('href'),'community.html#chat');
   assert.equal(await page.locator('.member-rail a').filter({hasText:'Voice rooms'}).getAttribute('href'),'community.html#rooms');
   assert.equal(await page.locator('.site-footer').isVisible(),false);
-  if(width<861){await page.getByRole('button',{name:'Navigation',exact:true}).click();assert(await page.locator('.member-rail.open').isVisible());await page.keyboard.press('Escape');assert.equal(await page.locator('.member-rail.open').count(),0);assert.equal(await page.locator('#member-rail').isVisible(),false);assert.equal(await page.locator('.mobile-destinations a').filter({hasText:'Community'}).getAttribute('href'),'community.html#chat')}
+  if(width<861){await page.getByRole('button',{name:'Navigation',exact:true}).click();assert(await page.locator('.member-rail.open').isVisible());await page.keyboard.press('Escape');assert.equal(await page.locator('.member-rail.open').count(),0);assert.equal(await page.locator('#member-rail').isVisible(),false);assert.equal(await page.locator('.mobile-destinations a').filter({hasText:'Community'}).getAttribute('href'),'dashboard.html#community_hub')}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);await page.close();
  }
  console.log('Actual Community runtime fixtures passed at 360/390/1440: direct General, voice list deep link/same-page switch, no join/media, profile app rail/mobile links and overflow.');

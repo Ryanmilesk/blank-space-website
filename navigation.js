@@ -1,4 +1,4 @@
-import {mobileTools,movableTalia} from './mobile-tools.js?v=mobile1';
+import {mobileTools,movableTalia} from './mobile-tools.js?v=flat-nav1';
 export {movableTalia};
 import {link,icon,el} from './ui.js';
 export const primary=[['home','Home','home'],['community_hub','Community','community'],['create','Create','workspaces'],['play','blank.play','play'],['shop','Bits Shop','shop']];
@@ -10,7 +10,22 @@ export const groups={
  shop:['shop','inventory','wallet','rankings'],
 };
 export const sectionOf=page=>Object.keys(groups).find(s=>groups[s].includes(page));
-export const mobile=[['home','Home','home'],['community_hub','Community','community'],['my_projects','My Projects','workspaces'],['more','More','profile']];
+export const mobile=[['home','Home','home'],['community_hub','Community','community'],['my_projects','My Projects','workspaces'],['play','blank.play','play'],['more','More','profile']];
+export function mobileSection(page){
+ if(['community_hub','messages','chat','rooms','voice'].includes(page))return 'community_hub';
+ if(['create','my_projects','workspaces'].includes(page))return 'my_projects';
+ if(['play','radio'].includes(page))return 'play';
+ return page==='home'?'home':'more';
+}
+export function renderMobileNavigation(bottom,page){
+ bottom.id='mobile-destinations';bottom.classList.add('mobile-destinations');bottom.setAttribute('aria-label','Mobile navigation');
+ bottom.replaceChildren(...mobile.map(([key,title,glyph])=>{
+  const a=navLink(key,title,glyph,'dashboard.html');
+  a.href='dashboard.html#'+(key==='more'?'settings':key);
+  if(key===mobileSection(page))a.setAttribute('aria-current','page');
+  return a;
+ }));
+}
 export function destination(key){return key==='profile'?'profile.html':key==='community_hub'?'community.html#chat':'#'+key}
 export function navLink(key,title,glyph,base=''){
  const target=destination(key);const a=link('',target.startsWith('#')?base+target:target,'');
@@ -41,11 +56,21 @@ if(!document.querySelector('#shell')){
    header.replaceChildren(link('General chat','community.html#chat',''),link('Voice rooms','community.html#rooms',''),link('Notifications','dashboard.html#alerts',''));
    const search=link('Search blank.space','dashboard.html#search','member-search');top.prepend(menu,el('span','Profile','member-page-title'),search);
   }
-  const bottom=el('nav','','mobile-destinations');bottom.setAttribute('aria-label','Mobile navigation');
-  bottom.append(...mobile.map(([key,title,glyph])=>navLink(key,title==='blank.play'?'Play':title,glyph,key==='profile'?'':'dashboard.html')));
-  document.body.append(bottom);
+ }
+ if(header||document.body.classList.contains('ask-chat')){
+  const bottom=el('nav');renderMobileNavigation(bottom,document.body.classList.contains('server')?'community_hub':'more');document.body.append(bottom);
  }
 }
 
 mobileTools();
 if(!document.querySelector('#shell')&&document.querySelector('.profile-header')){const ai=link('Ask Talia · AI','ask-talia.html','');ai.id='talia-launch';document.body.append(ai);movableTalia(ai)}
+
+// Keyboard changes the visual viewport on mobile even when the layout viewport
+// remains tall. Reserve the same bar height and anchor it above the keyboard.
+const fitMobileViewport=()=>{
+ const v=window.visualViewport,root=document.documentElement;
+ root.style.setProperty('--mobile-viewport-height',(v?.height||innerHeight)+'px');
+ root.style.setProperty('--mobile-viewport-top',(v?.offsetTop||0)+'px');
+ root.style.setProperty('--mobile-keyboard-inset',Math.max(0,innerHeight-(v?.height||innerHeight)-(v?.offsetTop||0))+'px');
+};
+fitMobileViewport();addEventListener('resize',fitMobileViewport);window.visualViewport?.addEventListener('resize',fitMobileViewport);window.visualViewport?.addEventListener('scroll',fitMobileViewport);

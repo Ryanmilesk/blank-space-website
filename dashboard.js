@@ -1,7 +1,7 @@
 import {accountStrip} from './account-strip.js?v=strip1';
 import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
 import {markSpace,spaceLabel} from './space-style.js';
-import {primary,groups,sectionOf,mobile,navLink,movableTalia} from './navigation.js?v=mobile1';
+import {primary,groups,sectionOf,navLink,movableTalia,renderMobileNavigation} from './navigation.js?v=flat-nav1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {
@@ -266,11 +266,7 @@ function navigation() {
   tools.className='account-tools';tools.id='account-tools';nav.append(tools);
   document.dispatchEvent(new Event('install-controls'));
   const bottom=$('#mobile-destinations');
-  bottom.replaceChildren(...mobile.map(([key,title,glyph])=>{
-    const a=navLink(key,title==='blank.play'?'Play':title,glyph);
-    if(key===current)a.setAttribute('aria-current','page');
-    return a;
-  }));
+  renderMobileNavigation(bottom,page);
   let ai=document.querySelector('#talia-launch');if(!ai){ai=link('Ask Talia · AI','ask-talia.html');ai.id='talia-launch';document.querySelector('#shell').append(ai);movableTalia(ai);}
   const u = state.member;
   const avatar = image(
@@ -1533,7 +1529,8 @@ function createHub(){
    ['project','Explore showcases','See work shared by the community.']].filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))));
 }
 function communityHub(){
- return stack(cluster(state.features.chat&&link('General chat','community.html#chat','btn primary'),state.features.voice_rooms&&link('Voice rooms','community.html#rooms','btn')),state.features.direct_messages&&jump('messages'),available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
+ const shortcuts=cluster(state.features.chat&&link('General chat','community.html#chat','btn primary'),state.features.voice_rooms&&link('Voice rooms','community.html#rooms','btn'),state.features.direct_messages&&link('Messages','#messages','btn'));shortcuts.classList.add('community-shortcuts');shortcuts.setAttribute('aria-label','Community shortcuts');
+ return stack(shortcuts,available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
   state.features.chat&&card(h('Discussions'),link('General chat','community.html#chat','btn primary'),cluster(...state.member.spaces.map(spaceLink))),
   grid(...[['activity_feed','Catch up','See recent ideas, projects and announcements.'],['departments','Find a Space','Discover departments that match your interests.'],['event','Get together','Find upcoming events.'],['explore','Find people','Discover members through their shared interests.']]
    .filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))),

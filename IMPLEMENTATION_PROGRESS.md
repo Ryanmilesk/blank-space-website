@@ -896,3 +896,24 @@ and diff checks passed. Fixture screenshots inspected in /workspace/inbox-review
 No database, AI, permissions or provider changes in this pass. Existing full
 SQL DM suite could not run because optional PGlite is absent; no dependency added.
 Real devices and real private conversations were not used.
+
+Verified separate UI release 2aeb7f38c8a2c70f910e4c082648cb10ded8ccbf: Pages built exact commit; changed runtime files and normal dashboard URL match tested bytes. Navigation/mobile helper and Ask Talia HTML/JS also match the preserved prior release. No second-pass database/provider/permission changes.
+
+## Shared five-tab mobile navigation fix
+One renderer now supplies Home | Community | My Projects | blank.play | More on
+dashboard routes, Community/General/Voice, Profile and Ask Talia. Mobile-only scoped
+ID styles reset inherited public nav pills, circles, borders, sizing and wrapping;
+consistent icons, active marker and safe-area height. Desktop nav/routes unchanged.
+Mobile Community opens existing #community_hub with obvious General/Voice/Messages
+shortcuts. More removes those duplicate destinations and blank.play, retaining
+secondary Spaces and existing founder/account actions with deduplicated URLs.
+Community's flex height and fixed nav track the visual viewport on keyboard resize;
+composer/Send stay above the bar. Existing consent, drag shortcut, call managers
+and all backend/AI behavior are untouched.
+Passed tests/mobile-navigation.cjs at 360/390 dark/light across actual Home, hub,
+General, Voice, Create, My Projects, Board, Messages, Profile, Ask Talia and play
+entry HTML/runtime, with identical rendered nav metrics, no failed views, touch hub
+path, founder/dedup checks and a visual-viewport-only keyboard simulation. Existing
+communication-nav, visual-polish (360/1440 dark/light), ask-profile UI and movable
+shortcut tests passed. Syntax/diff checks passed. Fixture screenshots inspected.
+No real-phone keyboards, live calls or provider requests tested; no test posts.

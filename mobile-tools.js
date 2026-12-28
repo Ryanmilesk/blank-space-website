@@ -34,9 +34,11 @@ export function mobileTools(){
  const content=document.createElement('nav');content.setAttribute('aria-label','More destinations and Spaces');dialog.append(heading,close,content);document.body.append(dialog);
  document.addEventListener('click',e=>{
   const opener=e.target.closest('[data-mobile-more]');if(!opener)return;e.preventDefault();content.replaceChildren();const seen=new Set();opener.setAttribute('aria-expanded','true');
-  const add=(title,href)=>{const key=new URL(href,location.href).href;if(seen.has(key))return;seen.add(key);const a=document.createElement('a');a.textContent=title;a.href=href;content.append(a)};
-  for(const [title,href] of [['General chat','community.html#chat'],['Voice rooms','community.html#rooms'],['Messages','dashboard.html#messages'],['Create','dashboard.html#create'],['blank.play','dashboard.html#play'],['Bits Shop','dashboard.html#shop'],['Learning','dashboard.html#learning'],['Account & Settings','dashboard.html#settings'],['My profile','profile.html'],['Ask Talia consent & privacy','ask-talia.html#consent']])add(title,href);
+  const primaryTargets=['dashboard.html#home','dashboard.html#community_hub','dashboard.html#my_projects','dashboard.html#play','community.html#chat','community.html#rooms','dashboard.html#messages'].map(href=>new URL(href,location.href).href);
+  const add=(title,href)=>{const key=new URL(href,location.href).href;if(seen.has(key)||primaryTargets.includes(key))return;seen.add(key);const a=document.createElement('a');a.textContent=title;a.href=href;content.append(a)};
+  for(const [title,href] of [['Create','dashboard.html#create'],['Bits Shop','dashboard.html#shop'],['Learning','dashboard.html#learning'],['Account & Settings','dashboard.html#settings'],['My profile','profile.html'],['Ask Talia consent & privacy','ask-talia.html#consent']])add(title,href);
   for(const item of document.querySelectorAll('.space-rail button,.channels button[data-key]')){
+   if(item.dataset.space==='chat'||item.dataset.key==='chat')continue;
    if(item.matches('.channels button')&&document.querySelector('.space-rail [data-space="'+item.dataset.key+'"]'))continue;
    const b=document.createElement('button');b.type='button';b.textContent=item.getAttribute('aria-label')||item.textContent;b.onclick=()=>{dialog.close();const channel=item.dataset.space&&[...document.querySelectorAll('.channels button[data-key]')].find(n=>n.dataset.key===item.dataset.space);(channel||item).click()};content.append(b);
   }
