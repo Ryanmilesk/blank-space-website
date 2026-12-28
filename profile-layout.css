@@ -1,0 +1,38 @@
+/* Profile-first presentation only. Artwork and equipped cosmetics retain their styles. */
+.profile-first .profile-main{width:100%;max-width:none;padding:0}
+.profile-first .profile-cover{width:100%;height:clamp(210px,25vw,340px);background-size:cover;background-position:center;border-radius:0}
+.profile-first .profile-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem;max-width:1120px;margin:-45px auto 0;padding:0 2rem 4rem}
+.profile-first .profile-summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.6rem;position:relative;padding:1.6rem 2rem;border-radius:23px;overflow:visible;align-items:start}
+.profile-first .profile-cosmetic-avatar{margin-top:-74px;justify-self:start;align-self:start}
+.profile-first .profile-portrait{width:140px;height:140px;margin:0;border:6px solid var(--panel);box-shadow:0 6px 20px #0003}
+.profile-first .profile-identity{min-width:0;display:grid;gap:.65rem}
+.profile-first .profile-identity .profile-kicker{font-size:.66rem;letter-spacing:.15em}
+.profile-first #profile-preview-name{font-size:clamp(1.8rem,4vw,2.65rem);font-weight:650;line-height:1.15;letter-spacing:-.04em;margin:0}
+.profile-first #profile-title{font-size:.9rem;font-weight:500;line-height:1.4;letter-spacing:normal;margin:0;color:var(--dim)}
+.profile-first #profile-preview-bio{font-size:.95rem;line-height:1.6;margin:0;max-width:48rem}
+.profile-first .profile-summary-space{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.7rem 0 0;margin:.25rem 0 0;border-top:1px solid var(--line)}
+.profile-first .profile-summary-space strong{font-size:.85rem;color:var(--text);padding:.35rem .65rem;border:1px solid var(--line);border-radius:9px;background:var(--hover)}
+.profile-first .profile-cosmetic-showcase{margin:.3rem 0;gap:.65rem}
+.profile-first .profile-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin:.3rem 0 0;padding:0;overflow:visible}
+.profile-first .profile-actions a{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .85rem;border:1px solid var(--line);border-radius:11px;background:var(--panel);text-decoration:none;font-size:.82rem}
+.profile-first .profile-actions a:last-child{border-color:var(--v-violet)}
+.profile-first .profile-actions a:hover{background:var(--hover)}
+.profile-first .profile-editor{min-width:0}
+.profile-first #profile-status:empty{display:none}
+.profile-first .profile-edit{margin:1rem 0 0;border:1px solid color-mix(in srgb,var(--v-blue) 45%,var(--line));border-radius:19px;background:var(--panel);padding:0}
+.profile-first .profile-edit:has(#profile-form[hidden]){display:none}
+.profile-first .profile-edit>summary{padding:1.1rem 1.25rem;font-weight:600;font-size:1.05rem;color:var(--text);cursor:pointer}
+.profile-first .profile-edit>summary span{display:block;font-size:.78rem;color:var(--dim);font-weight:400;margin:.25rem 0 0 1rem}
+.profile-first #profile-form{border:0;box-shadow:none;background-image:none;border-radius:0 0 19px 19px;padding:1.25rem 1.5rem 1.5rem}
+.profile-first .profile-editor-heading{align-items:center;gap:1rem;flex-wrap:wrap}
+.profile-first .profile-editor-heading>div:last-child{display:flex;gap:.7rem;flex-wrap:wrap}
+.profile-first .profile-editor-heading h2{font-size:1.35rem}
+.profile-first .profile-customize{border:1px solid var(--line);padding:.65rem .9rem;border-radius:13px;margin:.7rem 0}
+.profile-first .profile-customize>summary{min-height:44px;padding:.55rem 0;cursor:pointer;color:var(--v-violet);font-weight:600}
+.profile-first .profile-customize fieldset{padding-top:1rem}
+.profile-first #profile-save{justify-self:start;min-height:44px}
+.profile-first .profile-card input,.profile-first .profile-card textarea,.profile-first .profile-card select{max-width:100%}
+.contrast .profile-first .profile-portrait,.lite .profile-first .profile-portrait,.quiet .profile-first .profile-portrait{box-shadow:none}
+@media(prefers-reduced-motion:reduce){.profile-first .profile-portrait{box-shadow:none}}
+@media(max-width:600px){.profile-first .profile-header{padding:.65rem 1rem}.profile-first .profile-layout{padding:0 1rem 2rem;margin-top:-30px}.profile-first .profile-summary{grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.1rem 1.2rem}.profile-first .profile-cosmetic-avatar{margin-top:-65px}.profile-first .profile-portrait{width:112px;height:112px}.profile-first .profile-cover{height:210px}.profile-first #profile-form{padding:1rem}.profile-first .profile-editor-heading>div:last-child{gap:.4rem}.profile-first .profile-actions{gap:.5rem}}
+.profile-first .profile-cosmetic-avatar>.profile-portrait~.profile-cosmetic{top:50%}

@@ -769,3 +769,22 @@ ask-talia-ui.cjs and visual-polish.cjs (incl lightweight/reduced motion).
 All nine HTML documents preserve script contents/sources. No live member sessions,
 physical devices, multiplayer/audio or backend writes were exercised. Production
 verification will compare static files after the normal Pages build.
+
+## Ask Talia + profile presentation · focused revision
+Synced df344c1; founder pilot/migrations/backend untouched. Ask-only CSS and JS
+presentation add whitelisted same-app return navigation (query stripping, safe
+Home fallback), compact public chat, chronological approved pairs, explicit sender
+labels/times, compact consent and expandable unchanged policy details. Optional
+public source/code stays available; no private context fetch or provider calls.
+Profile-only layout CSS and semantic grouping retain every input/button attribute,
+original profile.js, save/readback, privacy/age, local/global sign-out and unsaved
+handlers. Equipped artwork sources/colors are not overridden; high-contrast
+cover suppression remains the prior user preference behavior.
+Mocks passed at 360/390/1440 dark/light/contrast: back/fallback/unsafe destinations,
+feed scroll/keyboard, viewport resize, enabled and disabled composer without submit,
+profile preview/save/readback, unsaved guard, local/global sign-out errors and
+with/without cosmetic sources. Existing ask-talia-ui fixtures passed consent,
+report/removal, public source preview, safe rendering and no private task copying.
+Screenshots /workspace/ask-profile-review. Physical phones/mobile keyboards and
+live accounts/providers untested. HTML control comparison and diff/syntax checks
+passed. No application JS outside Ask Talia modified.

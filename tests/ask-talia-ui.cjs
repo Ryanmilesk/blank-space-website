@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    window.db={auth:{getSession:async()=>({data:{session:signed?{user:{id:'fixture'}}:null}})},rpc:async(name,p)=>{calls.push([name,p]);return {data:p.action==='sources'?[{title:'Public fixture project',description:'Public fixture description'}]:p.action==='list'?[{id:'fixture-post',alias:'Member 1234',question:'Public approved fixture',answer:'<script>window.bad=true</script>\n    code hint',published:new Date().toISOString()}]:[]}},functions:{invoke:async(name,p)=>{calls.push([name,p.body]);return {data:p.body.action==='status'?{enabled}: {status:'published'}}}}};
    const module=await import('./ask-talia.js');window.mount=module.mountPublicAI;await mount(db);
   },mode);
-  await page.getByRole('heading',{name:'Public approved fixture',exact:true}).waitFor();await page.getByText('Ordinary members have site daily caps. Only the server-owned founder role is exempt from those daily caps; provider free-tier limits, rate/concurrency limits and all safety/moderation rules still apply.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Ask publicly'}).count(),0);assert.equal(await page.evaluate(()=>window.bad),undefined);
+  await page.getByText('Public approved fixture',{exact:true}).waitFor();await page.getByText('Info & Terms',{exact:true}).click();await page.getByText('Ordinary members have site daily caps. Only the server-owned founder role is exempt from those daily caps; provider free-tier limits, rate/concurrency limits and all safety/moderation rules still apply.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Ask publicly'}).count(),0);assert.equal(await page.evaluate(()=>window.bad),undefined);
   await page.evaluate(async()=>{window.goodRpc=db.rpc;db.rpc=async()=>({error:{code:'PGRST202'}});await mount(db)});
   await page.getByText('Ask Talia is not activated yet. Public AI chat setup is incomplete; requests are disabled.',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Ask publicly'}).count(),0);
@@ -23,19 +23,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await page.getByLabel('Your own non-sensitive public summary',{exact:true}).fill('My own public summary');
   await page.getByRole('button',{name:'Ask publicly',exact:true}).click();assert(!(await page.evaluate(()=>calls)).some(c=>c[1]?.action==='submit'));
   await page.getByText('Preview exactly what will be public',{exact:true}).click();await page.getByText('My own public summary',{exact:true}).last().waitFor();
-  await page.getByLabel('I understand the complete preview will be public if approved, consent to the named providers processing it, and confirm I authored or selected public non-sensitive content.',{exact:true}).check();
+  await page.getByLabel('I consent to public posting and Groq/free OpenRouter processing. I authored or selected public, non-sensitive content.',{exact:true}).check();
   await page.getByRole('button',{name:'Ask publicly',exact:true}).click();
   await page.waitForFunction(()=>calls.some(c=>c[1]?.action==='submit'));
   const sent=(await page.evaluate(()=>calls)).find(c=>c[1]?.action==='submit')[1];assert.deepEqual(Object.keys(sent).sort(),['action','consent','id','question']);assert.equal(sent.question,'My own public summary');assert.equal(sent.consent,'ask-talia-public-v2');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Public AI phone overflow');
   // Choosing public source is deliberate; code/error is manually authored and included in exact preview.
   await page.evaluate(async()=>{await mount(db)});
-  await page.locator('select[name=source]').selectOption('1');
+  await page.getByText('Add project or code',{exact:true}).click();await page.locator('select[name=source]').selectOption('1');
   await page.getByLabel('Optional code or error · authored by you and sanitized for public posting',{exact:true}).fill('for i in range(5):\n    print(i)');
   await page.getByText('Preview exactly what will be public',{exact:true}).click();
   assert((await page.getByLabel('Public text preview').textContent()).includes('Public fixture description'));
   assert((await page.getByLabel('Public text preview').textContent()).includes('    print(i)'));
-  await page.getByLabel('I understand the complete preview will be public if approved, consent to the named providers processing it, and confirm I authored or selected public non-sensitive content.',{exact:true}).check();
+  await page.getByLabel('I consent to public posting and Groq/free OpenRouter processing. I authored or selected public, non-sensitive content.',{exact:true}).check();
   await page.getByRole('button',{name:'Ask publicly',exact:true}).click();
   await page.waitForFunction(()=>calls.filter(c=>c[1]?.action==='submit').length===2);
   const combined=(await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit')[1][1].question;

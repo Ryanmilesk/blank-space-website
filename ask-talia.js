@@ -13,26 +13,45 @@ export async function invoke(db,body){
   if(data?.error)throw Object.assign(Error(),{publicMessage:friendly(data.error)});return data;
  }catch(e){throw Object.assign(Error(),{publicMessage:e.publicMessage||friendly()})}
 }
+// Navigation only: accept known pages in this app, never off-site URLs/recovery queries.
+export function safeReturn(candidate,base=location.href){
+ try{const url=new URL(candidate,base),here=new URL(base),folder=new URL('.',here).pathname;
+ if(!candidate||url.origin!==here.origin||url.pathname.slice(0,url.pathname.lastIndexOf('/')+1)!==folder||!['dashboard.html','community.html','profile.html','centre.html','index.html','updates.html','guidelines.html'].includes(url.pathname.split('/').pop()))return null;
+ url.search='';if(!/^#[\w/-]*$/.test(url.hash))url.hash='';return url.href;
+ }catch{return null}
+}
+export function setupChatNavigation(){
+ const back=document.querySelector('#ask-back');if(!back)return;
+ let previous;
+ try{const entries=window.navigation?.entries()||[],index=window.navigation?.currentEntry?.index??0;previous=entries.slice(0,index).reverse().map(e=>safeReturn(e.url)).find(Boolean)}catch{}
+ back.href=previous||safeReturn(document.referrer)||new URL('dashboard.html#home',location.href).href;
+ back.onclick=event=>{if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();let prior;try{const index=window.navigation?.currentEntry?.index??0;prior=window.navigation?.entries()[index-1]?.url}catch{}if(prior===back.href&&safeReturn(prior))history.back();else location.replace(back.href)};
+ const resize=()=>document.documentElement.style.setProperty('--ask-height',(window.visualViewport?.height||innerHeight)+'px');resize();window.visualViewport?.addEventListener('resize',resize);window.addEventListener('resize',resize);
+}
 export async function mountPublicAI(db,root=document){
  const feed=root.querySelector('#ask-feed'),compose=root.querySelector('#ask-compose'),status=root.querySelector('#ask-status');
  const rpc=async(action,p={})=>{const {data,error}=await db.rpc('bs_ask_talia_public_v2',{action,p});if(error)throw Error('Request unavailable.');return data};
- const {data:{session}}=await db.auth.getSession();
+ let session;try{({data:{session}}=await db.auth.getSession())}catch{status.textContent='Sign-in status unavailable. Please reload to try again.';compose.replaceChildren(link('Reload chat','ask-talia.html'));return}
  async function render(){
   try{
    const [posts,mine]=await Promise.all([rpc('list'),session?rpc('mine'):[]]);
-   feed.replaceChildren(h('Published questions'),...posts.map(p=>{
-    const body=card(label('Alias · '+p.alias+' · '+when(p.published)),h(p.question),label('Ask Talia · AI reply'),el('pre',p.answer,'ask-ai-text'));
+   feed.replaceChildren(...posts.slice().reverse().map(p=>{
+    const stamp=()=>{const time=el('time',when(p.published));time.dateTime=p.published;return time};
+    const question=card(line(label(p.alias),stamp()),el('p',p.question,'ask-message-text'));question.classList.add('ask-question');question.setAttribute('aria-label','Question from '+p.alias);
+    const answer=card(line(label('Ask Talia · AI'),stamp()),el('pre',p.answer,'ask-ai-text'));answer.classList.add('ask-reply');answer.setAttribute('aria-label','AI reply');
+    const body=stack(question,answer);body.classList.add('ask-pair');
     if(session)body.append(details('Report this post',form([field('reason','Report reason · 8–500 characters','textarea')],'Send report',async v=>{await rpc('report',{id:p.id,...v});notify('Report sent for moderation')})));
     else body.append(link('Sign in to report','index.html#join'));
     return body;
-   }),...(!posts.length?[txt('No approved questions have been published yet.')]:[]));
-   compose.replaceChildren(h('Request a public AI reply'),disclosure());
+   }),...(!posts.length?[txt('Start a conversation. Approved questions and replies will appear here.')]:[]));
+   const info=root.querySelector('#ask-info-body');if(info)info.replaceChildren(disclosure());
+   compose.replaceChildren(el('small','Founder-only pilot · Server checks eligibility.','ask-pilot'),...(info?[]:[details('Info & Terms',disclosure())]));
    if(!session){compose.append(link('Sign in to request a reply','index.html#join'));status.textContent='Guest view · approved posts only';return}
    if(mine.length)compose.append(details('My submissions · delete at any stage',...mine.map(p=>line(txt(p.alias+' · '+({input_review:'Awaiting question review',ready:'Approved question · awaiting generation',generating:'Automatic safety checks and reply in progress',output_review:'AI reply awaiting review',published:'Public',failed:'Unavailable · nothing published',rejected:'Rejected',removed:'Removed'})[p.state]+' · '+when(p.created)),btn('Delete my submission',async()=>{if(confirm('Delete this submission and any published reply?')){await rpc('delete',{id:p.id});await render()}})))));
    let config;
-   try{config=await invoke(db,{action:'status'})}catch(e){status.textContent=e.publicMessage;return}
-   status.textContent=config.enabled?'Both automatic safety checks must pass before public posting.':'Ask Talia is not activated. Public reading remains available; submissions are disabled.';
-   const input=field('question','Your own non-sensitive public summary','textarea');input.lastChild.maxLength=2000;input.lastChild.rows=5;input.lastChild.id='summary';
+   try{config=await invoke(db,{action:'status'})}catch(e){status.textContent=e.publicMessage;compose.append(btn('Retry availability',render));return}
+   status.textContent=config.enabled?'Ready · Founder-only pilot':'Requests unavailable · Public reading remains available.';
+   const input=field('question','Your own non-sensitive public summary','textarea');input.lastChild.maxLength=2000;input.lastChild.rows=2;input.lastChild.id='summary';
    const snippet=field('snippet','Optional code or error · authored by you and sanitized for public posting','textarea','',false);snippet.lastChild.rows=4;
    const preview=el('pre','','ask-ai-text');preview.setAttribute('aria-label','Public text preview');
    const combined=()=>[input.lastChild.value.trim(),snippet.lastChild.value.trim()?'Authored public code/error:\n'+snippet.lastChild.value.trim():''].filter(Boolean).join('\n\n');
@@ -41,22 +60,23 @@ export async function mountPublicAI(db,root=document){
    try{const sources=await rpc('sources');for(const [i,p] of sources.entries())source.lastChild.append(new Option(p.title,String(i+1)));
     source.onchange=()=>{const p=sources[Number(source.lastChild.value)-1];if(p){input.lastChild.value='Public project: '+p.title+'\n'+p.description;update()}};
    }catch{source.lastChild.disabled=true}
-   const consent=field('consent','I understand the complete preview will be public if approved, consent to the named providers processing it, and confirm I authored or selected public non-sensitive content.','checkbox');
+   const consent=field('consent','I consent to public posting and Groq/free OpenRouter processing. I authored or selected public, non-sensitive content.','checkbox');
    let id=null,pending='';
-   const send=form([source,input,snippet,details('Preview exactly what will be public',preview),consent],'Ask publicly',async v=>{
+   const send=form([input,details('Add project or code',source,snippet),details('Preview exactly what will be public',preview),consent],'Ask publicly',async v=>{
     if(!v.consent){status.textContent=friendly('consent_required');return}
     const question=combined();if(question.length>2000||!question){status.textContent='Keep the complete public preview between 1 and 2000 characters.';return}
     if(question!==pending||!id){id=crypto.randomUUID();pending=question}
     status.textContent='Checking public safety and preparing a reply…';
-    try{const result=await invoke(db,{action:'submit',id,question,consent:CONSENT});if(result?.status!=='published')throw Object.assign(Error(),{publicMessage:friendly()});await render();notify('Public reply published after both safety checks.')}catch(e){status.textContent=e.publicMessage}
+    try{const result=await invoke(db,{action:'submit',id,question,consent:CONSENT});if(result?.status!=='published')throw Object.assign(Error(),{publicMessage:friendly()});await render();feed.scrollTop=feed.scrollHeight;notify('Public reply published after both safety checks.')}catch(e){status.textContent=e.publicMessage}
    });
-   for(const control of send.querySelectorAll('input,textarea,button'))control.disabled=!config.enabled;
-   compose.append(send);if(location.hash==='#summary'&&config.enabled)input.lastChild.focus();
-  }catch{status.textContent='Ask Talia is not activated yet. Public AI chat setup is incomplete; requests are disabled.';feed.replaceChildren(txt('No unreviewed content is displayed.'));compose.replaceChildren(h('Public AI requests are disabled'),disclosure(),btn('Retry availability',render))}
+   for(const control of send.querySelectorAll('input,textarea,select,button'))control.disabled=!config.enabled;
+   send.classList.add('ask-composer');compose.append(send);if(location.hash==='#summary'&&config.enabled)input.lastChild.focus();
+  }catch{status.textContent='Ask Talia is not activated yet. Public AI chat setup is incomplete; requests are disabled.';feed.replaceChildren(txt('The public conversation could not load. No unreviewed content is displayed.'));const info=root.querySelector('#ask-info-body');if(info)info.replaceChildren(disclosure());compose.replaceChildren(...(info?[]:[details('Info & Terms',disclosure())]),btn('Retry availability',render))}
  }
- await render();return {refresh:render};
+ await render();if(document.body.classList.contains('ask-chat'))feed.scrollTop=feed.scrollHeight;return {refresh:render};
 }
 if(document.querySelector('#ask-compose')){
+ setupChatNavigation();
  const config=window.blankSpaceSupabase;
  if(config&&window.supabase)mountPublicAI(window.supabase.createClient(config.url,config.publishableKey));
  else document.querySelector('#ask-status').textContent='Public AI chat is unavailable.';

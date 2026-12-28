@@ -50,3 +50,13 @@ Passed cross-page fixture matrix: 360/390/1440, dark/light, both high-contrast
 modes and orchid; readable text, no horizontal overflow, keyboard and link checks.
 Existing dashboard/Space, DM, shared code, safety-review and AI UI regressions
 passed with the shared style. Live functional accounts/games/audio remain untested.
+
+## Ask Talia chat + profile-first UI
+Ask Talia has safe in-app Back/Home, compact branded header, one expandable
+Info/Terms panel, visible public/pilot notices, timestamped human/AI bubbles,
+scrollable feed and viewport-aware bottom composer. Public consent, source/code
+preview, report/delete, disabled/errors and server eligibility stay enforced.
+Profile now prioritizes cover/avatar/identity/bio/Space/showcase, with collapsible
+Edit profile and appearance groups. All original controls and profile.js remain
+unchanged; uploaded/equipped art and existing high-contrast behavior are preserved.
+Only these two pages and their scoped styles/UI are changed. No backend changes.

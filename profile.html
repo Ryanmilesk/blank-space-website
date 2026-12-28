@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="tokens.css?v=duel1"><link rel="stylesheet" href="member.css"><link rel="stylesheet" href="profile-cosmetics.css">
   <link rel="stylesheet" href="loading.css">
 <script defer src="feedback.js"></script>
-<link rel="stylesheet" href="navigation.css?v=tabs2"><script type="module" src="navigation.js"></script><link rel="stylesheet" href="vivid-site.css?v=site1"></head>
-<body class="profile-page vivid-site">
+<link rel="stylesheet" href="navigation.css?v=tabs2"><script type="module" src="navigation.js"></script><link rel="stylesheet" href="vivid-site.css?v=site1"><link rel="stylesheet" href="profile-layout.css?v=profile2"></head>
+<body class="profile-page vivid-site profile-first">
   <header class="profile-header">
     <a class="brand" href="index.html" aria-label="Blank Space home">
       <svg class="cube logo-mark" viewBox="0 0 160 170" aria-hidden="true">
@@ -34,19 +34,19 @@
   </header>
   <main class="profile-main">
     <div class="profile-cover" id="profile-cover" aria-hidden="true"></div>
-    <section class="profile-layout" aria-labelledby="profile-title">
+    <section class="profile-layout" aria-labelledby="profile-preview-name">
       <aside class="profile-summary" id="profile-summary" hidden>
         <div id="profile-cosmetic-avatar" class="profile-cosmetic-avatar"><div class="profile-portrait" id="profile-portrait" aria-hidden="true">◈</div></div>
-        <div id="profile-cosmetic-showcase" class="profile-cosmetic-showcase" hidden></div>
-        <p class="profile-kicker">YOUR SPACE</p>
-        <h1 id="profile-title">Your profile</h1>
-        <p id="profile-preview-name">Your name</p>
+        <div class="profile-identity"><p class="profile-kicker">YOUR SPACE</p>
+        <h1 id="profile-preview-name">Your name</h1>
+        <h2 id="profile-title">Your profile</h2>
         <p id="profile-preview-bio">A little about you will appear here.</p>
         <div class="profile-summary-space">
           <span>FAVOURITE SPACE</span>
           <strong id="profile-preview-space">Choose a Space</strong>
         </div>
-        <a href="community.html">Open community</a>
+        <div id="profile-cosmetic-showcase" class="profile-cosmetic-showcase" hidden></div>
+        <nav class="profile-actions" aria-label="Profile actions"><a href="community.html">Open community</a><a href="dashboard.html#inventory">Customize in inventory</a></nav></div>
       </aside>
       <div class="profile-editor">
         <p id="profile-status" role="status" aria-live="polite"><span class="scene-loader">Loading your profile…</span></p><a href="dashboard.html#safety">Safety and appeals</a>
@@ -55,6 +55,7 @@
           <p>Sign in to view and edit your profile.</p>
           <a class="button button-light" href="index.html#join">Sign in</a>
         </div>
+        <details class="profile-edit" id="profile-edit"><summary>Edit profile <span>Identity, Spaces &amp; appearance</span></summary>
         <form class="profile-card" id="profile-form" hidden>
           <div class="profile-editor-heading">
             <div><p class="profile-kicker">YOUR ACCOUNT</p><h2>Edit profile</h2></div>
@@ -86,6 +87,7 @@
           <fieldset class="profile-choices"><legend>My Spaces</legend><div id="joined"></div></fieldset>
           <label class="check"><input type="checkbox" id="visible">Show my profile in member discovery</label><p class="profile-hint">Private by default. Teen accounts stay private. Moderators can review profiles and posts. Posts remain visible to members.</p>
           <label class="check"><input type="checkbox" id="eligible" required>I am 13 or older and agree to the community rules.</label><a href="guidelines.html" target="_blank" rel="noopener">Read rules and privacy details</a>
+          <details class="profile-customize"><summary>Profile picture &amp; background</summary>
           <fieldset class="profile-choices">
             <legend>Profile picture</legend>
             <p>Choose an icon for your profile.</p>
@@ -96,9 +98,10 @@
             <p>Choose a cover for your page.</p>
             <div class="cover-options" id="cover-options"></div>
           </fieldset>
+          </details>
           <p id="save-feedback"></p>
           <button class="join-submit" id="profile-save" type="submit">Save profile</button>
-        </form>
+        </form></details>
       </div>
     </section>
     <dialog id="unsaved-profile" aria-labelledby="unsaved-heading">
