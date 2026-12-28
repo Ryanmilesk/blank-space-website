@@ -65,3 +65,17 @@ saves and membership changes. Previously authorized text/downloads cannot be
 recalled; workspace polling clears revoked online views on its existing cycle.
 Existing Supabase advisory: leaked-password protection is disabled (unrelated
 to this release); see https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+
+### Ask Talia public AI
+New private tables deny direct client reads; guest RPC exposes only approved
+id/alias/question/answer/publication time. Two server-authorized human approvals
+are mandatory. Service-only quota/generation gate rechecks verified active adult
+eligibility against existing server age bands, including unknown-age denial.
+This is self-declared age, not independent age verification. Signups unchanged.
+Public consent is versioned; no private history/task/project fields are accepted.
+Provider text is never logged or returned raw to submitters before review.
+No model tools, posting actions, DM retrieval or member impersonation exists.
+Keys stay only in server environment. Atomic PostgreSQL locks enforce local and
+global budgets; run tokens protect retries/deletion and stale completions.
+Existing DM/privacy/access controls remain untouched. Disabled until verified
+free-account/provider review, keys, operator approval and moderation availability.

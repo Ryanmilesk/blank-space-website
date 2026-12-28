@@ -125,7 +125,7 @@ export async function directory(ctx,id){
   const notice=txt('');
   notice.setAttribute('role','status');
   const body=workspace(ctx,r,room,me,save,report,decide(r),plan);
-  const root=stack(line(back,btn('Refresh',render)),notice,r.owner&&state.features.talia&&r.phase!=='Archived'&&btn('Draft with TALIA',async()=> (await import('./talia.js')).assistant(ctx.db,id)),body);
+  const root=stack(line(back,btn('Refresh',render)),notice,body);
   root.mountWorkspace=()=>{
     const [,,kind,target]=location.hash.split('/');
     if(['task','team'].includes(kind)&&/^[a-f0-9-]{36}$/.test(target||'')){
@@ -244,6 +244,7 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
   const entry=card(label([task?w.priority+' · '+w.state:w.kind,w.due].filter(Boolean).join(' / ')),h(w.title),w.body&&text,
    txt(name(w.author)+' · '+when(w.created)),task&&pill(w.assigned?name(w.assigned):'Unassigned'),
    w.reviewer&&pill('Verified by '+name(w.reviewer)),
+   task&&ctx.state.adult&&btn('Ask AI for help',()=>{if(confirm('Ask Talia is public. Write your own non-sensitive summary. No task or project text will be copied.'))location.href='ask-talia.html#summary'}),
    can&&plan.can_manage&&w.state!=='Done'&&details('Assignment',form([optional('member','Assign',options,w.assigned)],'Update',p=>planSave('assign',{...p,id}))),
    task&&plan.can_manage&&details('Task phase',form([field('number','Phase',plan.phases.map(p=>[String(p.number),p.name]),String(w.plan_phase||1))],'Move to phase',p=>planSave('place',{...p,id}))),
    cluster(can&&!w.assigned&&btn('Claim',()=>send('claim',{id})),

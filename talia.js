@@ -1,26 +1,18 @@
-import {field,form,h,modal,stack,txt} from './ui.js';
-export function assistant(db,project){
- const history=[],thread=stack(),status=txt('');
- status.setAttribute('role','status');
- const input=field('message',project?'Brief for your draft':'Question','textarea');
- const send=form([input],project?'Draft a plan':'Ask TALIA',async({message})=>{
-  const next={role:'user',content:message.trim()};
-  if(!next.content)return;
-  const messages=[...history.slice(-8),next];
-  while(messages.length>1&&new TextEncoder().encode(messages.map(m=>m.content).join('')).length>6000)messages.splice(0,2);
-  status.textContent='Thinking…';
-  input.lastChild.readOnly=true;
-  try{
-   const {data,error}=await db.functions.invoke('talia',{body:{messages,project},signal:AbortSignal.timeout(22000)});
-   if(error||!data?.text){status.textContent=error?.context?.status===429?'Limit reached or access unavailable.':'TALIA is offline. Your text is still here.';return}
-   history.push(next,{role:'assistant',content:data.text});
-   const answer=field('answer',project?'Editable draft · copy only after review':'TALIA','textarea',data.text);
-   answer.lastChild.rows=8;answer.lastChild.readOnly=!project;
-   thread.append(txt(next.content),answer);
-   input.lastChild.value='';status.textContent='Answer ready.';
-   answer.lastChild.focus();
-  }catch{status.textContent='Request failed. Try again later.'}
-  finally{input.lastChild.readOnly=false}
- });
- modal(h('TALIA'),txt('Sending shares this conversation with an external AI provider. Leave out private information and keys. No files or workspace content are attached. Answers may be wrong. Closing clears this chat.'),thread,status,send);
+import {stack,card,h,txt,label,btn,field,form,details,el,notify} from './ui.js';
+import {invoke} from './ask-talia.js';
+export async function publicAIModeration(ctx){
+ const content=stack();
+ const call=async(action,p={})=>ctx.call('ask_talia_manage',action,p);
+ const reload=async()=>{
+  const rows=await call('queue');content.replaceChildren(...rows.map(p=>{
+   const question=el('pre',p.question||'','ask-ai-text'),answer=el('pre',p.answer||'','ask-ai-text');
+   const review=field('reviewed',p.state==='input_review'?'I reviewed this question for a public 13+ audience, including privacy and safety.':'I reviewed this question AND AI reply for a public 13+ audience.','checkbox');
+   const actions=stack();
+   if(['input_review','output_review'].includes(p.state))actions.append(form([review],p.state==='input_review'?'Approve input':'Publish reviewed pair',async v=>{if(!v.reviewed)throw Object.assign(Error(),{publicMessage:'Complete the review first.'});await call(p.state==='input_review'?'approve_input':'publish',{id:p.id,reviewed:true});await reload()}));
+   if(['ready','failed'].includes(p.state))actions.append(btn('Generate reviewed question',async()=>{try{await invoke(ctx.db,{action:'generate',id:p.id});notify('Reply awaits output review.')}catch(e){notify(e.publicMessage)}await reload()}));
+   actions.append(form([field('reason','Moderation reason · 8–500 characters','textarea')],p.state==='published'?'Remove public post':'Reject submission',async v=>{await call(p.state==='published'?'remove':'reject',{id:p.id,...v});await reload()}));
+   return card(label(p.alias+' · '+p.state+' · '+p.reports+' reports'),question,answer,...((p.report_reasons||[]).length?[details('Report reasons',...p.report_reasons.map(txt))]:[]),actions);
+  }));if(!rows.length)content.append(txt('No submissions awaiting review.'));
+ };
+ return details('Ask Talia public-chat moderation',txt('Review inputs before generation, and both texts before publication. Reject private data or content unsuitable for ages 13+. This queue contains only new Ask Talia submissions, never DMs or project records.'),btn('Load review queue',reload),content);
 }

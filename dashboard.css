@@ -878,3 +878,10 @@ main .polish-card{padding:clamp(1.1rem,2vw,1.4rem);gap:.9rem;box-shadow:inset 0 
 .lite .polish-card,.quiet .polish-card{box-shadow:none}
 @media(prefers-reduced-motion:reduce){main .polish-card,[data-mode] .polish-card{box-shadow:none}}
 @media(max-width:600px){.project-row{grid-template-columns:minmax(0,1fr);gap:.8rem}.project-row>.cluster{justify-content:flex-start}.home-dashboard{gap:1rem}}
+
+.ask-talia-page main{max-width:58rem;display:grid;gap:1.2rem}
+.ask-talia-page main>h1{margin-bottom:0}
+.ask-talia-page header nav{display:flex;gap:.6rem;flex-wrap:wrap}
+.ask-ai-text{white-space:pre-wrap;tab-size:4;overflow-wrap:anywhere;max-height:28rem;overflow:auto;font: .9rem/1.6 ui-monospace,monospace}
+#ask-status{color:var(--text);border-left:2px solid var(--line);padding:.6rem .8rem}
+#ask-feed,#ask-compose{display:grid;gap:1rem}

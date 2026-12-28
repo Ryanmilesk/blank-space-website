@@ -609,3 +609,49 @@ font, artwork, animation or database migration. Shadows disable in lightweight,
 quiet/reduced-motion and high-contrast modes. Real devices/auth sessions remain
 untested. This fresh public checkout lacks tests/platform.mjs, so the historical
 DB/browser suite could not run; the focused UI fixture test is self-contained.
+
+Published visual polish as Pages 3d9cdfc8abe44c4d8bfddb15d60523938f19585b.
+All five live runtime files byte-match reviewed local commit 2f51274. No backend
+writes, configuration changes or real member-session tests were performed.
+
+## Ask Talia · public correction · disabled candidate
+Supersedes the initial private-AI design before it was shipped. One shared public
+feed with random aliases; signed-in adults submit after explicit public/provider
+consent. Guests read only pairs published after question review and AI-answer
+review. Existing Talia member and DMs are untouched. Human moderation uses a
+narrow new queue, audited approvals/removals, author deletion and member reports.
+Task help only navigates to the public summary form; no private text/ID is copied.
+Authenticated native-fetch Edge Function supports Groq and guarded optional
+OpenRouter :free fallback; no Gemini, paid routes, tools or auto posting.
+DB/server flags default off; missing keys are safe disabled states. No activation.
+
+Tests use fake content and mock providers; PostgreSQL 17.12 runs locally on a
+private Unix socket for real concurrent quota tests. The temporary test binary
+is outside the repository and is not a runtime/application dependency. Automatic
+review rejected adding a production fixture schema; that operation did not run.
+No production test infrastructure or real-member test data is created.
+
+Passed node tests/ask-talia.mjs with mock Auth/providers, including unsupported
+models/paid/Gemini rejection, consent and age errors, disabled states, zero-price
+fallback guards, bounded outputs and no fallback on safety/network/auth failures.
+Passed python3 tests/ask-talia-postgres.py against local PostgreSQL 17.12: real
+concurrent global/user submit and generation budgets, two-unit fallback reservation,
+role/RLS/age/unknown/unverified denial, dual review, public field allowlist,
+reports/audits, author deletion, expiry and stale-run protection. Passed
+node tests/ask-talia-ui.cjs at 360/1280px light/dark including moderator controls,
+public preview/consent, inert rendering and no-copy task navigation. Passed the
+existing visual-polish dashboard/navigation fixtures. Syntax/diff checks passed.
+No real accounts, private member text or provider credentials were used in tests.
+Live model quality, real provider calls, real-device/Auth sessions and provider
+policy acceptance remain unverified. Some legal pages were inaccessible; Groq
+free-account eligibility is NOT asserted. See deployment guide before activation.
+
+Deployment limitation: apply_migration did not complete on three attempts; each
+exec runtime lost the outstanding result. Read-only checks confirmed feature
+tables/functions and migration entry are absent, and no matching DDL is running.
+No alternative SQL write path was used. The authenticated ask-talia Edge Function
+was deployed with verify_jwt=true, but the new database API is not installed.
+The public page therefore has an explicitly tested setup-incomplete/disabled
+state. Keys/AI/provider processing and publication remain unavailable. The tested
+migration must still be applied before any future activation. This is a partial
+backend deployment, not an operational public chatbot.

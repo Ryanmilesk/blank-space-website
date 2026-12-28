@@ -86,3 +86,67 @@ also gate this RPC. The additive migration creates an RLS-protected private
 revision table and an explicit team editor flag. It does not update existing
 projects or unarchive Stormbound. Rollback restores the previous static files;
 preserve revisions and editor permissions. Do not test on live projects.
+
+## Ask Talia · shared public AI · disabled launch
+Apply 202612280001_ask_talia.sql, deploy ask-talia (index.ts + handler.mjs) with
+JWT verification ON, then publish ask-talia.html/js, talia.js, matching dashboard,
+collaboration, management, landing and policy files. Keep the new private config
+row enabled=false AND moderation_ready=false. No private chat or real-member
+seed content is created. The deployed page reads only approved public pairs.
+
+Future activation requires explicit founder approval and secure Supabase
+Dashboard → Edge Functions → Secrets configuration. Do not send keys through chat.
+Exact server variables are in supabase/functions/ask-talia/secrets.example:
+ASK_TALIA_GROQ_API_KEY, ASK_TALIA_GROQ_MODEL, ASK_TALIA_ENABLED,
+ASK_TALIA_FREE_PLAN_CONFIRMED, ASK_TALIA_PROVIDER_REVIEWED,
+ASK_TALIA_OPENROUTER_FALLBACK, ASK_TALIA_OPENROUTER_API_KEY,
+ASK_TALIA_OPENROUTER_MODEL, ASK_TALIA_ALLOWED_ORIGIN.
+Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY;
+never copy its service key into frontend config. No model/key is set by this release.
+
+Before activating: verify the provider accepts this 13+ site with adult-only
+requesters; verify the selected model is free on the actual account, with no
+billing/top-up, and review privacy/model licensing. Groq IDs currently allowlisted
+from its production catalogue: openai/gpt-oss-20b and openai/gpt-oss-120b. They are
+NOT asserted to be free on every plan. No model defaults automatically. Then set
+the three server flags ENABLED/FREE_PLAN_CONFIRMED/PROVIDER_REVIEWED to true using
+their full ASK_TALIA_ names, and only after trained adult moderators are ready,
+authorized founder SQL may set bs_private.ask_talia_config.enabled and
+moderation_ready to true. This release does NOT perform these steps.
+
+OpenRouter is optional and off. Its model must be a specific catalogue :free
+entry, never openrouter/free or a paid ID; Google/Gemini IDs are rejected. Each
+fallback checks every reported price is zero, requires max_price prompt=0 and
+completion=0, disables provider fallbacks and paid add-ons, and requires ZDR/no
+provider data collection. If no compatible free endpoint exists, fail closed.
+Fallback is only after Groq HTTP 429/503 without safety-denial indicators, never
+for content/safety denial, auth, malformed response, timeout or unknown failures.
+No retry loop, auto billing or paid alternative exists.
+
+Limits: 8 submissions and 8 reserved provider-attempt units/user/UTC day, 60 of
+each globally; one or two units reserved per generation depending on whether
+fallback is configured. Unused reserved units are not refunded. At most one
+in-flight generation/author, 10 seconds between requests, 60-second lease; expired
+generations become failed when an authorized moderator reloads the queue.
+Questions ≤2000 characters/8000 bytes; 10000-byte request body; single-question
+model context; output ≤384 tokens and 3000 characters; provider JSON ≤32000 bytes.
+Public feed returns 30 pairs, own metadata 10, review queue 30. Old post rows are
+pruned on new submission after 30 days; quota rows are pruned opportunistically.
+There is no claim of scheduled deletion while disabled. Authors can delete at
+any stage. Deleted/rejected/removed content cannot be published by a stale run.
+
+Sources checked 2026-12-28: console.groq.com/docs/models.md and rate-limits.md;
+groq.com/privacy-policy (under-18 restriction); openrouter.ai/docs/guides/routing/
+model-variants/free.md and provider-selection.md; public /api/v1/models zero-price
+:free entries. Groq docs show Developer/Enterprise pricing, so current free
+account/model eligibility is unverified. Some OpenRouter legal/privacy pages
+returned 403. Founder legal/provider review remains mandatory; do NOT activate
+based solely on the presence of a key. Human moderation is the implemented path;
+no automatic moderation service is claimed. Account billing changes outside the
+app cannot be detected reliably, so recheck the free account before operation.
+
+Current hosted exception: migration tool calls were interrupted and no new SQL
+objects were created. Edge code and the disabled public UI can be shipped safely;
+missing database APIs fail closed with a clear setup-incomplete message. Applying
+the checked-in migration remains the first activation prerequisite. No secrets
+or enable switches were set. Do not interpret Edge status ACTIVE as AI enabled.

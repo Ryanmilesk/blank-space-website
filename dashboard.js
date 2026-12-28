@@ -269,10 +269,7 @@ function navigation() {
     return a;
   }));
   document.querySelector('#talia-launch')?.remove();
-  if(state.adult && state.features.talia){
-    const trigger=btn('✦ TALIA',async()=> (await import('./talia.js')).assistant(db));
-    trigger.id='talia-launch';document.querySelector('#shell').append(trigger);
-  }
+  const ai=link('Ask Talia · public AI','ask-talia.html');ai.id='talia-launch';document.querySelector('#shell').append(ai);
   const u = state.member;
   const avatar = image(
     cosmeticSource(
@@ -376,7 +373,7 @@ function rankPanel() {
 async function home() {
   const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=polish1')).projectHome(context()); if(projects)result.prepend(projects); }
+    try { const projects=await (await import('./collaboration.js?v=ask-public1')).projectHome(context()); if(projects)result.prepend(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -1546,8 +1543,8 @@ const views = {
   messages:()=>import('./messages.js?v=inbox-ui1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=polish1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=polish1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=ask-public1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=ask-public1')).feed(context()),
   home,
   explore,
   departments,
@@ -1564,7 +1561,7 @@ const views = {
   mentions: inbox,
   radio,
   voice: () => voice.open(),
-  admin: async () => (await import('./management.js?v=dm1')).management(context()),
+  admin: async () => (await import('./management.js?v=ask-public1')).management(context()),
   play: async () => (await import('./play.js?v=knockout-solo1')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.

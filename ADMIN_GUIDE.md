@@ -169,3 +169,23 @@ change; phases cannot be deleted in this minimal release. New tasks start in
 Phase 1 and can then be moved. Discussions → Team decisions supports a question,
 2–6 options and one changeable vote per current member. Results show counts,
 not voter identities. Archived projects are read-only.
+
+### Ask Talia · public AI
+The public page is one shared feed, not an AI member or private conversation.
+It launches disabled. Only verified eligible adults with an adult server age band
+may submit a non-sensitive summary after explicit public/provider consent.
+Guests read approved pairs only. Task help links here without copying ANY task
+text or IDs. The author writes a new safe summary and can delete any submission.
+
+Control Centre → Ask Talia public-chat moderation → Load review queue.
+An authorized adult founder/admin/moderator must review the question for a 13+
+audience/privacy, check the input-review box and Approve input. Generate reviewed
+question calls the authenticated Edge Function only after that approval and all
+activation/free-only gates. Review BOTH texts and check the output-review box
+before Publish reviewed pair. Reject unsafe input/output; Remove reported public
+posts with a recorded reason. Provider safety denials become rejected and do not
+expose a retry/fallback. Other failed generations can be retried manually with a
+fresh quota reservation. Every human approval/rejection/removal is audited.
+No access to DMs or private project records is granted by this tool. Keep
+moderation_ready false if review is unavailable. See DEPLOYMENT_GUIDE.md before
+any future activation; no credentials or activation are requested in the UI.
