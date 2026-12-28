@@ -32,57 +32,91 @@ export function setupChatNavigation(){
  try{const entries=window.navigation?.entries()||[],index=window.navigation?.currentEntry?.index??0;previous=entries.slice(0,index).reverse().map(e=>safeReturn(e.url)).find(Boolean)}catch{}
  back.href=previous||safeReturn(document.referrer)||new URL('dashboard.html#home',location.href).href;
  back.onclick=event=>{if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();let prior;try{const index=window.navigation?.currentEntry?.index??0;prior=window.navigation?.entries()[index-1]?.url}catch{}if(prior===back.href&&safeReturn(prior))history.back();else location.replace(back.href)};
+ document.addEventListener('keydown',e=>{const menu=document.querySelector('#ask-info');if(e.key==='Escape'&&menu?.open&&!document.querySelector('dialog[open]')){menu.open=false;menu.querySelector('summary')?.focus()}});
+ document.addEventListener('pointerdown',e=>{const menu=document.querySelector('#ask-info');if(menu?.open&&!menu.contains(e.target)&&!e.target.closest('.ask-sheet'))menu.open=false});
  const resize=()=>document.documentElement.style.setProperty('--ask-height',(window.visualViewport?.height||innerHeight)+'px');resize();window.visualViewport?.addEventListener('resize',resize);window.addEventListener('resize',resize);
+}
+// Small safe subset: bold, inline code and fenced code. Never interpret HTML.
+export function formatAnswer(text){
+ const out=el('div','','ask-ai-text');
+ for(const block of String(text).split(/(```[^\n]*\n[\s\S]*?```)/g)){
+  if(/^```[^\n]*\n[\s\S]*```$/.test(block)){out.append(el('pre',block.slice(block.indexOf('\n')+1,-3)));continue}
+  for(const part of block.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g))out.append(part.startsWith('**')&&part.endsWith('**')?el('strong',part.slice(2,-2)):part.startsWith('`')&&part.endsWith('`')?el('code',part.slice(1,-1)):document.createTextNode(part));
+ }
+ return out;
+}
+function sheet(title,body,caption){
+ return new Promise(resolve=>{const dialog=el('dialog','','ask-sheet');dialog.setAttribute('aria-label',title);
+  const cancel=btn('Cancel',()=>dialog.close());dialog.append(h(title),body,line(cancel,btn(caption,()=>dialog.close('yes'))));
+  dialog.addEventListener('close',()=>{const accepted=dialog.returnValue==='yes';dialog.remove();resolve(accepted)},{once:true});document.body.append(dialog);dialog.showModal();cancel.focus();
+ });
 }
 export async function mountPublicAI(db,root=document){
  const feed=root.querySelector('#ask-feed'),compose=root.querySelector('#ask-compose'),status=root.querySelector('#ask-status');
  const rpc=async(action,p={})=>{const {data,error}=await db.rpc('bs_ask_talia_public_v2',{action,p});if(error)throw Error('Request unavailable.');return data};
- let session;try{({data:{session}}=await db.auth.getSession())}catch{status.textContent='Sign-in status unavailable. Please reload to try again.';compose.replaceChildren(link('Reload chat','ask-talia.html'));return}
+ const say=message=>{status.textContent=message||'';status.hidden=!message};
+ let session;try{({data:{session}}=await db.auth.getSession())}catch{say('Sign-in status unavailable. Please reload to try again.');compose.replaceChildren(link('Reload chat','ask-talia.html'));return}
+ let questionDraft='',snippetDraft='',selectedSource=null,id=null,pending='';
  async function render(){
   try{
    const [posts,mine]=await Promise.all([rpc('list'),session?rpc('mine'):[]]);
+   const actions=(p,kind)=>{
+    const menu=details('⋯',session?form([field('reason','Report reason · 8–500 characters','textarea')],'Send report',async v=>{await rpc('report',{id:p.id,...v});notify('Report sent for moderation');menu.open=false}):link('Sign in to report','index.html#join'));
+    menu.classList.add('ask-message-actions');menu.firstChild.setAttribute('aria-label','Message actions for '+kind+' '+p.id);return menu;
+   };
    feed.replaceChildren(...posts.slice().reverse().map(p=>{
-    const stamp=()=>{const time=el('time',when(p.published));time.dateTime=p.published;return time};
-    const question=card(line(label(p.alias),stamp()),el('p',p.question,'ask-message-text'));question.classList.add('ask-question');question.setAttribute('aria-label','Question from '+p.alias);
-    const answer=card(line(label('Ask Talia · AI'),stamp()),el('pre',p.answer,'ask-ai-text'));answer.classList.add('ask-reply');answer.setAttribute('aria-label','AI reply');
-    const body=stack(question,answer);body.classList.add('ask-pair');
-    if(session)body.append(details('Report this post',form([field('reason','Report reason · 8–500 characters','textarea')],'Send report',async v=>{await rpc('report',{id:p.id,...v});notify('Report sent for moderation')})));
-    else body.append(link('Sign in to report','index.html#join'));
-    return body;
-   }),...(!posts.length?[txt('Start a conversation. Approved questions and replies will appear here.')]:[]));
-   const info=root.querySelector('#ask-info-body');if(info)info.replaceChildren(disclosure());
-   compose.replaceChildren(el('small','Founder-only pilot · Server checks eligibility.','ask-pilot'),...(info?[]:[details('Info & Terms',disclosure())]));
-   if(!session){compose.append(link('Sign in to request a reply','index.html#join'));status.textContent='Guest view · approved posts only';return}
-   if(mine.length)compose.append(details('My submissions · delete at any stage',...mine.map(p=>line(txt(p.alias+' · '+({input_review:'Awaiting question review',ready:'Approved question · awaiting generation',generating:'Automatic safety checks and reply in progress',output_review:'AI reply awaiting review',published:'Public',failed:'Unavailable · nothing published',rejected:'Rejected',removed:'Removed'})[p.state]+' · '+when(p.created)),btn('Delete my submission',async()=>{if(confirm('Delete this submission and any published reply?')){await rpc('delete',{id:p.id});await render()}})))));
+    const stamp=()=>{const time=el('time',new Date(p.published).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}));time.dateTime=p.published;time.title=when(p.published);return time};
+    const question=card(line(label(p.alias),stamp(),actions(p,'question')),el('p',p.question,'ask-message-text'));question.classList.add('ask-question');question.setAttribute('aria-label','Question from '+p.alias);
+    const answer=card(line(label('Talia · AI'),stamp(),actions(p,'answer')),formatAnswer(p.answer));answer.classList.add('ask-reply');answer.setAttribute('aria-label','AI reply');
+    const pair=stack(question,answer);pair.classList.add('ask-pair');return pair;
+   }),...(!posts.length?[txt('Ask something. Screened public questions and replies appear here.')]:[]));
+   compose.replaceChildren();let menu=root.querySelector('#ask-info-body');
+   if(!menu){const fallback=details('⋯',el('div','','ask-menu-content'));fallback.id='ask-info';fallback.firstChild.setAttribute('aria-label','Chat settings');menu=fallback.querySelector('.ask-menu-content');compose.append(fallback)}
+   const info=details('Info & Terms',disclosure());menu.replaceChildren(link('Dashboard home','dashboard.html#home'),info);
+   if(mine.length)menu.append(details('My submissions · delete at any stage',...mine.map(p=>line(txt(p.alias+' · '+({input_review:'Awaiting question review',ready:'Approved question · awaiting generation',generating:'Safety checks in progress',output_review:'AI reply awaiting review',published:'Public',failed:'Unavailable · nothing published',rejected:'Rejected',removed:'Removed'})[p.state]+' · '+when(p.created)),btn('Delete my submission',async()=>{if(confirm('Delete this submission and any published reply?')){await rpc('delete',{id:p.id});await render()}})))));
+   if(!session){compose.append(link('Sign in to ask Talia','index.html#join'));say('');return}
    let config;
-   try{config=await invoke(db,{action:'status'})}catch(e){status.textContent=e.publicMessage;compose.append(btn('Retry availability',render));return}
-   status.textContent=readinessMessage(config);
+   try{config=await invoke(db,{action:'status'})}catch(e){say(e.publicMessage);menu.append(btn('Check readiness again',render));return}
+   menu.append(details('Availability & limits',txt(readinessMessage(config)),btn('Check readiness again',render)));
    const consentCall=async(action)=>{const {data,error}=await db.rpc('bs_ask_talia_consent',{action,p:{policy:CONSENT,scope:'public'}});if(error||data?.policy!==CONSENT||data?.scope!=='public'||typeof data.accepted!=='boolean')throw Error('Consent settings unavailable. Requests remain off.');return data};
-   let consentState;try{consentState=await consentCall('status')}catch(e){status.textContent=e.message;compose.append(btn('Check readiness again',render));return}
-
-   const input=field('question','Your own non-sensitive public summary','textarea');input.lastChild.maxLength=2000;input.lastChild.rows=2;input.lastChild.id='summary';
-   const snippet=field('snippet','Optional code or error · authored by you and sanitized for public posting','textarea','',false);snippet.lastChild.rows=4;
-   const preview=el('pre','','ask-ai-text');preview.setAttribute('aria-label','Public text preview');
-   const combined=()=>[input.lastChild.value.trim(),snippet.lastChild.value.trim()?'Authored public code/error:\n'+snippet.lastChild.value.trim():''].filter(Boolean).join('\n\n');
-   const update=()=>preview.textContent=combined();input.oninput=update;snippet.oninput=update;
-   const source=field('source','Optional published public project summary',[['','Choose a public project']], '',false);
-   try{const sources=await rpc('sources');for(const [i,p] of sources.entries())source.lastChild.append(new Option(p.title,String(i+1)));
-    source.onchange=()=>{const p=sources[Number(source.lastChild.value)-1];if(p){input.lastChild.value='Public project: '+p.title+'\n'+p.description;update()}};
-   }catch{source.lastChild.disabled=true}
-   const consent=consentState.accepted?null:field('consent','I consent to public posting and Groq/free OpenRouter processing. I authored or selected public, non-sensitive content.','checkbox');
-   let id=null,pending='';
-   const send=form([input,details('Add project or code',source,snippet),details('Preview exactly what will be public',preview),...(consent?[consent]:[])],'Ask publicly',async v=>{
-    if(!consentState.accepted&&!v.consent){status.textContent=friendly('consent_required');return}
-    const question=combined();if(question.length>2000||!question){status.textContent='Keep the complete public preview between 1 and 2000 characters.';return}
-    if(question!==pending||!id){id=crypto.randomUUID();pending=question}
-    if(!consentState.accepted){try{consentState=await consentCall('accept');if(!consentState.accepted)throw Error('Consent was not saved.');}catch(e){status.textContent=e.message;return}}
-    status.textContent='Checking public safety and preparing a reply…';
-    try{const result=await invoke(db,{action:'submit',id,question,consent:CONSENT});if(result?.status!=='published')throw Object.assign(Error(),{publicMessage:friendly()});await render();feed.scrollTop=feed.scrollHeight;notify('Public reply published after both safety checks.')}catch(e){status.textContent=e.publicMessage}
-   });
-   for(const control of send.querySelectorAll('input,textarea,select,button'))control.disabled=!config.enabled;
-   const privacy=details('AI consent & privacy',txt(consentState.accepted?'Public posting/provider consent saved for this account and policy. Each question must still be your non-sensitive text.':'First use: review Info & Terms and explicitly consent before sending. This applies only to the public Ask Talia feed, never team chat or DMs.'),link('Info & Terms','guidelines.html#ask-talia'),...(consentState.accepted?[btn('Revoke AI consent',async()=>{try{await consentCall('revoke');await render();notify('AI consent revoked. Existing public posts are unchanged.')}catch(e){status.textContent=e.message}})]:[]));privacy.id='consent';if(location.hash==='#consent')privacy.open=true;
-   send.classList.add('ask-composer');compose.append(privacy,send,btn('Check readiness again',render));if(location.hash==='#summary'&&config.enabled)input.lastChild.focus();
-  }catch{status.textContent='Ask Talia is not activated yet. Public AI chat setup is incomplete; requests are disabled.';feed.replaceChildren(txt('The public conversation could not load. No unreviewed content is displayed.'));const info=root.querySelector('#ask-info-body');if(info)info.replaceChildren(disclosure());compose.replaceChildren(...(info?[]:[details('Info & Terms',disclosure())]),btn('Retry availability',render))}
+   let consentState;try{consentState=await consentCall('status')}catch(e){say(e.message);return}
+   const privacy=details('AI consent & privacy',txt(consentState.accepted?'Public posting/provider consent saved for this account and policy. Each question must still be your own non-sensitive text.':'You will be asked to consent before your first public request. Nothing is sent just by typing.'),link('Info & Terms','guidelines.html#ask-talia'),...(consentState.accepted?[btn('Revoke AI consent',async()=>{try{await consentCall('revoke');await render();notify('AI consent revoked. Existing public posts are unchanged.')}catch(e){say(e.message)}})]:[]));privacy.id='consent';menu.append(privacy);
+   if(location.hash==='#consent'){privacy.open=true;menu.closest('details').open=true}
+   say(config.enabled?'':readinessMessage(config));
+   const input=el('textarea');input.name='question';input.id='summary';input.rows=1;input.maxLength=2000;input.required=true;input.placeholder='Ask Talia';input.setAttribute('aria-label','Your own non-sensitive public summary');input.value=questionDraft;
+   const add=btn('+',openContext);add.type='button';add.classList.add('ask-add');add.setAttribute('aria-label','Add public project or code context');
+   const send=el('button','↑','ask-send');send.type='submit';send.setAttribute('aria-label','Ask publicly');send.title='Send public question';
+   const composer=el('form','','ask-composer');composer.append(add,input,send);compose.append(composer);
+   let busy=false;
+   const combined=()=>[questionDraft.trim(),selectedSource?'Public project: '+selectedSource.title+'\n'+selectedSource.description:'',snippetDraft.trim()?'Authored public code/error:\n'+snippetDraft.trim():''].filter(Boolean).join('\n\n');
+   const fit=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';send.disabled=!config.enabled||busy||!input.value.trim();input.disabled=add.disabled=!config.enabled||busy;add.classList.toggle('has-context',Boolean(snippetDraft.trim()||selectedSource))};
+   input.oninput=()=>{questionDraft=input.value;fit()};fit();
+   async function openContext(){
+    const dialog=el('dialog','','ask-sheet');dialog.setAttribute('aria-label','Public project or code context');
+    const source=field('source','Optional published public project summary',[['','No project selected']], '',false),snippet=field('snippet','Optional code or error · authored by you and sanitized for public posting','textarea',snippetDraft,false);snippet.lastChild.maxLength=2000;snippet.lastChild.rows=4;
+    let sources=[];try{sources=await rpc('sources');for(const [i,p] of sources.entries())source.lastChild.append(new Option(p.title,String(i+1)));if(selectedSource)source.lastChild.value=String(sources.findIndex(p=>p.title===selectedSource.title&&p.description===selectedSource.description)+1)}catch{source.lastChild.disabled=true}
+    const controls=el('form');controls.append(source,snippet,txt('This context will be public and sent to the AI provider after consent and screening. Use only public project text or your own sanitized code/error. No private files are loaded.'));
+    const use=el('button','Use this context');use.type='submit';controls.append(use);controls.onsubmit=e=>{e.preventDefault();selectedSource=sources[Number(source.lastChild.value)-1]||null;snippetDraft=snippet.lastChild.value;fit();dialog.close()};
+    dialog.append(h('Optional public context'),controls,line(btn('Clear context',()=>{selectedSource=null;snippetDraft='';fit();dialog.close()}),btn('Cancel',()=>dialog.close())));dialog.addEventListener('close',()=>{dialog.remove();input.focus()},{once:true});document.body.append(dialog);dialog.showModal();source.lastChild.focus();
+   }
+   composer.onsubmit=async e=>{
+    e.preventDefault();if(busy||!config.enabled||!input.value.trim())return;
+    questionDraft=input.value;const question=combined();if(!question||question.length>2000){say('Keep your question and context together within 2000 characters.');return}
+    busy=true;fit();
+    try{
+     if((snippetDraft.trim()||selectedSource)&&!await sheet('Preview before public posting',stack(txt('Everyone can read this question and context.'),el('pre',question,'ask-public-preview')),consentState.accepted?'Send publicly':'Continue to consent'))return;
+     if(!consentState.accepted){
+      const agreed=await sheet('Ask publicly with Talia AI?',stack(txt('Everyone, including guests, can read your question and the screened AI reply. Send only your own non-sensitive text or selected public content.'),txt('Your text is sent to Groq for safety checks and a reply, and to OpenRouter only if an eligible free fallback is configured. Provider terms and privacy policies apply. Consent is saved for this account and policy; revoke it in the ⋯ menu. Text already sent cannot be recalled.'),link('Review Info & Terms','guidelines.html#ask-talia')),'Agree and send publicly');
+      if(!agreed)return;consentState=await consentCall('accept');if(!consentState.accepted)throw Error('Consent was not saved.');
+     }
+     if(question!==pending||!id){id=crypto.randomUUID();pending=question}
+     say('Checking public safety and preparing a reply…');
+     const result=await invoke(db,{action:'submit',id,question,consent:CONSENT});if(result?.status!=='published')throw Error(friendly());
+     questionDraft='';snippetDraft='';selectedSource=null;await render();feed.scrollTop=feed.scrollHeight;notify('Public reply published after both safety checks.');
+    }catch(e){say(e.publicMessage||e.message||friendly())}finally{busy=false;if(input.isConnected)fit()}
+   };
+   if(location.hash==='#summary'&&config.enabled)input.focus();
+  }catch{say('Ask Talia is not activated yet. Public AI chat setup is incomplete; requests are disabled.');feed.replaceChildren(txt('The public conversation could not load. No unreviewed content is displayed.'));compose.replaceChildren(btn('Retry availability',render))}
  }
  await render();if(document.body.classList.contains('ask-chat'))feed.scrollTop=feed.scrollHeight;return {refresh:render};
 }

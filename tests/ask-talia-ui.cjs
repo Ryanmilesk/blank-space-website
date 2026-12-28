@@ -1,71 +1,37 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+function mock(){
+ window.calls=[];window.enabled=true;window.signed=true;window.accepted=false;window.policy='ask-talia-public-v2';window.denied=false;window.failSubmit=false;
+ window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:signed?{user:{id:'fixture'}}:null}})},
+ rpc:async(name,p)=>{calls.push([name,p]);if(name==='bs_ask_talia_consent'){if(p.action==='accept')accepted=true;if(p.action==='revoke')accepted=false;return {data:{policy,scope:'public',accepted}}}
+  return {data:p.action==='list'?[{id:'fixture-post',alias:'Member fixture',question:'Public fixture question',answer:'Use **loop bounds** and `range`.\n\n```python\n    print("café")\n```\n<script>window.bad=true</script>',published:'2026-12-28T12:00:00Z'}]:p.action==='mine'?[{id:'fixture-post',alias:'Member fixture',state:'published',created:'2026-12-28T12:00:00Z'}]:p.action==='sources'?[{title:'Public fixture project',description:'Public catalogue summary only'}]:true}},
+ functions:{invoke:async(name,p)=>{calls.push([name,p.body]);return {data:p.body.action==='status'?(denied?{error:'AI_AGE_OR_ACCOUNT'}:{enabled,readiness:{issues:enabled?[]:['enable_flag']}}):failSubmit?{error:'screening_unavailable'}:{status:'published'}}}}})};
+}
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium'});try{
- for(const width of [360,1280])for(const mode of ['light','dark']){
-  const page=await browser.newPage({viewport:{width,height:850}});page.setDefaultTimeout(6000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='localhost')return r.fulfill({body:''});
-   if(u.pathname==='/fixture.html')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="vivid-site.css"><body class="ask-talia-page vivid-site"><main><div id="ask-status"></div><div id="ask-feed"></div><div id="ask-compose"></div></main><div id="status"></div>'});
-   if(u.pathname==='/ask-talia.html')return r.fulfill({body:'<h1>Public AI destination</h1>'});
-   const f=path.resolve('.'+u.pathname);return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
-  await page.goto('http://localhost/fixture.html');
-  await page.evaluate(async mode=>{
-   document.documentElement.dataset.mode=mode;window.calls=[];window.enabled=false;window.signed=false;window.aiConsent=false;
-   window.db={auth:{getSession:async()=>({data:{session:signed?{user:{id:'fixture'}}:null}})},rpc:async(name,p)=>{calls.push([name,p]);if(name==='bs_ask_talia_consent'){if(p.action==='accept')aiConsent=true;if(p.action==='revoke')aiConsent=false;return {data:{policy:'ask-talia-public-v2',scope:'public',accepted:aiConsent}}}return {data:p.action==='sources'?[{title:'Public fixture project',description:'Public fixture description'}]:p.action==='list'?[{id:'fixture-post',alias:'Member 1234',question:'Public approved fixture',answer:'<script>window.bad=true</script>\n    code hint',published:new Date().toISOString()}]:[]}},functions:{invoke:async(name,p)=>{calls.push([name,p.body]);return {data:p.body.action==='status'?{enabled}: {status:'published'}}}}};
-   const module=await import('./ask-talia.js');window.mount=module.mountPublicAI;await mount(db);
-  },mode);
-  await page.getByText('Public approved fixture',{exact:true}).waitFor();await page.getByText('Info & Terms',{exact:true}).click();await page.getByText('Ordinary members have site daily caps. Only the server-owned founder role is exempt from those daily caps; provider free-tier limits, rate/concurrency limits and all safety/moderation rules still apply.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Ask publicly'}).count(),0);assert.equal(await page.evaluate(()=>window.bad),undefined);
-  await page.evaluate(async()=>{window.goodRpc=db.rpc;db.rpc=async()=>({error:{code:'PGRST202'}});await mount(db)});
-  await page.getByText('Ask Talia is not activated yet. Public AI chat setup is incomplete; requests are disabled.',{exact:true}).waitFor();
-  assert.equal(await page.getByRole('button',{name:'Ask publicly'}).count(),0);
-  await page.evaluate(async()=>{db.rpc=goodRpc;signed=true;await mount(db)});
-  assert.equal(await page.getByRole('button',{name:'Ask publicly'}).isEnabled(),false);
-  assert(!(await page.evaluate(()=>calls)).some(c=>c[0]==='ask-talia'&&c[1].action!=='status'));
-  await page.evaluate(async()=>{enabled=true;await mount(db)});
-  await page.getByLabel('Your own non-sensitive public summary',{exact:true}).fill('My own public summary');
-  await page.getByRole('button',{name:'Ask publicly',exact:true}).click();assert(!(await page.evaluate(()=>calls)).some(c=>c[1]?.action==='submit'));
-  await page.getByText('Preview exactly what will be public',{exact:true}).click();await page.getByText('My own public summary',{exact:true}).last().waitFor();
-  await page.getByLabel('I consent to public posting and Groq/free OpenRouter processing. I authored or selected public, non-sensitive content.',{exact:true}).check();
-  await page.getByRole('button',{name:'Ask publicly',exact:true}).click();
-  await page.waitForFunction(()=>calls.some(c=>c[1]?.action==='submit'));
-  const sent=(await page.evaluate(()=>calls)).find(c=>c[1]?.action==='submit')[1];assert.deepEqual(Object.keys(sent).sort(),['action','consent','id','question']);assert.equal(sent.question,'My own public summary');assert.equal(sent.consent,'ask-talia-public-v2');
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Public AI phone overflow');
-  // Choosing public source is deliberate; code/error is manually authored and included in exact preview.
-  await page.evaluate(async()=>{await mount(db)});
-  await page.getByText('Add project or code',{exact:true}).click();await page.locator('select[name=source]').selectOption('1');
-  await page.getByLabel('Optional code or error · authored by you and sanitized for public posting',{exact:true}).fill('for i in range(5):\n    print(i)');
-  await page.getByText('Preview exactly what will be public',{exact:true}).click();
-  assert((await page.getByLabel('Public text preview').textContent()).includes('Public fixture description'));
-  assert((await page.getByLabel('Public text preview').textContent()).includes('    print(i)'));
-  assert.equal(await page.locator('input[name=consent]').count(),0);
-  await page.getByRole('button',{name:'Ask publicly',exact:true}).click();
-  await page.waitForFunction(()=>calls.filter(c=>c[1]?.action==='submit').length===2);
-  const combined=(await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit')[1][1].question;
-  assert(combined.includes('Public fixture description')&&combined.includes('    print(i)'));
-  // Returning view reads consent from server, not a device flag. Revocation restores first-use consent.
-  await page.evaluate(async()=>{await mount(db)});assert.equal(await page.locator('input[name=consent]').count(),0);
-  await page.getByText('AI consent & privacy',{exact:true}).click();await page.getByRole('button',{name:'Revoke AI consent',exact:true}).click();
-  await page.locator('input[name=consent]').waitFor();assert.equal(await page.locator('input[name=consent]').isChecked(),false);
-  const before=(await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit').length;
-  await page.evaluate(async()=>{const old=db.rpc;db.rpc=async(name,p)=>name==='bs_ask_talia_consent'?{error:{code:'unavailable'}}:old(name,p);await mount(db)});
-  await page.getByText('Consent settings unavailable. Requests remain off.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Ask publicly',exact:true}).count(),0);
-  assert.equal((await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit').length,before);
-  await page.evaluate(async()=>{
-   const {publicAIModeration}=await import('./talia.js');
-   const ctx={call:async(name,action,p)=>{calls.push([name,{action,...p}]);return action==='queue'?[{id:'fixture-post',alias:'Member fixture',question:'Reported public question',answer:'Public AI code hint\n    indented text',state:'published',reports:1,report_reasons:['Fixture report only']}]:true}};
-   document.querySelector('main').replaceChildren(await publicAIModeration(ctx));
-  });
-  await page.getByText('Ask Talia public-chat moderation',{exact:true}).click();await page.getByRole('button',{name:'Load review queue',exact:true}).click();
-  assert.equal(await page.getByRole('button',{name:/Approve input|Publish reviewed|Generate reviewed/}).count(),0);
-  await page.getByLabel('Moderation reason · 8–500 characters',{exact:true}).fill('Fixture removal only');
-  await page.getByRole('button',{name:'Remove public post',exact:true}).click();
-  await page.waitForFunction(()=>calls.some(c=>c[0]==='ask_talia_manage_v2'&&c[1]?.action==='remove'));
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Moderator phone overflow');
-  // Existing task UI never copies task text or identifiers into the public destination.
-  await page.evaluate(async()=>{
-   const {directory}=await import('./collaboration.js');const ctx={state:{adult:true,member:{id:'fixture'},spaces:[{name:'Code Space',slug:'code'}],features:{chat:false,talia:false}},rpc:async()=> '1',render:async()=>{},report:()=>{},call:async(name,action)=>name==='project_plan'?{can_manage:false,phases:[{number:1,name:'Phase 1',position:1}],polls:[]}:action==='directory'?{projects:[{id:'private-project',name:'Fixture team',phase:'Planning',status:'Joined',department:'Code Space',owner:false}],me:'fixture',admin:false,eligible:false,preferences:{}}:{team:[{member:'fixture',name:'Fixture member',status:'Joined'}],work:[{id:'task',kind:'Task',title:'PRIVATE TASK FIXTURE',body:'PRIVATE PROJECT DESCRIPTION',state:'To do',plan_phase:1}],repo:null}};
-   document.querySelector('main').replaceChildren(await directory(ctx,'private-project'));
-  });
-  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Ask AI for help',exact:true}).click();await page.waitForURL('**/ask-talia.html#summary');assert(!page.url().includes('private-project'));
-  assert.deepEqual(errors,[]);await page.close();
+ for(const width of [360,390,1440])for(const mode of ['dark','light']){
+  const page=await browser.newPage({viewport:{width,height:844},hasTouch:width<861,reducedMotion:'reduce'});page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(mode=>localStorage.setItem('bs-display',JSON.stringify({theme:mode,motion:true})),mode);
+  await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.includes('supabase-js'))return r.fulfill({contentType:'text/javascript',body:'('+mock.toString()+')()'});if(u.hostname!=='localhost')return r.fulfill({body:''});if(u.pathname==='/supabase-config.js')return r.fulfill({contentType:'text/javascript',body:"window.blankSpaceSupabase={url:'https://fixture.invalid',publishableKey:'TEST_ONLY'}"});if(u.pathname==='/dashboard.html')return r.fulfill({body:'<a href="ask-talia.html">Ask Talia</a>'});const f=path.resolve('.'+u.pathname);return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
+  await page.goto('http://localhost/ask-talia.html');await page.locator('#summary').waitFor();
+  await page.evaluate(async()=>{const {mountPublicAI}=await import('./ask-talia.js?v=compact1');window.redraw=()=>mountPublicAI(supabase.createClient())});
+  const settings=page.getByLabel('Chat settings',{exact:true}),input=page.getByLabel('Your own non-sensitive public summary',{exact:true}),send=page.getByRole('button',{name:'Ask publicly',exact:true});
+  assert(await page.getByText('Public chat — everyone can read',{exact:true}).isVisible());assert.equal(await page.locator('#ask-info').evaluate(n=>n.open),false);assert.equal(await page.locator('#ask-status').isVisible(),false);assert.equal(await page.getByText('My submissions · delete at any stage',{exact:true}).isVisible(),false);assert.equal(await page.locator('#consent').isVisible(),false);assert.equal(await page.locator('input[type=checkbox]').count(),0);assert((await input.boundingBox()).height<=60);assert((await page.locator('.ask-composer').boundingBox()).height<=70);assert((await page.locator('#ask-compose').boundingBox()).height<=100,'Composer panel must stay compact');assert((await send.boundingBox()).height>=44);assert.equal(await input.getAttribute('placeholder'),'Ask Talia');
+  assert.equal(await page.locator('.ask-ai-text strong').textContent(),'loop bounds');assert.equal(await page.locator('.ask-ai-text code').textContent(),'range');assert((await page.locator('.ask-ai-text pre').textContent()).includes('    print("café")'));assert.equal(await page.evaluate(()=>window.bad),undefined);assert.equal(await page.locator('.ask-ai-text script').count(),0);
+  fs.mkdirSync('/workspace/talia-compact-review',{recursive:true});if(mode==='dark')await page.screenshot({path:'/workspace/talia-compact-review/ready-'+width+'.png'});
+  await input.fill('A public fixture question');await send.click();const consent=page.getByRole('dialog',{name:'Ask publicly with Talia AI?',exact:true});await consent.waitFor();await page.evaluate(()=>document.querySelector('.ask-composer').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));assert.equal(await page.locator('dialog[open]').count(),1);assert(!(await page.evaluate(()=>calls)).some(c=>c[1]?.action==='submit'));await consent.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(await input.inputValue(),'A public fixture question');
+  await page.waitForFunction(()=>!document.querySelector('.ask-send').disabled);await send.focus();await page.keyboard.press('Enter');await consent.waitFor();await consent.getByRole('button',{name:'Agree and send publicly',exact:true}).click();await page.waitForFunction(()=>calls.filter(c=>c[1]?.action==='submit').length===1);await page.waitForFunction(()=>document.querySelector('#summary').value==='');
+  let calls=await page.evaluate(()=>calls);assert.equal(calls.filter(c=>c[0]==='bs_ask_talia_consent'&&c[1].action==='accept').length,1);assert.deepEqual(Object.keys(calls.find(c=>c[1]?.action==='submit')[1]).sort(),['action','consent','id','question']);
+  await input.fill('Second public fixture question');await send.click();await page.waitForFunction(()=>calls.filter(c=>c[1]?.action==='submit').length===2);await page.waitForFunction(()=>document.querySelector('#summary').value==='');assert.equal(await page.locator('dialog[open]').count(),0);assert.equal((await page.evaluate(()=>calls)).filter(c=>c[0]==='bs_ask_talia_consent'&&c[1].action==='accept').length,1);
+  await page.getByLabel('Add public project or code context',{exact:true}).click();const context=page.getByRole('dialog',{name:'Public project or code context',exact:true});await context.waitFor();await context.locator('select[name=source]').selectOption('1');await context.getByLabel('Optional code or error · authored by you and sanitized for public posting',{exact:true}).fill('for i in range(5):\n    print(i)');await context.getByRole('button',{name:'Use this context',exact:true}).click();await input.fill('Explain this public snippet');await send.click();const preview=page.getByRole('dialog',{name:'Preview before public posting',exact:true});await preview.waitFor();assert((await preview.locator('pre').textContent()).includes('Public catalogue summary only'));assert((await preview.locator('pre').textContent()).includes('    print(i)'));await preview.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal((await page.evaluate(()=>calls)).filter(c=>c[1]?.action==='submit').length,2);await send.click();await preview.getByRole('button',{name:'Send publicly',exact:true}).click();await page.waitForFunction(()=>calls.filter(c=>c[1]?.action==='submit').length===3);await page.waitForFunction(()=>document.querySelector('#summary').value==='');
+  await page.getByLabel('Message actions for answer fixture-post',{exact:true}).click();await page.locator('.ask-reply .ask-message-actions[open]').getByLabel('Report reason · 8–500 characters',{exact:true}).fill('Public fixture report');await page.locator('.ask-reply .ask-message-actions[open]').getByRole('button',{name:'Send report',exact:true}).click();assert((await page.evaluate(()=>calls)).some(c=>c[1]?.action==='report'&&c[1].p.id==='fixture-post'));
+  await settings.click();await page.getByText('My submissions · delete at any stage',{exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Delete my submission',exact:true}).click();await page.waitForFunction(()=>calls.some(c=>c[1]?.action==='delete'));
+  if(!await page.locator('#ask-info').evaluate(n=>n.open))await settings.click();await page.getByText('AI consent & privacy',{exact:true}).click();await page.getByRole('button',{name:'Revoke AI consent',exact:true}).click();await page.waitForFunction(()=>accepted===false);
+  await page.evaluate(async()=>{policy='material-change';await redraw()});await page.getByText('Consent settings unavailable. Requests remain off.',{exact:true}).waitFor();assert.equal(await send.count(),0);
+  await page.evaluate(async()=>{policy='ask-talia-public-v2';enabled=false;await redraw()});assert.equal(await input.isDisabled(),true);assert.equal(await send.isDisabled(),true);await page.locator('#ask-status').filter({hasText:'Setup needed'}).waitFor();
+  await page.evaluate(async()=>{enabled=true;denied=true;await redraw()});assert.equal(await input.count(),0);await page.getByText(/Requests are limited to the eligible verified adult founder/).waitFor();
+  await page.evaluate(async()=>{denied=false;signed=false;await redraw()});assert.equal(await send.count(),0);assert.equal(await page.getByText('My submissions · delete at any stage',{exact:true}).count(),0);assert(await page.locator('.ask-reply').isVisible());
+  await page.evaluate(async()=>{signed=true;accepted=true;failSubmit=true;await redraw()});if(await page.locator('#ask-info').evaluate(n=>n.open))await settings.click();await input.fill('Preserve this on failure');await send.click();await page.getByText('Automatic screening is unavailable. Nothing was published. Try later.',{exact:true}).waitFor();assert.equal(await input.inputValue(),'Preserve this on failure');
+  if(width<861){await page.evaluate(()=>{const v=new EventTarget();Object.assign(v,{height:460,width:innerWidth,offsetTop:0,offsetLeft:0});Object.defineProperty(window,'visualViewport',{configurable:true,value:v});dispatchEvent(new Event('resize'))});const a=await send.boundingBox(),b=await page.locator('#mobile-destinations').boundingBox();assert(a.y+a.height<=b.y,'AI send hidden by navigation/keyboard');assert(b.y+b.height<=461)}
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);await page.close();
  }
- console.log('Ask Talia UI fixtures passed at 360/1280px in light/dark: guest approved-only feed, inert output, disabled/missing backend, automatic public consent/preview, deliberate public source and authored snippets, exceptional removal only, and task navigation without copied private data.');
+ console.log('Compact Talia actual-page fixtures passed 360/390/1440 light/dark: clean ready view, one-time consent/cancel/persistence/revoke/version change, context preview, exact payload, report/delete menus, safe bold/code/inert HTML, disabled/denied/guest/failure states, retained draft and keyboard/nav clearance. No provider calls or public test posts.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

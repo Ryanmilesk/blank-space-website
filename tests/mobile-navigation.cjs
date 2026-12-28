@@ -15,7 +15,7 @@ const routes=[['dashboard.html#home','Home'],['dashboard.html#community_hub','Co
    if(route.startsWith('dashboard'))await page.locator('main>.scene-loader').waitFor({state:'detached'});
    assert.equal(await page.getByText('Page unavailable.',{exact:true}).count(),0,route+' failed to render');
    if(route.startsWith('community'))await page.locator('.community.ready').waitFor();
-   if(route.startsWith('ask-talia'))await page.getByText(/Setup needed/).waitFor();
+   if(route.startsWith('ask-talia'))await page.locator('#ask-status').filter({hasText:'Setup needed'}).waitFor();
    assert.equal(await page.locator('.mobile-destinations').count(),1);assert.deepEqual(await bar.locator('a').allTextContents(),['Home','Community','My Projects','blank.play','More']);assert.equal(await bar.locator('[aria-current]').textContent(),active,route);
    await page.mouse.move(0,0);
    const metrics=await bar.evaluate(n=>({height:n.getBoundingClientRect().height,width:n.getBoundingClientRect().width,items:[...n.children].map(a=>{const s=getComputedStyle(a),svg=a.querySelector('svg').getBoundingClientRect();return {height:a.getBoundingClientRect().height,width:a.getBoundingClientRect().width,border:s.borderTopWidth,padding:s.padding,font:s.fontSize,svg:[svg.width,svg.height],before:getComputedStyle(a,'::before').content}})}));

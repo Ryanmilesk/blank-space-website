@@ -172,3 +172,31 @@ path, founder/dedup checks and a visual-viewport-only keyboard simulation. Exist
 communication-nav, visual-polish (360/1440 dark/light), ask-profile UI and movable
 shortcut tests passed. Syntax/diff checks passed. Fixture screenshots inspected.
 No real-phone keyboards, live calls or provider requests tested; no test posts.
+
+Verified navigation release cfb74e5860bf9ebb626782b2f986efb8896bdbf3: Pages built exact commit; eight runtime files and normal dashboard/Community/Profile/Ask Talia entry URLs matched the tested checkpoint.
+
+## Compact Ask Talia chat UI (separate, no backend changes)
+Compact Back/Talia AI/Public notice/header settings menu, chronological readable
+question/AI bubbles, pinned rounded +/textarea/send composer above the shared bar.
+Reports are inside per-message action menus. My submissions/delete, full Info &
+Terms, consent/revoke and readiness controls are in header settings; ready status
+is quiet, actionable errors remain inline. Native first-use consent sheet uses
+the same server account/policy record and only accepts after an affirmative click.
+Optional public project/authored snippet context is explicitly chosen in a sheet
+and fully previewed before sending; no private tasks/files/DM/history retrieval.
+One busy guard/unchanged nonce path prevents overlapping submissions; errors keep
+the draft. Safe DOM-only bold/inline/fenced code rendering preserves indentation
+and treats HTML as text. No microphone/voice placeholders or libraries added.
+Specific grid/form rules prevent inherited layout styles from enlarging the
+composer, including when quiet status is hidden.
+Passed actual-page ask-talia-ui.cjs 360/390/1440 light/dark: compact measured ready
+view, consent cancel/persistence/revoke/version mismatch, public context preview,
+exact payload, report/delete rights, inert HTML and code, disabled/founder-denied/
+guest states, failures retaining drafts and simulated visual-keyboard clearance.
+Ask/profile regression fixtures passed all three widths dark/light/high contrast;
+shared mobile navigation route fixtures and existing automatic Edge/readiness
+fixtures passed. Syntax/diff checks passed. Fixture phone/desktop screenshots
+inspected in /workspace/talia-compact-review. No actual provider requests, real
+member messages, public test posts, backend/DB/auth/permission/provider/secrets or
+AI eligibility/limits changes. Real-device keyboard/live provider behavior not
+tested; existing live Ready configuration is not altered.
