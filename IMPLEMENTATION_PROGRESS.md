@@ -711,3 +711,26 @@ Deployment: scoped static/Edge may ship disabled; migration/activation separatel
 held. Real classifier accuracy/adversarial evaluation, physical phones and live
 authenticated behavior unverified. Production-model/strict-schema docs verified;
 actual safety readiness is not inferred from model availability.
+
+Release verified: e70fa30341d832b6f203cbfc2dc9d45115d83ea4, GitHub Pages build
+built. Live ask-talia.html/js, talia.js, management.js, dashboard.html/js and
+guidelines.html byte-match local tested tree 828a73329cfce73cc9ef89e698f0705b774b432c.
+Supabase ask-talia Edge v8 readback matches all three tested source files;
+verify_jwt=true, unauthenticated endpoint HTTP401. AI remains disabled: no v2
+production migration, secret changes, provider calls or enable flags performed.
+Local PostgreSQL fixture server stopped. Remaining: separate SQL/activation
+approval, real classifier safety evaluation and physical-device validation.
+
+## Home + shell facelift · verified for release
+Changed dashboard HTML/CSS/JS, new dashboard-visual.js (original SVG only), and
+projectHome presentation using existing authorized open RPC. No database/backend,
+AI, public landing, PWA or deployment configuration changes. Existing uploaded
+Space icons, all Spaces/actions, conditional navigation and mobile bottom bar
+preserved. No counts fabricated. Static disabled Ask Talia card matches release.
+Checks: node tests/visual-polish.cjs at 360/390/1440 across light/dark/contrast,
+custom orchid, lite/reduced-motion; keyboard focus/Enter, sidebar Escape, joined
+Board, pending invitation, My Projects/Chat/unread and Space links; task progress
+from fixtures and denied-read fallback. Final narrowed recapture/check after
+spacing/art fallback. Screenshots /workspace/facelift-review/before/after-*.png.
+Syntax checks and git diff --check passed. No real-member sessions or physical
+phone tests. Deployment result to be recorded after live-file verification.

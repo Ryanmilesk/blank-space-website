@@ -21,15 +21,20 @@ export async function projectHome({call,state}) {
  const current=data.projects.filter(r=>['Joined','Invited','Applied'].includes(r.status)&&!['Archived','Declined'].includes(r.phase));
  if(!current.length)return null;
  const panel=card(line(h('Your projects'),link('Find a team','#workspaces')),
-  ...current.slice(0,4).map(r=>{
+  ...await Promise.all(current.slice(0,4).map(async r=>{
    const joined=r.status==='Joined'&&r.phase!=='Review';
    const status=r.status==='Invited'?'Pending invitation':r.status==='Applied'?'Application pending':r.job||'Joined';
    const title=el('h3',r.name),meta=cluster(spaceLabel(state.spaces.find(d=>d.name===r.department)||{name:r.department}),pill(r.phase));
    const open=link(joined?'Open Board':r.status==='Invited'?'Review invitation':r.status==='Applied'?'View application':'View proposal',
     '#workspaces/'+r.id+(joined?'/board':''),joined?'btn primary':'btn');
-   const row=line(stack(label(status),title,meta),cluster(r.pending&&pill(r.pending+' open tasks'),open));
+   const summary=stack(label(status),title,meta);
+   if(joined){try{const room=await call('collab','open',{project:r.id});
+    if(!Array.isArray(room.work))throw Error();const tasks=room.work.filter(w=>w.kind==='Task'),done=tasks.filter(w=>w.state==='Done').length;
+    summary.append(txt(tasks.length?done+' / '+tasks.length+' tasks complete':'No tasks yet'));if(tasks.length)summary.append(progress(done,tasks.length,r.name+' task progress'));
+   }catch{summary.append(txt('Task progress unavailable. Open your Board to retry.'))}}
+   const row=line(summary,cluster(r.pending&&pill(r.pending+' open tasks'),open));
    row.classList.add('project-row');row.dataset.status=r.status;return row;
-  }));
+  })));
  panel.classList.add('polish-card','project-summary');return panel;
 }
 

@@ -1,3 +1,4 @@
+import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=facelift1';
 import {markSpace,spaceLabel} from './space-style.js';
 import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=dm1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
@@ -300,7 +301,8 @@ function navigation() {
   const alerts = link('', '#alerts', 'btn' + (unread ? ' unread' : ''));
   alerts.append(icon('alerts'));
   alerts.setAttribute('aria-label', unread + ' unread notifications');
-  $('#quick').replaceChildren(balance, alerts);
+  const quickProfile=identity.cloneNode(true);quickProfile.classList.add('quick-profile');quickProfile.setAttribute('aria-label','Open your profile');quickProfile.title='Your profile';
+  $('#quick').replaceChildren(balance, alerts,quickProfile);
   menu.hidden = false;
   search.querySelector('button').disabled = false;
 }
@@ -371,9 +373,10 @@ function rankPanel() {
   return panel;
 }
 async function home() {
-  const result = stack(state.preferences.goal && txt('Your goal · ' + state.preferences.goal));
+  const result = stack(welcomeHero(state));
+  if(state.preferences.goal){const goal=txt('Your goal · '+state.preferences.goal);goal.classList.add('home-goal');result.append(goal)}
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=ask-public1')).projectHome(context()); if(projects)result.prepend(projects); }
+    try { const projects=await (await import('./collaboration.js?v=facelift1')).projectHome(context()); if(projects)result.append(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -432,11 +435,12 @@ async function home() {
   const upcoming = events
     .filter((e) => new Date(e.starts_at) > new Date())
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
-  result.append(grid(
-    card(label('Your Spaces'),h(state.member.primary_space),cluster(...state.member.spaces.map(spaceLink)),jump('community_hub')),
+  result.append(homeSpaces(state,slug=>custom('department-'+slug)));
+  const extras=grid(aiCard(),
     state.features.voice_rooms&&card(h('Talk together'),txt('Browse rooms using the speaker menu beside your profile.'),jump('community_hub')),
     news[0]&&card(label('Latest announcement'),h(news[0].title),txt(news[0].body.slice(0,140)),jump('announcement')),
-    upcoming&&card(label('Next event'),h(upcoming.title),txt(when(upcoming.starts_at)),jump('event'))));
+    upcoming&&card(label('Next event'),h(upcoming.title),txt(when(upcoming.starts_at)),jump('event')));
+  extras.classList.add('home-extras');result.append(extras);
   if(available('activity_feed')){
     const updates=await rpc('activity_feed',{topic_filter:state.member.primary_space,before_time:null,before_id:null}).catch(()=>[]);
     result.append(card(h('Happening now'),...updates.slice(0,3).map(r=>stack(label(r.topic),txt(r.title||r.body.slice(0,100)))),
@@ -468,8 +472,9 @@ function departments() {
       open.onclick = () => chooseSubject(d.name);
       const banner=state.features.workspaces && custom('department-banner-'+d.slug,512);
       if(banner){banner.className='dept-banner';banner.alt=''}
+      const departmentIcon=custom('department-'+d.slug);
       const panel = card(
-        banner,custom('department-' + d.slug),
+        banner,departmentIcon,
         label(state.member.spaces.includes(d.name) ? 'Joined' : 'Department'),
         markSpace(h(d.name),d),
         txt(d.intro),
@@ -480,6 +485,7 @@ function departments() {
         ),
         profile(),
       );
+      spaceSurface(panel,d);if(!departmentIcon)panel.prepend(vector(d.slug));
       panel.classList.add('polish-card','space-card');
       return panel;
     }),
@@ -1543,8 +1549,8 @@ const views = {
   messages:()=>import('./messages.js?v=inbox-ui1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=ask-public1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=ask-public1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=facelift1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=facelift1')).feed(context()),
   home,
   explore,
   departments,

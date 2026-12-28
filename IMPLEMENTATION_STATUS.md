@@ -14,3 +14,17 @@ safe/denied/uncertain/malformed/failure paths; Chromium 360/1280 light/dark chec
 Actual provider classifier accuracy, real devices and live authenticated requests
 remain unverified. Separate approval for SQL, synthetic safety evaluation and
 provider readiness precedes any enable flags. See DEPLOYMENT_GUIDE.md.
+
+Published/verified: e70fa303, Pages built and all seven changed runtime files
+byte-matched; Edge v8 source matched with JWT on, unauthenticated HTTP401.
+New migration remains unapplied and AI disabled. No live provider/account test.
+
+## Signed-in Home and dashboard shell facelift
+Noticeable navy/blue hero with original lightweight cube/orbits; compact rail,
+profile shortcut, tinted geometric Space cards and distinct joined/invited project
+cards. Progress reads existing authorized workspace tasks (never invented); failed
+reads show unavailable. Uploaded Space art wins over SVG fallback. Ask Talia card
+accurately states this disabled release. No backend/DB/AI/deploy-config changes.
+Fixture browser checks: 360/390/1440 light/dark/contrast/lite/reduced/custom themes,
+keyboard/community navigation, Board/invitation/Chat/unread links, real task-state
+rendering and permission-error fallback. Before/after captures retained locally.
