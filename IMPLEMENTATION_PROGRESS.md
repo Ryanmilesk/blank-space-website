@@ -734,3 +734,17 @@ from fixtures and denied-read fallback. Final narrowed recapture/check after
 spacing/art fallback. Screenshots /workspace/facelift-review/before/after-*.png.
 Syntax checks and git diff --check passed. No real-member sessions or physical
 phone tests. Deployment result to be recorded after live-file verification.
+
+## Brighter Home + shared shell · scoped visual revision
+Based on main d8bdf9b; founder-only pilot migration preserved, never reapplied.
+Changed CSS, original hero SVG gradient, cache versions, and pilot card wording
+only; existing real content/actions and authorized project progress are unchanged.
+Before/after fixture captures: /workspace/vivid-review. Contrast checks include
+worst gradient highlights; amber/custom-theme tint adjusted to retain >=4.5:1.
+High contrast removes decorative gradients; low-perf/reduced motion keeps effects
+static and omits depth shadows. No dependencies, image batches or backend calls.
+Passed node tests/visual-polish.cjs: 360/390/1440, dark/light/high contrast,
+custom orchid, lightweight/reduced motion, keyboard Enter/focus, sidebar Escape,
+Board/invitation/Chat/unread/Space links, overflow, and gradient text contrast.
+Syntax and git diff --check passed. Physical-device/member-session behavior was
+not tested; all visual data came from fixtures. Release verification follows.

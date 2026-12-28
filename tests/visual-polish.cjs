@@ -23,13 +23,16 @@ const state={member,adult:true,role:null,features:{workspaces:true,project:true,
    await page.getByRole('heading',{name:'Your projects',exact:true}).waitFor();
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Home overflow');
    await page.evaluate(()=>Promise.all(document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
-   if(variant==='dark')await page.screenshot({path:'/workspace/facelift-review/'+(before?'before':'after')+'-home-'+width+'.png',fullPage:true});
+   if(variant==='dark')await page.screenshot({path:'/workspace/vivid-review/'+(before?'before':'after')+'-home-'+width+'.png',fullPage:true});
    if(!before){
     assert.equal(await page.locator('.home-hero').count(),1);
     await page.getByRole('heading',{name:'Make something out of nothing.',exact:true}).waitFor();
     assert.equal(await page.locator('.home-space-card').count(),3);
-    assert.equal(await page.getByText('PUBLIC AI ASSISTANT · NOT ACTIVATED',{exact:true}).count(),1);
+    assert.equal(await page.getByText('PUBLIC AI · FOUNDER-ONLY PILOT',{exact:true}).count(),1);
     assert.equal(await page.locator('.home-ai a').getAttribute('href'),'ask-talia.html');
+    if(variant!=='contrast')assert((await page.locator('.home-hero').evaluate(n=>getComputedStyle(n).backgroundImage)).includes('radial-gradient'));
+    else assert.equal(await page.locator('.home-hero').evaluate(n=>getComputedStyle(n).backgroundImage),'none');
+    assert.equal(await page.locator('.home-orbit linearGradient stop').count(),3);
     assert.equal(await page.locator('.home-hero a').first().getAttribute('href'),'community.html#code');
     await page.getByRole('link',{name:'Open your community',exact:true}).focus();await page.keyboard.press('Enter');await page.waitForURL('**/community.html#code');
     await page.goto('http://localhost/dashboard.html#home');await page.getByRole('heading',{name:'Your projects',exact:true}).waitFor();
@@ -39,7 +42,7 @@ const state={member,adult:true,role:null,features:{workspaces:true,project:true,
     assert.equal(await invited.getByRole('link',{name:'Open Board',exact:true}).count(),0);
     assert.equal(await joined.getByText('1 / 2 tasks complete',{exact:true}).count(),1);
     assert.equal(await invited.locator('progress').count(),0);
-    if(width===360&&variant==='dark'){await page.evaluate(async()=>{const {welcomeHero,homeSpaces}=await import('./dashboard-visual.js?v=facelift1');const base={features:{chat:false,workspaces:true,project:false},member:{primary_space:'Code',spaces:['Code']},spaces:[{name:'Code',slug:'code'}]};if(welcomeHero(base).querySelector('a[href="#workspaces"]'))throw Error('Disabled workspace advertised');const uploaded=document.createElement('img');if(homeSpaces(base,()=>uploaded).querySelector('img')!==uploaded)throw Error('Uploaded Space artwork replaced');const {projectHome}=await import('./collaboration.js?v=facelift1');const box=await projectHome({state:{spaces:[]},call:async(name,action)=>action==='directory'?{projects:[{id:'denied',name:'Fixture unavailable',status:'Joined',phase:'Development',department:'Code Space'}]}:Promise.reject(Error('Fixture access revoked'))});if(!box.textContent.includes('Task progress unavailable'))throw Error('Missing honest progress fallback')})}
+    if(width===360&&variant==='dark'){await page.evaluate(async()=>{const {welcomeHero,homeSpaces}=await import('./dashboard-visual.js?v=vivid2');const base={features:{chat:false,workspaces:true,project:false},member:{primary_space:'Code',spaces:['Code']},spaces:[{name:'Code',slug:'code'}]};if(welcomeHero(base).querySelector('a[href="#workspaces"]'))throw Error('Disabled workspace advertised');const uploaded=document.createElement('img');if(homeSpaces(base,()=>uploaded).querySelector('img')!==uploaded)throw Error('Uploaded Space artwork replaced');const {projectHome}=await import('./collaboration.js?v=facelift1');const box=await projectHome({state:{spaces:[]},call:async(name,action)=>action==='directory'?{projects:[{id:'denied',name:'Fixture unavailable',status:'Joined',phase:'Development',department:'Code Space'}]}:Promise.reject(Error('Fixture access revoked'))});if(!box.textContent.includes('Task progress unavailable'))throw Error('Missing honest progress fallback')})}
     assert(!(await page.evaluate(()=>fixtureCalls)).some(([name,args])=>name==='bs_collab'&&args.action==='open'&&args.p?.project==='invited'));
     if(width<861){await page.getByRole('button',{name:'Navigation',exact:true}).click();await page.locator('#rail.open').waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('#rail.open').count(),0);assert(await page.locator('#mobile-destinations').isVisible())}
     else assert(await page.locator('#quick .quick-profile').isVisible());
@@ -62,13 +65,17 @@ const state={member,adult:true,role:null,features:{workspaces:true,project:true,
    await page.goto('http://localhost/dashboard.html#departments');await page.getByRole('heading',{name:'Code Space',exact:true}).waitFor();
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Space cards overflow');
    await page.evaluate(()=>Promise.all(document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
-   if(variant==='dark')await page.screenshot({path:'/workspace/facelift-review/'+(before?'before':'after')+'-spaces-'+width+'.png',fullPage:true});
+   if(variant==='dark')await page.screenshot({path:'/workspace/vivid-review/'+(before?'before':'after')+'-spaces-'+width+'.png',fullPage:true});
    if(!before){
     const code=page.locator('.space-card').filter({has:page.getByRole('heading',{name:'Code Space',exact:true})});
     const accents=await page.locator('.space-card h2').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n,'::before').backgroundColor));
-    if(variant!=='contrast')assert.deepEqual(accents,['rgb(118, 174, 255)','rgb(192, 160, 255)','rgb(255, 181, 101)','rgb(132, 225, 189)','rgb(131, 218, 233)']);
+    if(variant!=='contrast')assert.deepEqual(accents,['rgb(101, 200, 255)','rgb(224, 162, 255)','rgb(255, 192, 101)','rgb(132, 225, 189)','rgb(131, 218, 233)']);
     if(variant!=='contrast')assert.equal(new Set(await page.locator('.space-card').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundImage))).size,5,'Distinct configured Space gradients');
 
+    assert(await page.evaluate(()=>{
+     const ctx=document.createElement('canvas').getContext('2d'),rgb=s=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=s;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3)},lum=rgb=>rgb.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+     return [...document.querySelectorAll('.space-surface')].every(n=>{const style=getComputedStyle(n),mix=document.documentElement.classList.contains('contrast')?0:document.documentElement.dataset.mode==='light'?.28:.62,base=rgb(style.getPropertyValue('--panel')),color=rgb(style.getPropertyValue('--space-color')),bg=lum(base.map((v,i)=>v*(1-mix)+color[i]*mix));return [...n.querySelectorAll('h2,p,.label')].every(t=>{const fg=lum(rgb(getComputedStyle(t).color)),ratio=(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);if(ratio<4.5)throw Error(JSON.stringify({text:t.textContent,ratio,mode:document.documentElement.dataset.mode,fg:getComputedStyle(t).color,color:style.getPropertyValue('--space-color'),panel:style.getPropertyValue('--panel')}));return true})});
+    }),'Space text contrast against brightest gradient highlight');
     assert.equal(await code.getByRole('link',{name:'Discussion',exact:true}).getAttribute('href'),'community.html#code');
     await code.getByRole('link',{name:'Discussion',exact:true}).click();await page.waitForURL('**/community.html#code');
     if(['lite','reduce'].includes(variant)){await page.goBack();if(variant==='lite')assert(await page.evaluate(()=>document.documentElement.classList.contains('lite')));assert.equal(await page.locator('.polish-card').first().evaluate(n=>getComputedStyle(n).boxShadow),'none')}

@@ -11,6 +11,8 @@ export function spaceSurface(node,space){markSpace(node,space);node.classList.re
 export function welcomeHero(state){
  const art=el('div','','home-orbit');art.setAttribute('aria-hidden','true');
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 260 220');
+ const defs=document.createElementNS(ns,'defs'),gradient=document.createElementNS(ns,'linearGradient');gradient.id='home-cube-color';gradient.setAttribute('x2','1');gradient.setAttribute('y2','1');
+ for(const [offset,color] of [['0%','#3fe8ff'],['50%','#6885ff'],['100%','#df7dff']]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);gradient.append(stop)}defs.append(gradient);svg.append(defs);
  for(const d of ['M130 38 199 78v80l-69 40-69-40V78Zm0 0v80m-69-40 69 40 69-40m-69 40v80','M130 22 220 74v100l-90 52-90-52V74Z']){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p)}
  for(const angle of [-28,38]){const e=document.createElementNS(ns,'ellipse');for(const [k,v] of Object.entries({cx:130,cy:118,rx:119,ry:48,transform:`rotate(${angle} 130 118)`}))e.setAttribute(k,v);svg.append(e)}art.append(svg);
  const go=state.features.chat?link('Open your community','community.html#'+(state.spaces.find(s=>s.name===state.member.primary_space)?.slug||'general'),'btn primary'):link('Explore your Spaces','#departments','btn primary');
@@ -29,5 +31,5 @@ export function homeSpaces(state,artwork=()=>null){
 }
 export function aiCard(){
  const orb=el('span','','ai-orb');orb.setAttribute('aria-hidden','true');
- const panel=card(orb,label('PUBLIC AI ASSISTANT · NOT ACTIVATED'),h('A little spark for your next idea.'),txt('Ask Talia is currently disabled. Read about public AI help and how it will work.'),link('Explore Ask Talia','ask-talia.html','btn'));panel.classList.add('home-ai');return panel;
+ const panel=card(orb,label('PUBLIC AI · FOUNDER-ONLY PILOT'),h('A little spark for your next idea.'),txt('Ask Talia is in a founder-only pilot. Open its page for current availability; requests remain restricted.'),link('Explore Ask Talia','ask-talia.html','btn'));panel.classList.add('home-ai');return panel;
 }

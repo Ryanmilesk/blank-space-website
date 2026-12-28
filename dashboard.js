@@ -1,4 +1,4 @@
-import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=facelift1';
+import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=vivid2';
 import {markSpace,spaceLabel} from './space-style.js';
 import {primary,groups,sectionOf,mobile,navLink} from './navigation.js?v=dm1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';

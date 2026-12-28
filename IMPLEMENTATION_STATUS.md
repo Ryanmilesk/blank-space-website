@@ -28,3 +28,10 @@ accurately states this disabled release. No backend/DB/AI/deploy-config changes.
 Fixture browser checks: 360/390/1440 light/dark/contrast/lite/reduced/custom themes,
 keyboard/community navigation, Board/invitation/Chat/unread links, real task-state
 rendering and permission-error fallback. Before/after captures retained locally.
+
+## Brighter dashboard visual pass
+Synced d8bdf9b and preserved the recorded applied founder-only AI pilot unchanged.
+Static CSS/SVG adds blue/cyan/violet hero art, saturated Space surfaces, geometric
+project accents, vivid progress/nav/focus, and violet/cyan Ask Talia presentation.
+Home accurately labels the founder-only pilot and defers availability to its page.
+No migration, backend/auth/AI flags or deployment configuration changes.
