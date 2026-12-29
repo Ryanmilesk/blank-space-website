@@ -253,8 +253,10 @@ async function showPicture(container,path){
 function message(post,member) {
   const row=el('article','');
   row.className='message';
+  row.dataset.own=String(post.author===self);
   row.dataset.id=post.id;
   const content=el('div','');
+  content.className='message-bubble';
   const author=el('strong',member?.display_name || (member?'@'+member.username:'Community member'));
   if(member){
     author.title='@'+member.username;
@@ -571,6 +573,9 @@ async function start() {
     const text = Object.hasOwn(chats, key);
     const node = button((text ? '#  ' : '') + label, () => openBoard(key));
     node.dataset.key = key;
+    node.setAttribute('aria-label',(text ? '#  ' : '') + label);
+    const mark=el('span',icons[key]|| (text?'#':'◇'));mark.className='channel-mark';mark.setAttribute('aria-hidden','true');
+    const name=el('span',label);name.className='channel-name';node.replaceChildren(mark,name);
     categories[text ? 'text' : 'boards'].append(node);
     if (text) {
       const space = button(icons[key] || label.slice(0, 2).toUpperCase(), () =>

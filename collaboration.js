@@ -1,3 +1,4 @@
+import {vector} from './dashboard-visual.js?v=vivid2';
 import {spaceLabel} from './space-style.js';
 import {roadmap,decisionPolls} from './project-plan.js';
 import {sharedCode} from './shared-code.js';
@@ -33,7 +34,11 @@ export async function projectHome({call,state}) {
     summary.append(txt(tasks.length?done+' / '+tasks.length+' tasks complete':'No tasks yet'));if(tasks.length)summary.append(progress(done,tasks.length,r.name+' task progress'));
    }catch{summary.append(txt('Task progress unavailable. Open your Board to retry.'))}}
    const row=line(summary,cluster(r.pending&&pill(r.pending+' open tasks'),open));
-   row.classList.add('project-row');row.dataset.status=r.status;return row;
+   const space=state.spaces.find(d=>d.name===r.department);
+   const cover=el('div','','project-visual');cover.setAttribute('aria-hidden','true');cover.append(vector(space?.slug));row.prepend(cover);
+   row.classList.add('project-row');row.dataset.status=r.status;row.dataset.space=space?.slug||'creative';
+   if(/^#[0-9a-f]{6}$/i.test(space?.accent||''))row.style.setProperty('--space-configured',space.accent);
+   return row;
   })));
  panel.classList.add('polish-card','project-summary');return panel;
 }

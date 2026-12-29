@@ -338,3 +338,20 @@ PGlite install or reconstruction of missing historical fixtures attempted.
 See READINESS_RESULTS.md and LAUNCH_CHECKLIST.md for commands, exact coverage,
 entry points, deployment/rollback, free limits and remaining owner checks. No
 redesign, widened AI access, private transcript inspection or new paid services.
+
+## Home / Community / Profile content polish · 2026-12-29
+Visual-only scoped layer (`visual-trio.css`): original geometric project covers,
+existing task progress and joined/invitation actions; accent channel icons, compact
+member strip and calm own/other General bubbles; cinematic profile framing and
+separate actual rank/title/badge chips. Existing art sources, ice-frame color,
+cosmetic decorations/effects, editing/unsaved guard and privacy actions preserved.
+No backend, roles, AI, database, navigation or service configuration changes.
+
+Fixture checks: `visual-trio.cjs` (before/after actual entry pages at 360/390/1440,
+dark/light/contrast/lite, keyboard/touch, bubble/badge contrast, no overflow);
+`visual-polish.cjs`, `communication-nav.cjs`, `ask-profile-ui.cjs`,
+`mobile-navigation.cjs`; changed JavaScript syntax and diff whitespace checks.
+Synthetic data only, external requests intercepted; no member writes/provider calls.
+Before/after images retained in /workspace/visual-trio. Real devices/OS keyboards,
+real-account cosmetic combinations and live authenticated actions remain untested.
+Existing draggable AI shortcut may overlap content until moved; untouched here.
