@@ -2,7 +2,7 @@ import {projectAssistant} from './project-assistant.js?v=approve1';
 import {vector} from './dashboard-visual.js?v=vivid2';
 import {spaceLabel} from './space-style.js';
 import {roadmap,decisionPolls} from './project-plan.js';
-import {sharedCode} from './shared-code.js?v=approve1';
+import {sharedCode} from './shared-code.js?v=quick1';
 import {projectChat} from './project-chat.js?v=report-context1';
 import {stack,grid,line,cluster,h,txt,label,pill,card,link,notify,btn,field,form,details,progress,when,el} from './ui.js';
 
@@ -88,6 +88,7 @@ export async function directory(ctx,id){
  const {projects,me,admin,preferences:pref}=data;
  const save=async (action,p,message='Saved')=>{
   await call('collab',action,p);
+  if(['phase','approve','remove','join','leave','verify','move'].includes(action))window.dispatchEvent(new Event('bs-approval-resolved'));
   notify(message);
   if(action==='leave') location.hash='workspaces';
   else await render();
@@ -138,6 +139,7 @@ export async function directory(ctx,id){
   const body=workspace(ctx,r,room,me,save,report,decide(r),plan);
   const root=stack(line(back,btn('Refresh',render)),notice,body);
   root.mountWorkspace=()=>{
+    if(location.hash.split('/')[2]==='review')root.querySelector('details')?.scrollIntoView({block:'center'});
     const [,,kind,target]=location.hash.split('/');
     if(['task','team'].includes(kind)&&/^[a-f0-9-]{36}$/.test(target||'')){
       const entry=root.querySelector('#'+kind+'-'+target);entry?.scrollIntoView({block:'center'});entry?.focus();
@@ -213,10 +215,11 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
  const summary=card(badge(r,ctx.state.spaces),h(r.name),txt(r.summary),
   line(pill('Private · '+members.length+' on team'),txt(tasks.length?done+' of '+tasks.length+' tasks done':'No tasks yet')),
   tasks.length&&progress(done,tasks.length,'Completed tasks'),repo&&link('GitHub repository',repo),decisions.children.length&&details('Project status',decisions));
+ if(location.hash.split('/')[2]==='review'){const review=summary.querySelector('details');if(review)review.open=true;}
  const people=details('Team & invitations',...team.map(t=>{const row=stack(line(txt(t.name),pill(t.status==='Joined'?t.job:t.status)),
   t.member!==me&&cluster(btn('Report member',()=>report(null,t.member)),
    lead&&r.recruitment==='Apply'&&t.status==='Applied'&&btn('Approve',()=>send('approve',t)),
-   lead&&btn('Remove',()=>confirm('Remove this member?')&&send('remove',t))),
+   lead&&btn(t.status==='Applied'?'Decline application':'Remove',()=>confirm(t.status==='Applied'?'Decline this application?':'Remove this member?')&&send('remove',t))),
   lead&&t.member!==me&&t.status==='Joined'&&form([field('job','Role labels','text',t.job)],'Save roles',p=>send('role',{...p,member:t.member})));row.id='team-'+t.member;row.tabIndex=-1;return row;}),
   lead&&r.recruitment!=='Closed'&&form([field('username','Discoverable adult username')],'Invite',p=>send('invite',p)),
   lead&&form([field('recruitment','Recruitment',modes,r.recruitment),optional('repo','GitHub repository URL','url',repo)],'Save settings',p=>send('settings',p)),

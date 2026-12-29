@@ -225,3 +225,27 @@ Stormbound grant remains inactive pending Ryan’s own MFA/self-grant. Security
 advisors add one intentional private RLS/no-policy table and two guarded member
 APIs; no new anonymous-definer or password-protection warning. No live project
 content was inspected or mutated and no provider calls were used.
+
+
+### Founder Quick Approvals
+Apply `20261229193000_quick_approvals.sql` once through normal apply_migration,
+after checking installed versions. This adds private presentation receipts,
+metadata-only queue/claim APIs and a contract-checked navigation catalogue v2.
+It performs no decisions, project edits, account changes, role assignments,
+notification preference changes or provider calls. No new secrets, services or
+Edge deployment; existing ask-talia v17 stays unchanged. Publish scoped static
+entry points/modules/styles through the existing Pages branch workflow.
+Verify new SQL source/grants/RLS and Pages bytes; unauthenticated RPC access must
+fail. Never approve real requests for a smoke test. Roll back static files if
+needed; retain the additive presentation table and existing pending requests.
+
+Quick Approvals deployment receipt: migration installed once as
+`20261229194236_quick_approvals` (source file `20261229193000_quick_approvals.sql`).
+Both new function sources and the navigation-v2 hash match committed SQL. Private
+receipt RLS is on with zero rows and no anon/member/service direct grants; the
+public queue API is authenticated-only and its helper has no direct client grant.
+Existing collaboration, studio-review and code-approval function hashes unchanged.
+Ask Talia stays Edge v17 ACTIVE/JWT-on; AI configuration fingerprint and one active
+operator unchanged. Advisors add one intentional private RLS/no-policy table and
+one guarded authenticated definer API; no new anonymous-definer/password warning.
+No production request was approved or claimed during deployment verification.

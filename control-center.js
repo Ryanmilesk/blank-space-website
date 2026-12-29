@@ -19,10 +19,16 @@ export async function controlCenter(db,root=document){
    const dedicated=current.assigned&&!current.founder,home=root.querySelector('#control-member-home'),brand=root.querySelector('#control-brand');
    if(home)home.hidden=dedicated;if(brand)brand.href=dedicated?'control-center.html':'dashboard.html#home';
    if(!current.assigned&&!current.founder){access.append(h('Ordinary member session'),txt('This account is not the designated Control Center operator. No site data or administrative controls are available.'),link('Return to blank.space','dashboard.html#home'));return}
+   if(current.founder){const back=new URLSearchParams(location.search).get('return');if(/^dashboard\.html#(?:alerts|workspaces\/[a-f0-9-]{36}\/code(?:\/[a-f0-9-]{36})?)$/.test(back||''))access.append(link('Return to approval',back));access.append(link('Quick Approvals','dashboard.html#alerts'))}
    access.append(line(h(current.founder?'Founder authorization':'Designated operator'),txt(current.fresh_mfa?'MFA verification is fresh':'Fresh MFA required')));
    if(dedicated&&!current.active)access.append(card(h('Operator setup'),txt('Assignment inactive. Enroll and verify your authenticator here, then ask the existing founder to activate the designated assignment from their Control Center. No monitoring data or studio actions are available until activation and fresh MFA.')));
    if(!current.fresh_mfa){access.append(txt(dedicated?'Verify your authenticator to continue in operator mode.':'Your founder experience is unchanged. Verify an authenticator for these separate controls, or return to the site.'),btn('Set up or verify authenticator',mfa));return}
-   if(current.founder){const reviews=stack();access.append(details('Operator asset approvals',btn('Load pending studio reviews',async()=>{const {studioReviews}=await import('./control-studios.js?v=1');reviews.replaceChildren(await studioReviews(db))}),reviews));access.append(details('Operator activation & revocation',txt('Existing founder tools are unchanged. This changes only the designated operator capability. Current state: '+(current.operator_active?'active':'inactive')),
+   if(current.founder){
+    const route=location.hash.match(/^#studio\/([a-f0-9-]{36})\/([1-9][0-9]*)$/),target=route?{id:route[1],revision:Number(route[2])}:null;
+    const reviews=stack(),loadReviews=async()=>{const {studioReviews}=await import('./control-studios.js?v=quick1');reviews.replaceChildren(await studioReviews(db,target))};
+    const panel=details(target?'Review exact operator draft':'Operator asset approvals',btn('Load pending studio reviews',loadReviews),reviews);access.append(panel);
+    if(target){panel.open=true;await loadReviews()}
+    access.append(details('Operator activation & revocation',txt('Existing founder tools are unchanged. This changes only the designated operator capability. Current state: '+(current.operator_active?'active':'inactive')),
     form([reason()],'Activate designated operator',p=>assignment('activate',p.reason)),form([reason()],'Revoke operator',p=>assignment('revoke',p.reason)),link('Existing Founder Control Centre','dashboard.html#admin')))}
    if(!current.active){access.append(txt(current.assigned?'MFA verified. Waiting for founder activation.':'Founder role is not an operator assignment. Use the separate activation controls or existing founder tools.'));return}
    access.append(btn('Verify MFA again',mfa),btn('Refresh data',load));await load();
@@ -81,8 +87,9 @@ export async function controlCenter(db,root=document){
    sections.replaceChildren(...[['overview','Overview'],['moderation','Member Moderation · '+Object.values(index.counts).reduce((n,v)=>n+Number(v),0)],['settings','Settings Studio'],['shop','Shop Studio'],['lofi','Lo-fi Studio']].map(([tab,title])=>{const b=btn(title,async()=>{activeTab=tab;if(tab==='moderation')await load();else{selectTab(tab);if(tab==='shop'||tab==='lofi'){const box=panels.querySelector('[data-tab="'+tab+'"]');box.replaceChildren(txt('Loading authorized studio…'));try{const {studios}=await import('./control-studios.js?v=1');box.replaceChildren(await studios(db,tab))}catch(e){box.replaceChildren(txt(e.message))}}}});b.dataset.tab=tab;return b}));sections.hidden=false;selectTab(activeTab);
   }catch(e){panels.replaceChildren();sections.hidden=true;say(e.message);access.append(btn('Recheck authorization',refresh))}
  }
+ const revisit=()=>{if(current?.founder&&/^#studio\//.test(location.hash))refresh()};window.addEventListener('hashchange',revisit);
  await refresh();const timer=setInterval(async()=>{try{const next=await call('status');if(!next.active||!next.fresh_mfa){panels.replaceChildren();sections.hidden=true;clearInterval(timer);say('Operator access is locked. Recheck authorization to continue.');access.append(btn('Recheck authorization',refresh))}else{const updated=await call('moderation_index');const badge=sections.querySelector('[data-tab=moderation]');if(badge)badge.textContent='Member Moderation · '+Object.values(updated.counts).reduce((n,v)=>n+Number(v),0);if(index&&updated.references.some(r=>!index.references.some(old=>old.reference===r.reference&&old.category===r.category)))say('Moderation inbox has updates. Refresh data or open Member Moderation to review.');index=updated;}}catch{panels.replaceChildren();sections.hidden=true;clearInterval(timer)}},45000);
- return {refresh,dispose:()=>clearInterval(timer)};
+ return {refresh,dispose:()=>{clearInterval(timer);window.removeEventListener('hashchange',revisit)}};
 }
 if(document.querySelector('#access')){
  const config=window.blankSpaceSupabase;

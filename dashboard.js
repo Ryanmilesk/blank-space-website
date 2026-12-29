@@ -1,3 +1,4 @@
+import {approvalInbox} from './quick-approvals.js?v=1';
 import {accountStrip} from './account-strip.js?v=strip1';
 import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
 import {markSpace,spaceLabel} from './space-style.js';
@@ -376,7 +377,7 @@ async function home() {
   const result = stack(welcomeHero(state));
   if(state.preferences.goal){const goal=txt('Your goal · '+state.preferences.goal);goal.classList.add('home-goal');result.append(goal)}
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=approve1')).projectHome(context()); if(projects)result.append(projects); }
+    try { const projects=await (await import('./collaboration.js?v=quick1')).projectHome(context()); if(projects)result.append(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -1475,8 +1476,9 @@ async function radio() {
     !tracks.length && txt('No active programmes.'),
   );
 }
-function alerts() {
-  return stack(
+async function alerts() {
+  const approvals=state.role==='founder'?await approvalInbox(db):null;
+  return stack(approvals,
     state.features.mentions&&jump('mentions'),
     state.preferences.alerts
       ? btn('Mark all as read', () => act('seen', {}, 'Notifications read'))
@@ -1551,8 +1553,8 @@ const views = {
   messages:()=>import('./messages.js?v=inbox-list1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=approve1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=approve1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=quick1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=quick1')).feed(context()),
   home,
   explore,
   departments,

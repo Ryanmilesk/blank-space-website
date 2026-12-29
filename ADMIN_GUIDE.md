@@ -311,3 +311,41 @@ private AI, Community/Messages and eligible Control Center entry. Private projec
 links are excluded from public AI scope. Update the versioned SQL catalogue when
 routes change; never ingest raw ADMIN_GUIDE, private records or credentials into
 model context. Links confer no access and AI cannot perform these actions.
+
+
+### Founder Quick Approvals
+On signed-in Home, Community, Profile, Ask Talia, Control Center, artwork pages
+and the public homepage while signed in, eligible founder requests show a compact
+**Review request / Later** toast. Nothing steals typing focus. **Approvals · N**
+and the existing bell link back to **Notifications → Quick Approvals**. Notifications
+must be enabled in Settings. Later suppresses repeat presentation of that event,
+not the pending request or its badge. Presentation receipts are server-stored and
+atomic across refresh/tabs; no OS push permission is requested. Foreground checks
+run every 45 seconds, pause when hidden and clean up on sign-out/page exit.
+Resolved actions in this UI refresh the queue immediately; other tabs update on
+the next foreground check. Only the first 100 current references are listed, with
+the full pending total; resolving them reveals later items.
+
+Covered: project proposals and launch reviews; applications only to teams Ryan
+actually leads and can manage; his own eligible invitations; completed task
+verification where he is responsible; active-operator studio reviews; ready,
+current, consented Stormbound code candidates with his active scoped rights.
+Assignments/team-join updates and moderation reports are FYI, not approval buttons.
+Other media/course/publication/safety queues retain their existing administration
+flows; no unsupported action is presented as functional.
+
+Select **Review request → Open exact review**. Proposal/launch screens retain
+explicit decisions and confirmation; team applications open the exact participant
+row (Approve / Decline application); invitations open Accept / Decline; task
+verification opens the exact task and its existing status controls. Studio alerts
+expose only reference/type/revision, and only after fresh MFA; reasoned opening,
+license/age checks and audit remain required before approving/rejecting. Approval
+permits an operator's later explicit publish and does not itself publish. Studio
+links reopen the exact revision after MFA, not a general dashboard queue.
+Code links expand the exact immutable before/after candidate. Existing fresh MFA,
+review checkbox, optimistic revision, consent, rejection and audit rules remain.
+**Verify founder MFA → Return to approval** returns to that exact code candidate;
+verification never decides it. No new global decision endpoint or authority was
+added. Titles, code, media and private conversations are never copied into alerts
+beyond the authorized minimum metadata. Navigation guide version is now
+`navigation-v2-20261229`; AI can explain these links, not act on them.

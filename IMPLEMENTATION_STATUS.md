@@ -505,3 +505,42 @@ Stormbound grant remains inactive pending Ryan’s own MFA/self-grant. Security
 advisors add one intentional private RLS/no-policy table and two guarded member
 APIs; no new anonymous-definer or password-protection warning. No live project
 content was inspected or mutated and no provider calls were used.
+
+
+## Founder Quick Approvals · 2026-12-29
+One scoped additive migration adds deny-by-default presentation receipts and a
+founder/verified/preferences-gated pending-reference API. It reuses project alert
+deliveries and current pending state; studio metadata additionally requires fresh
+MFA/active operator epoch, and code references require scoped rights/live consent
+and current base revision. Claim is presentation-only, atomic across tabs and
+stale-checked; no new decision API. Existing server decision functions unchanged.
+Shared lightweight toast/inbox on authenticated page entry points, Notifications
+integration and badge; Later retains pending; 45s foreground polling/cleanup and
+immediate event refresh. No focus stealing while typing or nav/Talia overlap.
+Exact proposal/team/task/studio/code links preserve review, reason, MFA, diff and
+confirmation. Same-route links refresh instead of leaving an old review visible.
+Other administrative review categories remain in their existing screens.
+No production approvals, private data, account/role changes or provider calls used.
+
+Executed local SQL with plpgsql ambiguity checking: founder/verified/recipient/RLS,
+notification preference/feature/block denial; four concurrent presentation claims
+produce one receipt; refresh/stale and no-decision replay; real existing
+proposal/launch/team/invitation/task/studio/code APIs, review/MFA/revision checks.
+Mocked actual-page UI passed 360/390/1440 dark/light: incoming/Later/bell, two-tab
+and refresh de-duplication, exact keyboard approve/decline, failure/stale/resolved
+cleanup, ordinary denial, typing focus, nav clearance, Talia hit target/overflow.
+Exact studio route/MFA return fixtures passed all three widths, reason/rights/age
+checks, unrelated draft unchanged and stale revision unavailable. Existing code
+approval UI (360/390), Control Center UI and studio UI (360/390/1440) passed.
+No real-account approvals/MFA or physical phone tests were performed.
+
+Quick Approvals deployment receipt: migration installed once as
+`20261229194236_quick_approvals` (source file `20261229193000_quick_approvals.sql`).
+Both new function sources and the navigation-v2 hash match committed SQL. Private
+receipt RLS is on with zero rows and no anon/member/service direct grants; the
+public queue API is authenticated-only and its helper has no direct client grant.
+Existing collaboration, studio-review and code-approval function hashes unchanged.
+Ask Talia stays Edge v17 ACTIVE/JWT-on; AI configuration fingerprint and one active
+operator unchanged. Advisors add one intentional private RLS/no-policy table and
+one guarded authenticated definer API; no new anonymous-definer/password warning.
+No production request was approved or claimed during deployment verification.

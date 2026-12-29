@@ -160,3 +160,26 @@ No new anonymous definer function; existing password-protection follow-up unchan
 Advisor delta: one intentional private [RLS/no-policy table](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)
 and two guarded [authenticated definer APIs](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
 No new anonymous definer or password warning; no direct grants on candidate data.
+
+
+### Founder Quick Approvals
+- Active verified server-owned founder role gates queue and presentation claim;
+  no username, client claims, operator inheritance or new decision authority.
+- Existing private project alert recipient, block, age/membership and feature
+  checks filter current pending state; FYI assignments excluded. Studio reference
+  reads additionally require fresh MFA/active operator epoch and expose no draft
+  payload, artwork, license text or private media. Code metadata requires live
+  consent, scoped code rights and exact current base revision; never source code.
+- Private RLS receipt table has no anon/member/service direct grants. Atomic
+  presentation claim is idempotent across tabs, cannot claim stale/other events,
+  and never approves. Later leaves authoritative pending state and bell badge.
+- All decisions remain existing authenticated APIs; exact review/deep link retains
+  MFA, reason, rights/age, revision, diff, confirmation and audited human decision.
+  No blanket action, provider call, private message read or automatic publication.
+- Notification preferences, visibility pause, auth cleanup, safe local-link whitelist,
+  inert labels, touch/keyboard controls and text-input/nav/Talia clearance checked.
+
+Advisor delta: one private [RLS/no-policy receipt table](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)
+and one [guarded authenticated API](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
+No new anonymous definer or password-security warning. Existing decision RPC sources,
+AI settings and operator assignment count were verified unchanged after migration.

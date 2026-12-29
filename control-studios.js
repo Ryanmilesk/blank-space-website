@@ -70,15 +70,16 @@ export async function studios(db,mode){
  }
  await refresh();return root;
 }
-export async function studioReviews(db){
+export async function studioReviews(db,target){
  const root=stack();const checked=async t=>{const {data,error}=await t;if(error)throw Error('Review denied. Check fresh founder MFA, reason and current revision.');return data};
  const rpc=(action,p={})=>checked(db.rpc('bs_control_studio_review',{action,p}));
- const rows=await rpc('index');root.append(txt('Independent founder review of operator drafts only. No private chats, profile data or provider keys are included.'));
+ let rows=await rpc('index');if(target)rows=rows.filter(r=>r.id===target.id&&r.revision===target.revision);root.append(txt('Independent founder review of operator drafts only. No private chats, profile data or provider keys are included.'));
  for(const row of rows){const box=stack();root.append(details(row.kind+' · '+row.id,form([reason()],'Open draft for review',async p=>{
   const item=await rpc('open',{id:row.id,revision:row.revision,...p});box.replaceChildren(el('pre',JSON.stringify(item.payload,null,2)));
   if(item.png){const image=el('img');image.src='data:image/png;base64,'+item.png;image.alt='Operator draft artwork';image.width=220;box.append(image)}
   if(item.kind==='track'){const player=stack();box.append(btn('Preview private audio',async()=>{const r=await checked(db.functions.invoke('control-preview',{body:{action:'preview',id:row.id,epoch:0,reviewer:true,revision:row.revision,reason:p.reason}}));if(!r?.url||r.expiresIn!==60)throw Error('Private preview unavailable.');const audio=el('audio');audio.controls=true;audio.preload='none';audio.src=r.url;player.replaceChildren(audio)}),player)}
-  box.append(form([reason(),field('rights_confirmed','I independently verified ownership/license and distribution/streaming permission','checkbox'),field('age_confirmed','I checked age suitability and absence of identifying content','checkbox')],'Approve this revision',async q=>{await rpc('approve',{id:row.id,revision:row.revision,...q});box.replaceChildren(txt('Approved. Operator must still explicitly publish this revision.'))}),form([reason()],'Reject this revision',async q=>{await rpc('reject',{id:row.id,revision:row.revision,...q});box.replaceChildren(txt('Rejected. Editing requires a new review.'))}));
+  box.append(form([reason(),field('rights_confirmed','I independently verified ownership/license and distribution/streaming permission','checkbox'),field('age_confirmed','I checked age suitability and absence of identifying content','checkbox')],'Approve this revision',async q=>{await rpc('approve',{id:row.id,revision:row.revision,...q});window.dispatchEvent(new Event('bs-approval-resolved'));box.replaceChildren(txt('Approved. Operator must still explicitly publish this revision.'))}),form([reason()],'Reject this revision',async q=>{await rpc('reject',{id:row.id,revision:row.revision,...q});window.dispatchEvent(new Event('bs-approval-resolved'));box.replaceChildren(txt('Rejected. Editing requires a new review.'))}));
  }),box));}
- if(!rows.length)root.append(txt('No operator drafts awaiting review.'));return root;
+ if(target&&rows.length)root.querySelector('details').open=true;
+ if(!rows.length)root.append(txt(target?'This exact draft is no longer pending or its revision changed. No decision was made.':'No operator drafts awaiting review.'));return root;
 }

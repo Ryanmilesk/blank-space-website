@@ -1,4 +1,4 @@
-import {codeCandidates,PROJECT as AI_PROJECT} from './code-candidates.js?v=1';
+import {codeCandidates,PROJECT as AI_PROJECT} from './code-candidates.js?v=quick1';
 import {stack,card,line,cluster,h,txt,label,btn,field,form,details,el,notify,when} from './ui.js';
 export async function sharedCode(ctx,project){
  const call=(action,p={})=>ctx.call('project_code',action,{project,...p});
