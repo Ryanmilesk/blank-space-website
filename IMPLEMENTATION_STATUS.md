@@ -355,3 +355,44 @@ Synthetic data only, external requests intercepted; no member writes/provider ca
 Before/after images retained in /workspace/visual-trio. Real devices/OS keyboards,
 real-account cosmetic combinations and live authenticated actions remain untested.
 Existing draggable AI shortcut may overlap content until moved; untouched here.
+
+## Stormbound scoped AI / founder project-admin pilot · 2026-12-29
+Project d3f5be8d-84a4-4b3a-a7f2-8c9781f5473a and immutable @star_boy
+founder ID verified by read-only metadata; joined/eligible, not existing lead,
+code_admin initially false. No live project contents read or test writes.
+New project-only Talia AI details panel: deliberate own-text/code preview,
+separate persisted project/provider consent, screened Groq-only request, labeled
+shared answers, author delete and restricted reports. Public AI is unchanged;
+quota/single-flight engine stores null-content accounting only for project runs.
+Reports reach existing AI queue as generic restricted references; actual reasons
+stay in a private project table, never a global moderator transcript browser.
+Task/patch proposals are inert text; no tools, execution, auto-merge or writes.
+
+New additive migration 20261229103000_stormbound_assistant.sql changes no existing
+project/member rows. It enables an explicit founder + fresh-MFA self-grant for
+this project's board/task/code permissions; existing lead/team/approvals stay.
+It does NOT grant or activate anything during deployment. Original @talia
+operator and human accounts remain separate; no AI account created.
+
+Checks: stormbound-postgres.py executes actual legacy+new SQL/RPCs in a local
+fixture schema (strict PL/pgSQL ambiguity mode), including auth/age/blocks,
+MFA grant denial/success with simulated authentication envelope, other-project
+isolation, real task/code writes, archive/removal/revocation, consent, publication
+isolation, duplicate/unscreened denial, report/deletion/audit. ask-talia-auto.mjs
+checks the existing public and new scoped Edge paths with mock providers;
+stormbound-ui.cjs uses actual workspace entry at 360/390/1440 dark/light,
+preview, keyboard, founder/member controls and no overflow. No provider calls.
+MFA enrollment, real devices and real signed-in generation remain owner tests.
+Supabase CLI is unavailable locally; migration file is versioned explicitly and
+deployed only through normal apply_migration. See ADMIN_GUIDE.md for activation.
+
+Production verification: migration installed once as 20261229104204
+(stormbound_assistant); Ask Talia Edge v15 ACTIVE with verify_jwt=true.
+Metadata checks: zero scoped grants; founder code_admin still false; original lead
+unchanged; one active operator; existing enabled/founder-only screening flags
+unchanged. New tables RLS enabled; anon cannot execute project read RPC; members
+cannot execute service gate; service role can execute only its scoped adapter.
+Security advisor deltas are four intentional private RLS/no-policy tables and
+two authenticated definer RPCs with fixture-tested internal authorization;
+no new anonymous definer RPC. Pre-existing leaked-password protection warning
+remains; no authentication settings changed.

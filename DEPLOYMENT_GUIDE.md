@@ -164,3 +164,22 @@ and SUPABASE_SERVICE_ROLE_KEY stay server-side, no frontend/new key input. It ga
 all signing/deletion through user-JWT RPCs and fixes private playback URLs at 60s.
 No broad Storage SELECT grant, paid infrastructure or operator activation. Real
 account-holder MFA/upload tests remain; no production test messages/media used.
+
+### Stormbound assistant pilot
+Apply committed 20261229103000_stormbound_assistant.sql once through the normal
+Supabase migration connector after checking installed versions. Deploy reviewed
+ask-talia index.ts/handler.mjs/screening.mjs with verify_jwt=true, preserving all
+existing server secrets/flags. Publish scoped static files through Pages. No
+new service, key or paid fallback; project requests use Groq only. Runtime
+readiness and both moderation checks remain mandatory. Migration adds private
+RLS tables and two authenticated RPCs plus one service-only gate, and patches
+only task-management predicates in the current bs_collab contract with exact
+match guards. No role/data grant executes in the migration.
+Rollback: revert static/Edge to the prior reviewed commit; retain additive tables
+and history. Ryan may revoke the project-only grant through bs_stormbound_access
+('revoke', project) with his fresh-MFA session. Never drop existing project data
+or restore old broad permissions to recover access. No secret changes needed.
+
+Installed pilot receipt: 20261229104204_stormbound_assistant corresponds to the
+committed 20261229103000_stormbound_assistant.sql file; do not reapply under its
+local filename. Edge v15 verified JWT-on. Founder self-grant remains inactive.

@@ -1,3 +1,4 @@
+import {projectAssistant} from './project-assistant.js?v=storm1';
 import {vector} from './dashboard-visual.js?v=vivid2';
 import {spaceLabel} from './space-style.js';
 import {roadmap,decisionPolls} from './project-plan.js';
@@ -207,7 +208,7 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
  const options=[['','Unassigned'],...members.map(t=>[t.member,t.name+' · '+t.job])];
  const tasks=work.filter(w=>w.kind==='Task');
  const done=tasks.filter(t=>t.state==='Done').length;
- const edit=r.phase!=='Archived', lead=r.owner&&edit;
+ const edit=r.phase!=='Archived', lead=r.owner&&edit,manage=(r.owner||r.board_admin)&&edit;
  const planSave=async(action,p)=>{await ctx.call('project_plan',action,{project:r.id,...p});notify('Project updated');await ctx.render()};
  const summary=card(badge(r,ctx.state.spaces),h(r.name),txt(r.summary),
   line(pill('Private · '+members.length+' on team'),txt(tasks.length?done+' of '+tasks.length+' tasks done':'No tasks yet')),
@@ -246,7 +247,7 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
   file.hidden=kind.lastChild.value!=='Document';
  };
  kind.onchange=sync;sync();
- const compose=details('Add task, discussion, note or meeting',form([kind,field('title','Title'),file,body,due,priority,...(lead?[assign]:[])],
+ const compose=details('Add task, discussion, note or meeting',form([kind,field('title','Title'),file,body,due,priority,...(manage?[assign]:[])],
   'Share with team',({file,...p})=>send('add',p)));
  function entry(w){
   const task=w.kind==='Task', can=edit&&task&&!w.reviewer, id=w.id;
@@ -258,8 +259,8 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
    can&&plan.can_manage&&w.state!=='Done'&&details('Assignment',form([optional('member','Assign',options,w.assigned)],'Update',p=>planSave('assign',{...p,id}))),
    task&&plan.can_manage&&details('Task phase',form([field('number','Phase',plan.phases.map(p=>[String(p.number),p.name]),String(w.plan_phase||1))],'Move to phase',p=>planSave('place',{...p,id}))),
    cluster(can&&!w.assigned&&btn('Claim',()=>send('claim',{id})),
-    ...(can&&w.assigned&&(lead||w.assigned===me)?states.filter(s=>s!==w.state).map(status=>btn(status,()=>send('move',{id,status}))):[]),
-    can&&lead&&w.assigned!==me&&w.state==='Done'&&btn('Verify contribution',()=>send('verify',{id})),
+    ...(can&&w.assigned&&(manage||w.assigned===me)?states.filter(s=>s!==w.state).map(status=>btn(status,()=>send('move',{id,status}))):[]),
+    can&&manage&&w.assigned!==me&&w.state==='Done'&&btn('Verify contribution',()=>send('verify',{id})),
     edit&&!task&&(lead||w.author===me)&&btn('Delete',()=>confirm('Delete this entry?')&&send('delete',{id})),
     w.author&&w.author!==me&&btn('Report',()=>report(null,w.author))));
   entry.id='task-'+w.id;entry.tabIndex=-1;return entry;
@@ -301,6 +302,10 @@ function workspace(ctx,r,{team,work,repo},me,save,report,decisions,plan){
  const targetTab=location.hash.split('/')[2];
  show(targetTab==='chat'&&ctx.state.features.chat?'Chat':targetTab==='discussions'?'Discussions':['board','task','team'].includes(targetTab)?'Board':views.includes(history.state?.workspaceTab)?history.state.workspaceTab:'Board',true);
  const root=stack(summary,people,edit&&compose,tabs,content);
+ if(r.id==='d3f5be8d-84a4-4b3a-a7f2-8c9781f5473a'){
+  const slot=stack();root.insertBefore(slot,people);
+  projectAssistant(ctx,r.id,()=>{show('Notes & files');content.scrollIntoView({block:'start'})}).then(node=>slot.replaceChildren(node)).catch(()=>slot.replaceChildren(txt('Project assistant unavailable. Existing project tools remain available.')));
+ }
  root.mountChat=()=>startChat();root.stopChat=()=>stopChat();return root;
 }
 

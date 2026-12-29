@@ -105,3 +105,21 @@ to this release); see https://supabase.com/docs/guides/auth/password-security#pa
 Existing trusted-operator PNG/MP3 envelope/metadata checks are not hardened media
 malware scanning. Founder must review actual content/rights before publication.
 Do not broaden upload or private-message authority based on these fixture tests.
+
+### Stormbound AI / project-admin pilot
+- Fixed verified project/founder IDs, current adult membership and blocks enforced by server.
+- Separate project/policy consent; revoke rechecked before every provider stage/publication.
+- RLS + no direct grants on all new private tables; service-only scoped AI gate; authenticated project/member APIs.
+- Existing free screened quota engine reused with null-content ledger only; no private Q/A in public AI storage or moderator feed.
+- Generic restricted report references reuse existing queue; detailed reasons remain private, no delegated transcript read.
+- Role self-grant is founder + existing fresh MFA only, audited; deployment grants nothing. Lead, global roles and @talia assignment unchanged.
+- Model output is inert suggestions; existing human task/code APIs enforce writes and revision conflicts.
+- Executable local RPC fixtures and mocked Edge/UI tests; real auth/MFA/provider/physical-device behavior not exercised.
+
+Pilot post-deploy advisors: four private deny-by-default tables intentionally
+have [RLS without policies](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy);
+two new [authenticated definer RPCs](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)
+are gated internally and covered by executable denial fixtures. Anonymous
+definer warning count unchanged (9). Existing
+[leaked-password protection warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
+remains an owner configuration follow-up; this release does not change Auth.

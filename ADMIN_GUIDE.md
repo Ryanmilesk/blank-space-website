@@ -220,3 +220,34 @@ shows private authenticator setup/activation instructions only, without privileg
 data. Sign out is local-scope. Existing founder experience and all server activation,
 fresh MFA, report privacy and audit gates remain unchanged. Direct legacy member
 permissions are preserved; this is not a global membership revocation.
+
+### Stormbound assistant pilot and Ryan's project rights
+Sign in as the existing @star_boy; open **My Projects → Stormbound → Board**
+(or dashboard.html#workspaces/d3f5be8d-84a4-4b3a-a7f2-8c9781f5473a/board).
+Expand **Talia AI · Stormbound assistant**. This is an advisory AI panel, not
+@talia, not a new login and not a replacement human project owner.
+
+For independent task assignment and manual code merges: expand **Ryan’s project
+permissions**. Open **Control Center for MFA → Set up or verify authenticator**
+(or Verify MFA again), personally verify, return using the project link within
+10 minutes, then select **Enable my Stormbound board/code rights**. Do not share
+codes. The server checks the verified immutable founder, current membership,
+project eligibility and fresh MFA; it audits the grant. Deployment itself leaves
+this grant inactive. Existing lead remains; no global role is changed.
+
+Accept the separate project AI disclosure, type only your own non-sensitive code
+or question, **Preview text to send**, then **Confirm & ask Talia AI**. Groq gets
+only that exact text, never project/chat/file history. Current authorized project
+members can read screened replies; only Ryan can request them. Public Ask Talia
+consent and posts remain separate. **Project AI consent & privacy** revokes
+future/in-flight requests. Author deletion removes the question and reply.
+
+AI guidance proposes tasks/patches only. Review and create/assign a task through
+Board, or copy a reviewed patch into **Notes & files → Shared code file**, keeping
+revision conflict checks. Nothing is applied by the AI. Reported replies enter
+the AI moderation inbox as restricted metadata; detailed private reasons remain
+project-scoped. This release adds no delegated private-report browsing tool; Ryan
+can delete a reported project reply through its existing author control.
+Provider free capacity, screening refusal and network failures may prevent a reply.
+No production generation, purchases, project edits or account changes were used
+for release testing. Real MFA/phone/provider behavior remains to verify personally.
