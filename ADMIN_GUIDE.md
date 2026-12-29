@@ -190,3 +190,12 @@ capped. All users retain age/consent, abuse/single-flight, provider hard limits 
 screening. Separate founder counters do not consume/reset the member aggregate.
 See DEPLOYMENT_GUIDE.md: new additive v2 migration and activation require separate
 approval. Existing production key/configuration is preserved and not inspected.
+
+## Dedicated operator Control Center
+Open control-center.html while signed in. This is not the Talia AI assistant.
+The designated account enrolls and verifies a TOTP authenticator **on that page**,
+never in chat. Its assignment remains inactive until the founder signs into the
+same page separately, verifies their own MFA, and explicitly activates it with
+a reason. Founder can revoke there; ordinary founder tools remain unchanged.
+Re-verify at least every 10 minutes for operator operations. Do not share QR/setup
+keys or one-time codes. Review draft changes before Save & Publish.

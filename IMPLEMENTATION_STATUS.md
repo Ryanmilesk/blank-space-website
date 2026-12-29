@@ -200,3 +200,39 @@ inspected in /workspace/talia-compact-review. No actual provider requests, real
 member messages, public test posts, backend/DB/auth/permission/provider/secrets or
 AI eligibility/limits changes. Real-device keyboard/live provider behavior not
 tested; existing live Ready configuration is not altered.
+
+Verified compact Talia UI release e441dd3572ba4e907dfb3123deb41b46e4d569fa: Pages built exact commit. Ten runtime files and four normal entry URLs match tested bytes, including preserved five-tab navigation. No backend or secret changes; no live model requests made for verification.
+
+## Control Center core · verified, operator inactive pending human activation
+Dedicated control-center.html, separate from member navigation and Ask Talia AI.
+Immutable operator assignment is private and separate from admins/founder/staff.
+Every privileged RPC read/write checks active verified assignment plus JWT AAL2,
+matching live auth session/factor, verified TOTP and server/JWT AMR freshness within
+10 minutes. Founder activation/revocation requires founder role and fresh MFA;
+operator cannot retarget or promote itself. Existing founder endpoints unchanged.
+Core supports aggregate site/AI counts, database health, all existing report-source
+references/count badges, audited reasoned public-case reads, protected/private
+content denial, scoped Space accent/intro and feature preview/publish/versioned
+rollback. Drafts are session/assignment-epoch bound and reject stale conflicts.
+No DM/project private content, investigations, account edits, keys or SQL access.
+Reports continue through existing routes; gated polling updates operator badges
+without modifying founder notifications. Project member reports remain Profiles
+references because the existing route does not retain project-chat provenance.
+Local control-center-postgres.py and control-center-ui.cjs passed, including
+anonymous/ordinary/AAL1/stale MFA denial, immutable capability, conflicts, parallel
+publish, revocation, case/privacy checks and 360/390/1440 layouts with mocked MFA.
+No actual OTPs/member messages/uploads/purchases/provider calls used. Real MFA and
+Storage integrations remain for authorized account-holder verification.
+Studios initially unavailable in this core checkpoint; next additive migration
+will add scoped reviewed Shop and Lo-fi draft/upload/publication flows.
+
+## Resumed Control Center release checkpoint
+Production inspection confirmed core schema absent. Two apply_migration calls
+returned Supabase confirmation-expired responses; no DDL was applied and no
+operator assignment was inserted. This is an external confirmation blocker, not
+a failed migration test. Static UI now fails closed with an explicit missing
+database setup message. Core SQL and 360/390/1440 UI fixtures passed again; the
+interrupted UI error was a fixture collision with browser window.history.
+Owner must approve migrations before backend activation. No MFA codes were read,
+no member records/roles changed, and founder tools are untouched. Studio work
+continues locally in a separate additive migration.

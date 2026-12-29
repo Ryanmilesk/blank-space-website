@@ -1,0 +1,72 @@
+import {stack,grid,card,line,h,txt,link,btn,field,form,details,el,when} from './ui.js';
+const messages={CC_DENIED:'This session is not authorized for operator actions.',CC_MFA_REQUIRED:'Verify MFA again. Operator access requires a fresh verification within 10 minutes.',CC_INVALID:'Check the color, feature scope and field lengths, and enter a reason of 8–200 characters.',CC_CONFLICT:'Settings changed since this preview. Reload and preview again.',CC_ENROLL_FIRST:'The designated operator must enroll and verify an authenticator first.',CC_NOT_ASSIGNED:'Operator assignment has not been staged.'};
+export async function controlCenter(db,root=document){
+ const access=root.querySelector('#access'),panels=root.querySelector('#panels'),notice=root.querySelector('#notice');let current,settings,index,activeTab='moderation';const sections=root.querySelector('#sections');const selectTab=tab=>{activeTab=tab;for(const node of panels.children)node.hidden=node.dataset.tab!==tab;for(const b of sections.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab))};
+ const say=text=>notice.textContent=text;
+ const checked=async task=>{const {data,error}=await task;if(error){if(['PGRST202','42883'].includes(error.code))throw Error('Control Center database setup is not installed. Operator access remains locked.');const code=Object.keys(messages).find(k=>error.message?.includes(k));throw Error(messages[code]||'Operation unavailable. Check access and retry.')}return data};
+ const call=(action,p={})=>checked(db.rpc('bs_control',{action,p}));
+ const reason=()=>{const f=field('reason','Reason · 8–200 characters');f.lastChild.minLength=8;f.lastChild.maxLength=200;return f};
+ async function refresh(){
+  panels.replaceChildren();sections.hidden=true;access.replaceChildren();
+  try{current=await call('status');say('');
+   if(!current.assigned&&!current.founder){access.append(h('Ordinary member session'),txt('This account is not the designated Control Center operator. No site data or administrative controls are available.'),link('Return to blank.space','dashboard.html#home'));return}
+   access.append(line(h(current.founder?'Founder authorization':'Designated operator'),txt(current.fresh_mfa?'MFA verification is fresh':'Fresh MFA required')));
+   if(!current.fresh_mfa){access.append(txt('Normal member access is unchanged. Verify an authenticator to unlock this separate interface.'),btn('Set up or verify authenticator',mfa));return}
+   if(current.founder){access.append(details('Operator activation & revocation',txt('Existing founder tools are unchanged. This changes only the designated operator capability. Current state: '+(current.operator_active?'active':'inactive')),
+    form([reason()],'Activate designated operator',p=>assignment('activate',p.reason)),form([reason()],'Revoke operator',p=>assignment('revoke',p.reason)),link('Existing Founder Control Centre','dashboard.html#admin')))}
+   if(!current.active){access.append(txt(current.assigned?'MFA verified. Waiting for founder activation.':'Founder role is not an operator assignment. Use the separate activation controls or existing founder tools.'));return}
+   access.append(btn('Verify MFA again',mfa),btn('Refresh data',load));await load();
+  }catch(e){panels.replaceChildren();say(e.message)}
+ }
+ async function assignment(action,reason){await checked(db.rpc('bs_control_assignment',{action,reason}));await refresh();say('Operator '+(action==='activate'?'activated':'revoked')+'. Decision audited.')}
+ async function mfa(){
+  panels.replaceChildren();const node=stack(h('Private authenticator verification'),txt('Use your own authenticator app. Enter codes only here, never in a chat. Enrollment QR/setup key stays in this browser view and is cleared after verification.')),secret=stack();access.append(node);let factor;
+  try{
+   const factors=await checked(db.auth.mfa.listFactors());factor=factors.totp?.find(f=>f.status==='verified')?.id;
+   if(!factor){const start=btn('Enroll authenticator',async()=>{
+    const result=await checked(db.auth.mfa.enroll({factorType:'totp',friendlyName:'blank.space Control Center'}));factor=result.id;
+    const image=el('img');image.alt='Private authenticator enrollment QR';image.width=image.height=180;const qr=result.totp.qr_code;image.src=qr.startsWith('data:image/svg+xml')?qr:'data:image/svg+xml,'+encodeURIComponent(qr);
+    const manual=el('code',result.totp.secret);secret.replaceChildren(image,details('Manual setup key · keep private',manual),txt('Add this in your authenticator app, then verify below.'));start.disabled=true;
+   });node.append(start,secret)}
+   const code=field('code','Authenticator code');code.lastChild.inputMode='numeric';code.lastChild.autocomplete='one-time-code';code.lastChild.pattern='[0-9]{6}';code.lastChild.maxLength=6;
+   node.append(form([code],'Verify MFA',async p=>{
+    try{if(!factor)throw Error('Enroll an authenticator first.');const challenge=await checked(db.auth.mfa.challenge({factorId:factor}));await checked(db.auth.mfa.verify({factorId:factor,challengeId:challenge.id,code:p.code}));secret.replaceChildren();await refresh()}
+    finally{code.lastChild.value=''}
+   }));
+  }catch(e){say(e.message)}
+ }
+ async function preview(patch,rollback=false){
+  const why=prompt('Reason for this setting change · 8–200 characters')?.trim();if(!why)return;
+  const data=await call(rollback?'preview_rollback':'preview',{version:settings.version,patch,reason:why});
+  const dialog=el('dialog','','control-preview');dialog.setAttribute('aria-label','Review settings before publishing');
+  const sample=card(h('Appearance preview'),txt(data.after.intro||('Feature '+data.after.key+' will be '+(data.after.enabled?'enabled':'disabled'))));if(data.after.accent)sample.style.borderColor=data.after.accent;
+  dialog.append(h('Review before publishing'),txt('This is a preview. Live settings are unchanged.'),sample,el('pre',JSON.stringify({before:data.before,after:data.after},null,2)),line(btn('Cancel',()=>dialog.close()),btn('Save & Publish',async()=>{await call('publish',{draft:data.draft});dialog.close();await load();say('Published settings version saved and audited. Reload site pages to see their updated configuration.')})));
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+ }
+ async function load(){
+  panels.replaceChildren();
+  try{const [overview,config,queueIndex,audit]=await Promise.all([call('overview'),call('settings'),call('moderation_index'),call('audit')]);settings=config;index=queueIndex;
+   const stats=grid(...[['Members',overview.members],['Public/member posts',overview.public_posts],['AI calls today',(overview.ai?.provider_calls||0)+(overview.ai?.founder_provider_calls||0)]].map(([title,n])=>card(txt(title),h(String(n)))));
+   const health=card(h('System health'),txt(overview.database_reachable?'Database reachable':'Database unavailable'),txt('Server checked '+when(overview.server_time)),txt('Provider/network/billing health is not probed by this dashboard. No secrets or message history are included.'));
+   const flags=details('Feature availability',txt('Only these existing content features are delegated. Security, AI, payments, roles and communication-safety switches remain outside this capability.'),...config.features.map(f=>line(txt(f.kind+' · '+(f.enabled?'On':'Off')),btn(f.enabled?'Preview disable':'Preview enable',()=>preview({kind:'feature',key:f.kind,enabled:!f.enabled})))));
+   const spaces=details('Space appearance & descriptions',...config.spaces.map(s=>details(s.name,form([field('accent','Accent · #RRGGBB','color',s.accent),field('intro','Public description','textarea',s.intro)],'Preview changes',p=>preview({kind:'space',slug:s.slug,...p})))));
+   const history=details('Versions & rollback',txt('Rollback previews the most recent Control Center change. It creates a new audited version and refuses conflicting edits.'),...config.history.map(v=>line(txt('Version '+v.version+' · '+when(v.created)),v.version===config.version&&btn('Preview rollback',()=>preview(null,true)))));
+   const cases=stack();
+   const queue=card(h('Member Moderation'),txt('Live references from existing reports. Badges count reports awaiting review, not unread messages. Private DM/project content is not loaded; those cases stay with existing authorized founder workflows.'),cases);
+   for(const category of ['Profiles','Posts','Media','Games','Shop','Voice','Projects','DM','AI']){
+    const refs=index.references.filter(r=>r.category===category);
+    queue.append(details(category+' · '+(index.counts[category]||0)+' awaiting review',...refs.map(r=>stack(txt(r.reference+' · '+r.status+' · '+when(r.stamp)),r.reviewable?form([reason()],'Open authorized case',async p=>{const record=await call('case',{id:r.reference,...p});cases.replaceChildren(card(h(record.title||'Reported General post'),txt(record.body),txt('Report: '+record.reason),form([reason()],'Resolve report',async q=>{await call('resolve_report',{id:record.id,...q});await load()}),form([reason()],'Remove reported post & resolve',async q=>{await call('remove_reported_post',{id:record.id,...q});await load()})));cases.scrollIntoView({block:'nearest'})}):txt('Reference only · content/actions require the existing authorized review workflow.'))),!refs.length&&txt('No stored references in the current bounded view.')));
+   }
+   const studio=card(h('Planned Studios · unavailable'),txt('Shop Studio: scoped listing drafts, licensed artwork upload, optimization, validation and publish still need implementation. Existing founder Shop editor remains available.'),txt('Lo-fi Studio: scoped rights-cleared MP3 upload, storage quotas, playlist management and publish still need implementation. Existing founder music tools remain available.'),txt('Project/member approvals and private case content are not delegated in this first release. Global CSS/navigation editing, account changes, investigation access, code execution and provider keys are outside this capability.'));
+   const appearance=card(h('Settings Studio'),flags,spaces,history,details('Control Center audit',...audit.map(a=>txt(a.action+' · '+when(a.occurred_at)+' · '+a.target))));
+   for(const [tab,nodes] of [['overview',[stats,health]],['moderation',[queue]],['settings',[appearance]],['studios',[studio]]])for(const node of nodes){node.dataset.tab=tab;panels.append(node)}
+   sections.replaceChildren(...[['overview','Overview'],['moderation','Member Moderation · '+Object.values(index.counts).reduce((n,v)=>n+Number(v),0)],['settings','Settings Studio'],['studios','Planned Studios']].map(([tab,title])=>{const b=btn(title,async()=>{activeTab=tab;if(tab==='moderation')await load();else selectTab(tab)});b.dataset.tab=tab;return b}));sections.hidden=false;selectTab(activeTab);
+  }catch(e){panels.replaceChildren();sections.hidden=true;say(e.message);access.append(btn('Recheck authorization',refresh))}
+ }
+ await refresh();const timer=setInterval(async()=>{try{const next=await call('status');if(!next.active||!next.fresh_mfa){panels.replaceChildren();sections.hidden=true;clearInterval(timer);say('Operator access is locked. Recheck authorization to continue.');access.append(btn('Recheck authorization',refresh))}else{const updated=await call('moderation_index');const badge=sections.querySelector('[data-tab=moderation]');if(badge)badge.textContent='Member Moderation · '+Object.values(updated.counts).reduce((n,v)=>n+Number(v),0);if(index&&updated.references.some(r=>!index.references.some(old=>old.reference===r.reference&&old.category===r.category)))say('Moderation inbox has updates. Refresh data or open Member Moderation to review.');index=updated;}}catch{panels.replaceChildren();sections.hidden=true;clearInterval(timer)}},45000);
+ return {refresh,dispose:()=>clearInterval(timer)};
+}
+if(document.querySelector('#access')){
+ const config=window.blankSpaceSupabase;
+ if(config&&window.supabase)controlCenter(window.supabase.createClient(config.url,config.publishableKey,{global:{fetch:(url,options)=>fetch(url,{...options,cache:'no-store'})}}));
+}
