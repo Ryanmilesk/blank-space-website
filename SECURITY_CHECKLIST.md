@@ -123,3 +123,18 @@ are gated internally and covered by executable denial fixtures. Anonymous
 definer warning count unchanged (9). Existing
 [leaked-password protection warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
 remains an owner configuration follow-up; this release does not change Auth.
+
+### Founder private AI
+- Immutable owner + live founder role + verified adult eligibility gate every read/mutation; no operator/admin bypass.
+- Dedicated private RLS tables; direct anon/authenticated/service table grants revoked. Service gate not callable by member JWTs.
+- Separate consent and private epoch lock; clear/delete/revoke cancel only private runs and block late publication/context reuse.
+- Same screened free-provider path, quota accounting/concurrency unchanged; no client history, tools, paid fallback or cross-scope retrieval.
+- Public ledger contains null transcript only; public submissions exclude private IDs. Audits contain fixed operations/IDs only.
+- Log parameter/error and ordinary-query settings checked as booleans; no private text or credentials inspected.
+- Fixtures cover denial and deletion races; real-account/provider/device checks remain owner-only.
+
+Private-chat advisor deltas are two intentional private
+[RLS/no-policy tables](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)
+and one [authenticated definer API](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)
+with exact owner/role/age authorization tested in executable fixtures.
+No new anonymous definer function; existing password-protection follow-up unchanged.

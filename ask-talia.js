@@ -73,6 +73,8 @@ export async function mountPublicAI(db,root=document){
    compose.replaceChildren();let menu=root.querySelector('#ask-info-body');
    if(!menu){const fallback=details('⋯',el('div','','ask-menu-content'));fallback.id='ask-info';fallback.firstChild.setAttribute('aria-label','Chat settings');menu=fallback.querySelector('.ask-menu-content');compose.append(fallback)}
    const info=details('Info & Terms',disclosure());menu.replaceChildren(link('Dashboard home','dashboard.html#home'),info);
+   root.querySelector('#ask-private-entry')?.remove();
+   if(session)try{const {data,error}=await db.rpc('bs_founder_ai',{action:'status',p:{}});if(!error&&data?.owner===true){const jump=link('Private AI','ask-talia.html?private=1');jump.id='ask-private-entry';jump.setAttribute('aria-label','My private Talia AI');const header=root.querySelector('.ask-chat-header');if(header)header.insertBefore(jump,root.querySelector('#ask-info'));else menu.prepend(jump)}}catch{}
    if(mine.length)menu.append(details('My submissions · delete at any stage',...mine.map(p=>line(txt(p.alias+' · '+({input_review:'Awaiting question review',ready:'Approved question · awaiting generation',generating:'Safety checks in progress',output_review:'AI reply awaiting review',published:'Public',failed:'Unavailable · nothing published',rejected:'Rejected',removed:'Removed'})[p.state]+' · '+when(p.created)),btn('Delete my submission',async()=>{if(confirm('Delete this submission and any published reply?')){await rpc('delete',{id:p.id});await render()}})))));
    if(!session){compose.append(link('Sign in to ask Talia','index.html#join'));say('');return}
    let config;
@@ -123,6 +125,10 @@ export async function mountPublicAI(db,root=document){
 if(document.querySelector('#ask-compose')){
  setupChatNavigation();
  const config=window.blankSpaceSupabase;
- if(config&&window.supabase)mountPublicAI(window.supabase.createClient(config.url,config.publishableKey));
+ if(config&&window.supabase){
+  const db=window.supabase.createClient(config.url,config.publishableKey);
+  if(new URLSearchParams(location.search).get('private')==='1')import('./founder-ai.js?v=1').then(m=>m.mountFounderAI(db,{formatAnswer,sheet})).catch(()=>{document.querySelector('#ask-status').textContent='Private AI unavailable. Return to public Ask Talia and retry.'});
+  else mountPublicAI(db);
+ }
  else document.querySelector('#ask-status').textContent='Public AI chat is unavailable.';
 }

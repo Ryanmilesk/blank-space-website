@@ -251,3 +251,20 @@ can delete a reported project reply through its existing author control.
 Provider free capacity, screening refusal and network failures may prevent a reply.
 No production generation, purchases, project edits or account changes were used
 for release testing. Real MFA/phone/provider behavior remains to verify personally.
+
+### Ryan's private Talia AI
+On **Ask Talia**, choose the visible **Private AI** header button, or open
+ask-talia.html?private=1 while signed in as the verified adult @star_boy.
+It is an AI mode, not the @talia member/operator. No new account or MFA change
+is needed; the backend restricts access to this one existing founder identity.
+Accept the private provider disclosure before first sending. Only typed text
+and a truncated previous exchange from this private chat go to Groq. Public
+Ask Talia and Stormbound text are never automatically imported.
+Use each exchange's **⋯ → Delete private exchange**, or header **⋯ → Clear
+private chat** (confirmation required). Clear removes all stored private text,
+not just the latest 60 visible exchanges, and cancels pending private replies.
+**⋯ → Private AI privacy & consent → Revoke private AI consent** stops further
+processing; existing history remains until deleted. Provider-processed text
+cannot be recalled. The same safety screening/free capacity limits apply.
+**← Public** returns to the public page. No live private conversation/provider
+call was used for testing; Ryan should personally verify first consent/send.

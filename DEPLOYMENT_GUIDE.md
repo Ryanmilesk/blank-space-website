@@ -183,3 +183,18 @@ or restore old broad permissions to recover access. No secret changes needed.
 Installed pilot receipt: 20261229104204_stormbound_assistant corresponds to the
 committed 20261229103000_stormbound_assistant.sql file; do not reapply under its
 local filename. Edge v15 verified JWT-on. Founder self-grant remains inactive.
+
+### Founder private AI release
+Apply 20261229113700_founder_private_ai.sql once using normal apply_migration,
+after checking installed versions. Deploy existing ask-talia Edge files with
+JWT verification on; do not change secrets/flags/quotas. Publish scoped static
+changes via Pages. No new provider or infrastructure is needed. Migration adds
+private deny-by-default tables, owner/member API + service gate, and an exact
+contract-guarded filter keeping private accounting IDs out of public submissions.
+Public posts and all project RPCs/roles remain unchanged. Roll back static/Edge
+files to the prior reviewed release if needed; retain additive private storage
+and deletion history. Never expose its tables or relax owner checks to recover.
+
+Installed receipt: 20261229115247_founder_private_ai maps to the committed
+20261229113700 file; do not reapply by its local timestamp. Edge v16, JWT-on.
+No secret/configuration changes or live private messages/provider tests.

@@ -396,3 +396,43 @@ Security advisor deltas are four intentional private RLS/no-policy tables and
 two authenticated definer RPCs with fixture-tested internal authorization;
 no new anonymous definer RPC. Pre-existing leaked-password protection warning
 remains; no authentication settings changed.
+
+## Founder-only private Talia AI · 2026-12-29
+Added ask-talia.html?private=1, reachable through a server-authorized **Private AI**
+header action. Existing public/project AI stays separate. Dedicated private RLS
+tables and owner-gated RPCs require the immutable verified adult @star_boy ID
+and live founder role; @talia/operator and all other accounts are denied.
+Separate versioned consent allows only deliberately submitted text and at most
+one same-chat exchange (user 1,000 / AI 2,000 characters) through the existing
+Groq-only screened route. No client-supplied history, imported files/DMs/project
+content, tools or new paid services. Founder website quotas and provider limits
+are unchanged. Public accounting retains no private transcript, and its author
+submissions menu excludes private accounting IDs.
+
+History shows latest 60 exchanges; records older than 30 days are cleaned
+during subsequent AI requests, with immediate owner clear/delete available. Owner delete/clear nulls stored text, cancels pending private runs and
+invalidates stale context by epoch. Revoke blocks processing without clearing
+existing history. Account change/pagehide clears displayed private content.
+No transcript in application audit/log statements; live metadata confirmed
+error parameter logging off and ordinary query logging disabled. Provider
+retention remains governed by its privacy policy.
+
+Checks: founder-ai-postgres.py uses actual local SQL/RPCs with strict PL/pgSQL
+ambiguity handling: anon/member/operator/minor/spoof/cross-scope denial, RLS,
+public-post preservation, separate consent, bounded context, clear/delete during
+generation, stale/revoked completion denial, owner-role removal and quota/audit.
+ask-talia-auto.mjs covers public/project/private mocked providers, all screening
+checks, context injection, no tools/paid fallback. founder-ai-ui.cjs checks actual
+public→private entry, bubbles/safe code, consent, clear/delete/stale responses,
+session change and keyboard/nav/resize at 360 dark / 390 light / 1440 dark.
+Existing public UI 390 dark and Stormbound SQL regression pass. No live messages,
+provider calls, account/role changes or real device tests. CLI remains unavailable;
+versioned SQL is applied only through the normal migration connector.
+
+Backend receipt: installed once as 20261229115247_founder_private_ai (committed
+file 20261229113700_founder_private_ai.sql); Edge v16 ACTIVE/JWT-on and exact
+source matched. New private posts/settings both zero before static release;
+intended owner eligible; anonymous API and member service-gate execution denied;
+private tables RLS-on, founder quota/config hash unchanged and operator count 1.
+Advisors: two additional intentional private RLS/no-policy tables and one guarded
+authenticated definer API; anonymous-definer and password-warning counts unchanged.
