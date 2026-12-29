@@ -462,3 +462,46 @@ layout frame and still test actual hit targets.
 All accounts/transports are fixtures; no live data/provider calls or writes.
 Physical Android browser/custom-tab toolbar behavior remains an owner-device test;
 synthetic viewport metrics are not a claim of physical reproduction.
+
+## Stormbound approval-based code changes & navigation help · 2026-12-29
+Scoped additive migration `20261229183000_ai_code_approval.sql` adds isolated
+immutable candidates and authenticated approval/restore API using existing
+project locks, exact revisions/history, founder grant and fresh MFA. Edge adds a
+bounded `propose` mode through the unchanged project consent/moderation/free-only
+accounting path; it never writes shared code. UI selects own lines, previews exact
+provider text, displays full exact before/after, and requires explicit review and
+Approve & merge. No live project data/roles/flags/secrets are changed by release.
+Notes & files now has an exact `/code` deep link. Versioned role/scope/feature-aware
+non-sensitive navigation helper is supplied to the provider and linked in AI menus;
+no raw guide/private data is fetched. Existing public/private/project chat stays separate.
+
+Executed: local UTF-8 PostgreSQL fixture with real legacy RPCs and ambiguity errors
+enabled; role/RLS/grant/MFA/consent/isolation denial; exact CRLF+UTF-8 preservation;
+unapproved/tampered/stale/duplicate/deleted/revoked/archived rejection; concurrent
+approval writes once; restore history and unchanged lead/tasks; help scopes/roles.
+Mock Edge tests cover strict candidate JSON, bounds, denial before providers,
+free-only screened routing, catalogue/failure and prior public/private/project cases.
+Actual dashboard UI mocks passed 360/390 dark/light, selection preview and
+invalidation, inert before/after, denial/approval/reject/restore, focus/overflow and
+ordinary member read-only. Existing public/private mobile UI fixtures also passed.
+No real MFA, code mutation or provider request used. Physical phone and first
+owner-authenticated generation/approval remain Ryan's real-account verification.
+
+Read-only production preflight: exact project UUID and immutable founder username
+match; all nine reused permission/code/MFA helper source hashes match the reviewed
+fixture contracts. Scoped Stormbound grant is currently inactive; Ryan must
+enable his existing self-grant through Board after his own fresh MFA. This release
+does not activate it. AI enabled/moderation/automatic/founder-only flags remain true;
+operator active assignment count remains one. Existing Stormbound UI regression
+also passed 360/390/1440, founder and ordinary member, with mocked transport.
+
+Deployment receipt: installed once as `20261229184612_ai_code_approval` (committed
+file `20261229183000_ai_code_approval.sql`); do not reapply the local timestamp.
+Edge v17 ACTIVE/JWT-on, exact four-file source and all seven new SQL function
+source hashes verified. Candidate table is RLS-on, no direct anon/member/service
+access, zero rows. Authenticated-only member APIs and service-only provider gates
+verified; configuration fingerprint and one active operator unchanged; scoped
+Stormbound grant remains inactive pending Ryan’s own MFA/self-grant. Security
+advisors add one intentional private RLS/no-policy table and two guarded member
+APIs; no new anonymous-definer or password-protection warning. No live project
+content was inspected or mutated and no provider calls were used.

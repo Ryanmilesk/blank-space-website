@@ -242,9 +242,9 @@ members can read screened replies; only Ryan can request them. Public Ask Talia
 consent and posts remain separate. **Project AI consent & privacy** revokes
 future/in-flight requests. Author deletion removes the question and reply.
 
-AI guidance proposes tasks/patches only. Review and create/assign a task through
-Board, or copy a reviewed patch into **Notes & files → Shared code file**, keeping
-revision conflict checks. Nothing is applied by the AI. Reported replies enter
+AI guidance proposes tasks/patches only. Review and create/assign tasks through
+Board. The approved-code pilot below can merge an exact screened candidate after
+Ryan explicitly approves; ordinary guidance never edits files or tasks. Reported replies enter
 the AI moderation inbox as restricted metadata; detailed private reasons remain
 project-scoped. This release adds no delegated private-report browsing tool; Ryan
 can delete a reported project reply through its existing author control.
@@ -268,3 +268,46 @@ processing; existing history remains until deleted. Provider-processed text
 cannot be recalled. The same safety screening/free capacity limits apply.
 **← Public** returns to the public page. No live private conversation/provider
 call was used for testing; Ryan should personally verify first consent/send.
+
+
+### Stormbound: approve a Talia AI code candidate
+Open **My Projects → Stormbound → Notes & files → Shared code file → Talia AI code changes · approval required**.
+Direct link: `dashboard.html#workspaces/d3f5be8d-84a4-4b3a-a7f2-8c9781f5473a/code`.
+This pilot edits the existing `main.py` only. It requires Ryan's verified adult founder
+identity, current project membership, active scoped board/code grant and joined
+code-admin role. If absent, use **Board → Talia AI → Ryan’s project permissions**
+after founder MFA verification in Control Center. Existing project AI consent is
+also required. Deployment grants no permissions and changes no project code.
+
+Select the first/last lines of **your own non-sensitive code**, confirm ownership,
+and give a short instruction. **Prepare exact provider preview** shows precisely
+the selected code and instruction; only **Send previewed selection to Talia AI**
+sends it to Groq, with the small static navigation guide. Nothing else from the
+file, other files, history, tasks or conversations is sent. Edit the selection to
+invalidate a preview. Total request ≤2,000 UTF-8 bytes, selection ≤1,200 characters;
+use smaller selections if necessary. An empty file needs a human-saved starter.
+
+Generation stores an unexecuted candidate, not a file revision. Review filename,
+base/current revision, and full exact before/after. Check the review box and select
+**Approve & merge**: a server transaction saves the immutable candidate once through
+the existing code-history API, attributed to Ryan with an audit reference. Fresh
+MFA (existing 10-minute policy) is required to prepare, approve or restore. Changed
+base revisions, expired candidates (24 hours), deleted source AI submissions,
+revoked consent/access and duplicate approval are rejected. Generation must start
+within 10 minutes of preview; no automatic retries. **Reject candidate** changes no
+code. **Restore before as a new revision** is explicit and succeeds only while the
+merged revision is still latest; history is retained. This is not execution, a
+syntax guarantee, an auto-merge or automatic task completion. Replacement is
+bounded to 1,800 characters; whole file remains within existing 64 KiB limit.
+
+### Talia navigation help maintenance
+**Navigation help · where to find things** is available in Ask Talia's menu,
+private AI menu and the code-candidate panel. Public guide: **Guidelines → Talia
+navigation help** (`guidelines.html#ai-navigation`). Catalogue version
+`navigation-v1-20261229` contains reviewed routes and short current workflows
+only, selected server-side by feature flags, identity and scope/membership. It
+covers project proposals/reviews, task assignment, Board/Chat/Notes, code approval,
+private AI, Community/Messages and eligible Control Center entry. Private project
+links are excluded from public AI scope. Update the versioned SQL catalogue when
+routes change; never ingest raw ADMIN_GUIDE, private records or credentials into
+model context. Links confer no access and AI cannot perform these actions.

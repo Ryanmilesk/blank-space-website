@@ -198,3 +198,30 @@ and deletion history. Never expose its tables or relax owner checks to recover.
 Installed receipt: 20261229115247_founder_private_ai maps to the committed
 20261229113700 file; do not reapply by its local timestamp. Edge v16, JWT-on.
 No secret/configuration changes or live private messages/provider tests.
+
+### Stormbound code approval + navigation help
+Check installed versions before applying `20261229183000_ai_code_approval.sql`
+once with normal apply_migration. It is additive, contains no member/project
+updates or flag changes. Deploy `ask-talia` with JWT verification on and all four
+relative files: `index.ts`, `handler.mjs`, `screening.mjs`, `candidate.mjs`.
+No new secret, provider, quota or paid infrastructure is required. Existing
+Groq production model/free-plan flags remain untouched. Publish reviewed static
+modules and entry cache versions through existing Pages branch workflow.
+Verify RPC grants/RLS, migration status, Edge source/version and deployed bytes;
+never generate a production test proposal or read live source code for smoke tests.
+
+Rollback static/Edge to previous reviewed release if necessary; retain additive
+candidate storage/history and permissions. Human restore creates a new code
+revision only when the merged candidate is still latest; never overwrite later
+work or remove project data. Existing project grant revocation remains available.
+
+Deployment receipt: installed once as `20261229184612_ai_code_approval` (committed
+file `20261229183000_ai_code_approval.sql`); do not reapply the local timestamp.
+Edge v17 ACTIVE/JWT-on, exact four-file source and all seven new SQL function
+source hashes verified. Candidate table is RLS-on, no direct anon/member/service
+access, zero rows. Authenticated-only member APIs and service-only provider gates
+verified; configuration fingerprint and one active operator unchanged; scoped
+Stormbound grant remains inactive pending Ryan’s own MFA/self-grant. Security
+advisors add one intentional private RLS/no-policy table and two guarded member
+APIs; no new anonymous-definer or password-protection warning. No live project
+content was inspected or mutated and no provider calls were used.

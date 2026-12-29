@@ -138,3 +138,25 @@ Private-chat advisor deltas are two intentional private
 and one [authenticated definer API](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)
 with exact owner/role/age authorization tested in executable fixtures.
 No new anonymous definer function; existing password-protection follow-up unchanged.
+
+### Stormbound code candidate approval
+- Exact founder identity + verified adult/member eligibility, active scoped grant,
+  joined code-admin role and feature gates checked server-side; no operator bypass.
+- Fresh existing MFA for prepare/merge/restore; project consent checked at prepare,
+  provider gate and merge. Revoked/deleted source submissions cannot merge.
+- RLS/no direct candidate table grants. Member approval RPC rejects client body or
+  arbitrary filename. Service generation gate cannot be called with member JWTs.
+- Immutable candidate bound to existing main.py base revision. Existing project
+  lock + optimistic revision save makes approval atomic/idempotent under concurrency.
+  Human author/audit attributed; restore is a new revision, no loss of later edits.
+- Explicit own-line preview only; unchanged code assembled server-side, not sent to
+  provider. Strict output shape/bounds, existing fail-closed input/output screening,
+  provider limits and no code execution/tools/task side effects preserved.
+- Static help reads only roles/membership/features; public scope excludes private
+  project links; no raw documents, private messages/files or credentials read.
+- Executable local SQL and actual-page UI fixtures passed. Live device/MFA/provider
+  and actual live merge intentionally untested; no real code/provider calls used.
+
+Advisor delta: one intentional private [RLS/no-policy table](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)
+and two guarded [authenticated definer APIs](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
+No new anonymous definer or password warning; no direct grants on candidate data.

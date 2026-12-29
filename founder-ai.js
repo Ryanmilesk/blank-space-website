@@ -1,3 +1,4 @@
+import {navigationHelp} from './ai-help.js?v=1';
 import {stack,card,line,h,txt,label,link,btn,details,el,when,notify} from './ui.js';
 const POLICY='founder-private-ai-v1',SCOPE='founder-private';
 const privacy=()=>stack(txt('This chat is private to the verified adult founder, not the @talia member or operator. Groq processes messages you intentionally send and at most one previous exchange from this chat (truncated to 3,000 characters). No public, project, DM or file history is imported.'),txt('Existing safety screening and free-provider limits apply. Do not submit secrets or personal information. No tools or autonomous actions. Delete an exchange or clear this chat to remove its stored text and future context; text already processed by the provider cannot be recalled. Consent can be revoked here.'),link('Groq privacy','https://groq.com/privacy-policy/'),link('AI terms','guidelines.html#ask-talia'));
@@ -29,6 +30,7 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
    const info=details('Private AI privacy & consent',privacy());
    if(accepted)info.append(btn('Revoke private AI consent',async()=>{if(await mutate('revoke',{policy:POLICY}))notify('Private AI consent revoked. Existing history remains until deleted.')}));
    menu.replaceChildren(link('Public Ask Talia','ask-talia.html'),info,btn('Refresh private history',render),btn('Clear private chat',async()=>{if(confirm('Permanently remove all stored text from your private AI chat and cancel pending private replies? Public and project AI are unchanged.')){if(await mutate('clear'))notify('Private chat cleared')}}));
+   menu.append(await navigationHelp(db,'private'));
    compose.replaceChildren();say('');
    let enabled=false;
    try{enabled=(await invoke({action:'status',scope:SCOPE})).enabled===true}catch(e){if(active&&ticket===version)say(e.message)}

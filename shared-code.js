@@ -1,3 +1,4 @@
+import {codeCandidates,PROJECT as AI_PROJECT} from './code-candidates.js?v=1';
 import {stack,card,line,cluster,h,txt,label,btn,field,form,details,el,notify,when} from './ui.js';
 export async function sharedCode(ctx,project){
  const call=(action,p={})=>ctx.call('project_code',action,{project,...p});
@@ -44,6 +45,7 @@ export async function sharedCode(ctx,project){
     await load();
    }));
   }else view.append(txt(data.can_edit?'Older revision · view the latest before editing.':'Read only. Editors are the lead and designated project code admins.'));
+  if(project===AI_PROJECT&&ctx.state?.role==='founder'&&selected===data.current_revision&&selected>0)view.append(codeCandidates(ctx,project,data,()=>load()));
   if(data.can_manage)view.append(details('Project code admins',
    txt('These permissions apply to this file. Team role labels do not grant editing rights.'),
    ...data.editors.map(person=>form([
