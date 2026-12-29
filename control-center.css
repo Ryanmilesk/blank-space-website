@@ -29,3 +29,6 @@
 .control-center #sections button{font-size:.82rem;border-radius:12px;color:#b9c9ef;background:#151c2c;border:1px solid #465776;min-height:44px}
 .control-center #sections button[aria-pressed=true]{background:linear-gradient(120deg,#254aa4,#5943a2);color:#fff;border-color:#9cbeff}
 @media(max-width:600px){.control-center #sections{display:grid;grid-template-columns:1fr 1fr}.control-center #sections button{white-space:normal;padding:.65rem .4rem}}
+.control-center audio{max-width:100%;width:100%;min-height:44px}
+.control-center .control-preview img{display:block;margin:1rem 0;max-height:240px;object-fit:contain}
+.control-center li{margin:.7rem 0}.control-center li button{margin:.2rem}

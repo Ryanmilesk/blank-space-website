@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium'});try{
+ const page=await browser.newPage({viewport:{width:390,height:844}});page.setDefaultTimeout(5000);
+ await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='localhost')return r.fulfill({body:''});if(u.pathname==='/fixture.html')return r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div id="status" role="status"></div><main></main>'});const f=path.resolve('.'+u.pathname);return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''})});
+ await page.goto('http://localhost/fixture.html');await page.evaluate(async()=>{
+  const {projectChat}=await import('./project-chat.js?v=report-context1');window.reportMode='success';window.sent=[];window.legacy=[];
+  const ctx={state:{member:{id:'fixture-reader'}},call:async(name,action)=>action==='list'?{readonly:false,messages:[{id:'10',author:'fixture-author',name:'Fixture author',body:'Fixture content',stamp:'2026-12-28T12:00:00Z'}]}:true,db:{rpc:async(name,args)=>{sent.push([name,args]);return reportMode==='missing'?{error:{code:'PGRST202'}}:reportMode==='denied'?{error:{code:'P0001',message:'Denied fixture'}}:{data:'fixture-reference'}}},report:async(...p)=>legacy.push(p),request:async result=>{const r=await result;if(r.error)throw Object.assign(Error(),{publicMessage:'Denied fixture'});return r.data}};
+  window.dispose=projectChat(ctx,'fixture-project',document.querySelector('main'));
+ });
+ const report=()=>page.getByRole('button',{name:'Report message',exact:true});await report().waitFor();page.once('dialog',d=>d.accept('Fixture reason for report'));await report().click();await page.getByText('Report sent. Private project content remains restricted.',{exact:true}).waitFor();assert.deepEqual(await page.evaluate(()=>sent[0]),['bs_project_chat_report',{p:{project:'fixture-project',message:'10',reason:'Fixture reason for report'}}]);
+ await page.evaluate(()=>reportMode='missing');page.once('dialog',d=>d.accept('Fixture fallback reason'));await report().click();await page.waitForFunction(()=>legacy.length===1);assert.deepEqual(await page.evaluate(()=>legacy[0]),[null,'fixture-author']);
+ await page.evaluate(()=>reportMode='denied');page.once('dialog',d=>d.accept('Fixture denied reason'));await report().click();await page.getByText('Denied fixture',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>legacy.length),1);
+ const count=await page.evaluate(()=>sent.length);page.once('dialog',d=>d.dismiss());await report().click();assert.equal(await page.evaluate(()=>sent.length),count);await page.evaluate(()=>dispose());
+ console.log('Project report UI passed: exact string message ID, explicit reason, successful confirmation, missing-migration legacy fallback, denied requests never fall back, cancel has no side effects. Fixtures only.');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

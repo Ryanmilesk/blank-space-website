@@ -981,3 +981,12 @@ interrupted UI error was a fixture collision with browser window.history.
 Owner must approve migrations before backend activation. No MFA codes were read,
 no member records/roles changed, and founder tools are untouched. Studio work
 continues locally in a separate additive migration.
+
+
+## Control Center resumed checkpoint
+Core static release e5bf382 published safely locked. Studios/report follow-up code
+now verified locally (Shop/Lo-fi genuine draft-review-publish forms, nine-category
+case routing, safe project report fallback). control-preview Edge v1 deployed with
+JWT verification. Production core/studio/report migrations remain absent after
+confirmation expiry; operator inactive/unassigned, founder roles untouched. Exact
+remaining activation steps and test commands are in CONTROL_CENTER_PLAN.md.

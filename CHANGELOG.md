@@ -52,3 +52,11 @@ Added left/right labeled chat bubbles and accessible message action menus.
 Returning users can open the full safety disclosure and Terms from Message
 requests & privacy; first opt-in still shows it inline. Founder tools remain in
 their original locations. Safety rules, notices, reporting and audits unchanged.
+
+
+## Scoped Control Center studios and reports
+Added independently reviewed Shop/Lo-fi draft→publish workflows, all-category
+reasoned report cases, project-message provenance and bounded private audio preview
+Edge. Fresh MFA, private assignment/RLS and founder protections remain enforced.
+Fixture and mobile regression checks pass; production migrations remain blocked
+by expired connector confirmation, so operator access stays locked/inactive.

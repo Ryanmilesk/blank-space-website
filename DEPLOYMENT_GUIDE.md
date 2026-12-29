@@ -151,3 +151,16 @@ inert, never executed. Authors delete; members report; removals retain audit.
 Old posts/counters pruned opportunistically after30 days, not scheduled offline.
 Tests use local PostgreSQL/Chromium and mocked providers; real-device/provider
 classification and cross-browser real-account behavior remain unverified.
+
+
+## Control Center studios (backend not yet installed)
+Static Control Center is safe to publish locked. Three reviewed additive migrations
+005_control_center, 006_control_studios, 007_control_report_cases dated 20261228 are
+NOT applied in production: connector confirmation expired. Inspect history before
+applying with approved apply_migration; never bypass its gate. Exact order and
+inactive immutable-ID staging are in CONTROL_CENTER_PLAN.md. New control-preview
+Edge v1 is deployed with verify_jwt=true; built-in SUPABASE_URL, SUPABASE_ANON_KEY
+and SUPABASE_SERVICE_ROLE_KEY stay server-side, no frontend/new key input. It gates
+all signing/deletion through user-JWT RPCs and fixes private playback URLs at 60s.
+No broad Storage SELECT grant, paid infrastructure or operator activation. Real
+account-holder MFA/upload tests remain; no production test messages/media used.

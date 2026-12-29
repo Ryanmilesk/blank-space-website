@@ -199,3 +199,14 @@ same page separately, verifies their own MFA, and explicitly activates it with
 a reason. Founder can revoke there; ordinary founder tools remain unchanged.
 Re-verify at least every 10 minutes for operator operations. Do not share QR/setup
 keys or one-time codes. Review draft changes before Save & Publish.
+
+
+## Operator studios and report inbox
+Shop Studio and Lo-fi Studio are private draft systems: save → independent founder
+rights/age review → preview → explicit operator publication. Founder approvals are
+under Operator asset approvals on control-center.html after fresh MFA. Editing
+invalidates approval; a new revision must be reviewed. Existing founder artwork
+replacement and blank.beats tools stay unchanged. Member Moderation includes all
+nine report categories; DM/private project content and founder investigations are
+not delegated. See CONTROL_CENTER_PLAN.md for the current missing-database blocker
+and exact inactive assignment/enrollment/activation steps. Do not share OTPs.

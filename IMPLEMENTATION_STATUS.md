@@ -216,15 +216,13 @@ content denial, scoped Space accent/intro and feature preview/publish/versioned
 rollback. Drafts are session/assignment-epoch bound and reject stale conflicts.
 No DM/project private content, investigations, account edits, keys or SQL access.
 Reports continue through existing routes; gated polling updates operator badges
-without modifying founder notifications. Project member reports remain Profiles
-references because the existing route does not retain project-chat provenance.
+without modifying founder notifications. Legacy project member reports remain Profiles references because that route did not retain project-chat provenance; the later studio/report release adds membership-checked provenance for new reports.
 Local control-center-postgres.py and control-center-ui.cjs passed, including
 anonymous/ordinary/AAL1/stale MFA denial, immutable capability, conflicts, parallel
 publish, revocation, case/privacy checks and 360/390/1440 layouts with mocked MFA.
 No actual OTPs/member messages/uploads/purchases/provider calls used. Real MFA and
 Storage integrations remain for authorized account-holder verification.
-Studios initially unavailable in this core checkpoint; next additive migration
-will add scoped reviewed Shop and Lo-fi draft/upload/publication flows.
+Studios were unavailable in that core checkpoint; see the tested studio/report release below.
 
 ## Resumed Control Center release checkpoint
 Production inspection confirmed core schema absent. Two apply_migration calls
@@ -236,3 +234,38 @@ interrupted UI error was a fixture collision with browser window.history.
 Owner must approve migrations before backend activation. No MFA codes were read,
 no member records/roles changed, and founder tools are untouched. Studio work
 continues locally in a separate additive migration.
+
+
+## Control Center studio/report release · code tested, backend blocked
+Implemented Shop Studio (including Portrait avatars/banners, square artwork normalization,
+metadata/price/rarity/schedule, private drafts, independent founder rights/age review,
+revision-safe explicit publication) and Lo-fi Studio (private MP3 ≤20 MiB, existing
+quotas and admission lock, metadata/licensing/optional cover, ordered existing-room
+playlist drafts/review/publication). No purchases, Bits or live member content changed.
+All categories now have scoped case paths: Profiles, Posts, Media, Games, Shop,
+Voice, Projects, DM and AI. Private project/DM cases are references only with
+reasoned audited escalation; no transcript/investigation delegation. New project
+message reports validate current membership via the existing chat API and preserve
+string message IDs. Existing per-reporter/member cases aggregate private message
+provenance without replacing case history; historical provenance cannot be inferred.
+Existing founder notifications and permissions are untouched.
+
+Production inspection: migrations 202612280005/006/007 are absent. Earlier core
+migration confirmations expired twice; no bypass/retry loop, operator row or role
+change was performed. Published static UI remains explicitly locked. The tested
+control-preview Edge v1 is deployed with verify_jwt=true; authorization fails closed
+until the missing RPCs exist. It creates only backend-capped 60-second audio URLs,
+never arbitrary client paths or broad Storage SELECT permissions. Unused-upload
+discard locks out concurrent attachment; review leases bind revision and epoch.
+@talia activation remains inactive/unassigned. Real TOTP enrollment and fresh-MFA
+Storage upload/playback have NOT been tested using account-holder sessions.
+
+Passed: tests/control-preview.mjs; tests/control-center-ui.cjs;
+tests/control-studios-ui.cjs; tests/control-studios-postgres.py (includes core SQL);
+tests/project-report-ui.cjs; tests/mobile-navigation.cjs; changed JS syntax and
+git diff --check. Browser fixtures cover 360/390/1440, actual local image decoding
+and silent MP3 parsing, reviewed publish, playlist order and overflow. SQL fixtures
+cover all-category case privacy, revoked/AAL1/ordinary denial, duplicate/revision
+protection and concurrent publish/upload-quota admission. No production fixtures,
+real messages/uploads/purchases, OTPs or provider calls were used. Exact setup,
+limits and resumption are in CONTROL_CENTER_PLAN.md.

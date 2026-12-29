@@ -1,7 +1,7 @@
 import {spaceLabel} from './space-style.js';
 import {roadmap,decisionPolls} from './project-plan.js';
 import {sharedCode} from './shared-code.js';
-import {projectChat} from './project-chat.js';
+import {projectChat} from './project-chat.js?v=report-context1';
 import {stack,grid,line,cluster,h,txt,label,pill,card,link,notify,btn,field,form,details,progress,when,el} from './ui.js';
 
 const modes=['Open','Apply','Invitation only','Closed'];

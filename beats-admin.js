@@ -1,6 +1,6 @@
 import { btn, details, el, field, form, link, txt } from './ui.js';
 
-async function duration(file) {
+export async function duration(file) {
   const audio = new Audio();
   const source = URL.createObjectURL(file);
   try {

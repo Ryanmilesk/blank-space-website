@@ -87,3 +87,21 @@ to this release); see https://supabase.com/docs/guides/auth/password-security#pa
 - Local synthetic SQL, concurrent connections, mocked provider errors and mobile/
   desktop Chromium checks only. No production test DDL/member-data/provider access.
   New SQL not applied; flags not enabled. Existing chats/safety rules unchanged.
+
+
+## Operator release verification / pending activation
+- [x] Local fixtures: ordinary/anonymous/AAL1/stale-factor/session/AMR and revoked
+  operator denied; founder unchanged; no direct table/self-promotion access.
+- [x] Settings conflict/CAS, rollback, parallel publication and epoch invalidation.
+- [x] All report-source metadata, audited case reads, restricted DM/project and
+  protected-member denials; membership/removed-member project report checks.
+- [x] Rights/age review independent of author, exact revision+epoch review leases,
+  private MP3 quota reservations and concurrent admission; no direct signed URLs.
+- [x] Edge mocks: user authorization before signing, fixed60s, scoped unused-file
+  deletion, malformed/denied errors closed, no secret values returned/logged.
+- [ ] Production migrations/advisors, inactive assignment and genuine account-holder
+  TOTP/Storage verification: blocked by connector migration confirmation expiry.
+- [ ] Physical phone testing; browser fixtures cover 360/390/1440 only.
+Existing trusted-operator PNG/MP3 envelope/metadata checks are not hardened media
+malware scanning. Founder must review actual content/rights before publication.
+Do not broaden upload or private-message authority based on these fixture tests.

@@ -23,7 +23,7 @@ export function projectChat(ctx,project,host){
  function message(m){
   const body=el('p',m.body);body.className='project-chat-text';
   return stack(line(label(m.name),txt(when(m.stamp))),body,
-   m.author!==ctx.state.member.id&&btn('Report member',()=>ctx.report(null,m.author)));
+   m.author!==ctx.state.member.id&&btn('Report message',async()=>{const reason=prompt('Reason for reporting this project message · 8–500 characters')?.trim();if(!reason)return;if(!ctx.db?.rpc)return ctx.report(null,m.author);const response=await ctx.db.rpc('bs_project_chat_report',{p:{project,message:m.id,reason}});if(['PGRST202','42883'].includes(response.error?.code)){notify('Project-context reporting is not installed. Opening the existing member report.');return ctx.report(null,m.author)}await ctx.request(Promise.resolve(response));notify('Report sent. Private project content remains restricted.')}));
  }
  const older=btn('Load earlier messages',async()=>{
   if(!first)return;
