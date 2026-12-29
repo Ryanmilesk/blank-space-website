@@ -1,0 +1,83 @@
+# Founder maintenance / launch checklist
+
+This is a bounded readiness record, not a certification of every feature. Older
+pilot/count statements in other documents are historical. Keep test writes local.
+
+## Exact entry points
+- Member: public **Sign in** → Home. **Account → Sign out** ends this browser's
+  session only; **Sign out everywhere** is separate and requires confirmation.
+- Phone navigation: **Home | Community | My Projects | blank.play | More**.
+  Community hub has **General chat**, **Voice rooms**, **Messages** at the top.
+- Private DMs: Community → Messages. Both eligible adults must opt in; recipient
+  accepts the request before sending. Profile Message uses the same checks.
+- Joined work: My Projects → project → Board/Roadmap, Chat, Discussions, Notes &
+  files. Discovery is separate from private workspaces. Shared main.py stays inert;
+  member read / lead or designated-editor write; archives remain read-only.
+- Profile: More → My profile; Edit profile/customization. Bits Shop/Inventory are
+  in More on phones. Lo-fi lounges are in Community → Voice rooms.
+- Founder: Account / mobile More / Administration → **Control Center**. Back to
+  site keeps the normal founder experience, without signing out.
+- Assigned operator: sign-in/dashboard routes to control-center.html. Active
+  assignment AND fresh MFA (10 minutes) gate privileged reads/actions. No username
+  privilege, global admin promotion or private transcript browsing. Direct legacy
+  member permissions were not globally revoked; original rules still apply.
+
+## Verified in this pass
+- Read-only live checks: expected member/project/DM/voice/music/operator RPC
+  signatures exist and reject anonymous execution; one active operator and founder
+  retained. Control query-qualification migration is installed; no new ambiguous
+  SQL errors in the inspected post-repair log window.
+- Existing fixture suite was attempted once with bounded per-script timeouts.
+  See READINESS_RESULTS.md for exact pass/blocked/timeout counts and limits.
+  Actual SQL fixtures cover Control Center MFA/roles/revocation/query collisions,
+  AI founder/adult/consent/moderation/quota failures and project-chat membership.
+- New executable DM regression uses authenticated local users: reproduces text-ID
+  misordering/unread failure, fixes numeric ordering across 1–65, checks pagination,
+  request acceptance, blocks/opt-out/age/nonparticipants, private table access and
+  safety-review denial. No real inbox was read or written.
+- Phone/desktop fixtures exercise navigation, Home/profile, Messages, shared-code
+  copy/download, studios and Control Center. These do not prove real-device audio,
+  email delivery, online multiplayer or provider responses.
+
+## Before inviting a wider audience (priority order)
+1. **P1 — owner smoke test:** real email confirmation/recovery; two independent
+   opted-in adult DM sessions; project invite/join, task and note save, profile
+   reload; local sign-out without ending the other device. Do not use Stormbound
+   as a disposable test project. No account-holder MFA codes go into chat.
+2. **P1 — coverage gap:** restore missing tests/platform.mjs and tests/fixture.sql
+   plus the documented test-only PGlite dependency before relying on the older
+   broad database/browser suite or claiming clean-install/backup restoration.
+   Existing checked-in migrations lack portions of the historical foundation;
+   do not point a fresh deployment at production or blindly reapply migrations.
+3. **P1 — external/device validation:** two-account cross-network voice in both
+   directions, join/leave/rejoin/navigation cleanup, Bluetooth and phone suspension;
+   genuine multiplayer/rejoin; authorized media upload/playback and founder/operator
+   MFA. Fixture UI success is not proof of these integrations. Keep unavailable
+   modes disabled and preserve adult/blocked-member/IP-disclosure safeguards.
+4. **Security/operations:** review existing Supabase advisors, especially leaked
+   password protection; verify SMTP delivery, redirect allowlist and HTTPS. Confirm
+   backups include Auth, database and private Storage, and rehearse restoration in
+   isolation. This pass neither inspected secrets nor restored real data.
+
+## Free limits and weekly maintenance
+- No new paid service/model/fallback. Ask Talia remains a founder-only adult pilot;
+  explicit versioned consent, public disclosure, screening/reporting and provider
+  hard limits remain. Founder site-cap exemption is not unlimited provider usage.
+- Live music metadata: private MP3 bucket, 20 MiB/track, existing 64 MiB app storage
+  quota. This is NOT an egress/billing hard cap. Review Storage/Realtime/database
+  usage and provider free allowances in their dashboards before increasing traffic.
+- Review reports via authorized case tools, pending asset rights/age approvals,
+  errors and orphan media. Do not bulk-browse private messages or remove uploads
+  without following existing ownership/review and retention workflows.
+
+## Deployment and rollback
+- Serve locally with python3 -m http.server 8000 --bind 127.0.0.1. Normal Pages
+  release uses main and the existing managed build; no bundler/runtime dependencies.
+- Inspect production migration history first; apply only missing reviewed forward
+  migrations using normal Supabase confirmations. Never use live fixture writes.
+- Verify the Pages build commit and deployed runtime bytes. Record SQL version
+  separately: source filenames and hosted migration timestamps can differ.
+- Last compatible pre-pass static checkpoint: 290e872. Restore its reviewed tree
+  with a normal new commit if needed; never force-reset user work. Static rollback
+  does not undo SQL or user records. The DM ordering fix preserves the API and can
+  stay installed. Prefer corrective migrations; do not drop/recreate data tables.

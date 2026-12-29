@@ -7,7 +7,7 @@ function mock(){
  functions:{invoke:async(name,p)=>{calls.push([name,p.body]);return {data:p.body.action==='status'?(denied?{error:'AI_AGE_OR_ACCOUNT'}:{enabled,readiness:{issues:enabled?[]:['enable_flag']}}):failSubmit?{error:'screening_unavailable'}:{status:'published'}}}}})};
 }
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium'});try{
- for(const width of [360,390,1440])for(const mode of ['dark','light']){
+ for(const width of (process.env.BS_WIDTHS?process.env.BS_WIDTHS.split(',').map(Number):[360,390,1440]))for(const mode of (process.env.BS_MODES?process.env.BS_MODES.split(','):['dark','light'])){
   const page=await browser.newPage({viewport:{width,height:844},hasTouch:width<861,reducedMotion:'reduce'});page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(mode=>localStorage.setItem('bs-display',JSON.stringify({theme:mode,motion:true})),mode);
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.includes('supabase-js'))return r.fulfill({contentType:'text/javascript',body:'('+mock.toString()+')()'});if(u.hostname!=='localhost')return r.fulfill({body:''});if(u.pathname==='/supabase-config.js')return r.fulfill({contentType:'text/javascript',body:"window.blankSpaceSupabase={url:'https://fixture.invalid',publishableKey:'TEST_ONLY'}"});if(u.pathname==='/dashboard.html')return r.fulfill({body:'<a href="ask-talia.html">Ask Talia</a>'});const f=path.resolve('.'+u.pathname);return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
@@ -33,5 +33,5 @@ function mock(){
   if(width<861){await page.evaluate(()=>{const v=new EventTarget();Object.assign(v,{height:460,width:innerWidth,offsetTop:0,offsetLeft:0});Object.defineProperty(window,'visualViewport',{configurable:true,value:v});dispatchEvent(new Event('resize'))});const a=await send.boundingBox(),b=await page.locator('#mobile-destinations').boundingBox();assert(a.y+a.height<=b.y,'AI send hidden by navigation/keyboard');assert(b.y+b.height<=461)}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);await page.close();
  }
- console.log('Compact Talia actual-page fixtures passed 360/390/1440 light/dark: clean ready view, one-time consent/cancel/persistence/revoke/version change, context preview, exact payload, report/delete menus, safe bold/code/inert HTML, disabled/denied/guest/failure states, retained draft and keyboard/nav clearance. No provider calls or public test posts.');
+ console.log('Compact Talia actual-page fixtures passed widths '+(process.env.BS_WIDTHS||'360/390/1440')+' modes '+(process.env.BS_MODES||'dark/light')+': clean ready view, one-time consent/cancel/persistence/revoke/version change, context preview, exact payload, report/delete menus, safe bold/code/inert HTML, disabled/denied/guest/failure states, retained draft and keyboard/nav clearance. No provider calls or public test posts.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -67,3 +67,10 @@ Qualified history/audit columns that collided with PL/pgSQL patch/action names.
 Forward migration preserves active assignment, grants, MFA/RLS and all records.
 Added executable authenticated database regressions for both original failures
 and safe UI error-code feedback. No credentials, provider or moderation changes.
+
+
+## Bounded launch readiness
+Fixed authorized DM history ordering and resulting stale unread state with a
+backward-compatible numeric aggregate; added executable local member/privacy
+regression. Added concise founder launch/maintenance checklist and explicit suite
+coverage gaps. Existing UI, roles, AI safeguards and user/project data unchanged.

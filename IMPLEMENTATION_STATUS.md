@@ -318,3 +318,23 @@ No live private records, moderation actions, provider calls, account/credential
 changes, MFA codes or production test fixtures. Actual account-holder phone
 retest remains unverified; refresh Control Center and reverify only if its normal
 10-minute MFA freshness window has expired.
+
+
+## Bounded member/founder/operator launch-readiness pass
+One proven P1 fixed: DM history aggregated string IDs lexicographically, so IDs
+10+ could precede 2 and a seen cursor could leave newer messages unread. Forward
+migration 20261229074252_dm_numeric_history.sql applied as 20261229074812.
+Production source equality confirms only numeric aggregate ordering changed;
+string API IDs/pagination, grants, request acceptance, age/opt-in/block/report
+checks remain unchanged. No live message/profile/project/Stormbound reads or writes.
+
+Initial existing suite: 21 passes, seven blocked legacy integrations, one stale
+role-fixture failure, one full AI UI matrix over the 100-second budget. The stale
+visual fixture now matches the real status API and passes; a focused 390px dark
+AI consent/report/error UI recheck passes while full-matrix completion remains
+unverified. New actual PostgreSQL member regression passes 65 messages, numeric
+pagination/unread notifications and valid/invalid authorization. No test-only
+PGlite install or reconstruction of missing historical fixtures attempted.
+See READINESS_RESULTS.md and LAUNCH_CHECKLIST.md for commands, exact coverage,
+entry points, deployment/rollback, free limits and remaining owner checks. No
+redesign, widened AI access, private transcript inspection or new paid services.

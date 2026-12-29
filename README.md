@@ -1,3 +1,5 @@
+Current launch/maintenance guidance: [Founder launch checklist](LAUNCH_CHECKLIST.md). Earlier pilot release notes below are historical; use the checklist and current implementation status for readiness limits.
+
 Publishing follows Ryan's standing instruction in [Deployment guide](DEPLOYMENT_GUIDE.md). Publish authorized, scoped updates after required checks pass unless Ryan expressly asks to hold.
 
 > **Live release** — [Verification and remaining limits](ONLINE_RELEASE.md). Pages 389b289 and the Supabase expansion are live. Earlier pilot notes below describe previous checkpoints.
