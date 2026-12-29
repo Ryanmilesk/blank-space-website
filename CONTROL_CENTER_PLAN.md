@@ -32,8 +32,9 @@ expected locked-private-table and guarded authenticated-RPC notices; existing
 leaked-password-protection warning unchanged. Do not repeat installed migrations.
 
 The verified immutable @talia auth ID is staged in the private assignment table,
-active=false, epoch=0, with one staging audit record. No admin/staff role, MFA
-enrollment, account activation, member edit or project mutation was performed.
+with its original staging audit record. Ryan subsequently verified and activated
+the account; aggregate checks now show exactly one active assignment. The query
+repair does not modify assignment, roles, MFA, credentials or project/member data.
 control-preview Edge v1 remains deployed with JWT verification ON.
 
 1. Founder: signed-in Dashboard → Account → Control Center, or Administration →
@@ -90,3 +91,12 @@ fixture Unix socket (tests/ask-talia-postgres.py); never point it to production.
 - node tests/mobile-navigation.cjs
 - node --check on changed runtime JavaScript; git diff --check
 No new dependencies installed. Reviewed screenshots: /workspace/control-review/.
+
+
+## Deployed query repair
+20261229063850 control_query_qualification qualifies history v.patch and audit
+a.action to prevent PL/pgSQL name collisions. The checked-in forward migration is
+20261229063517_control_query_qualification.sql; do not reapply it. Runtime source
+comparison confirms only those two queries changed; all permission/MFA configuration
+and related RPC definitions are preserved. See IMPLEMENTATION_STATUS.md for tests
+and live-session limits.

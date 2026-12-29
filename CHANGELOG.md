@@ -60,3 +60,10 @@ reasoned report cases, project-message provenance and bounded private audio prev
 Edge. Fresh MFA, private assignment/RLS and founder protections remain enforced.
 Fixture and mobile regression checks pass; production migrations remain blocked
 by expired connector confirmation, so operator access stays locked/inactive.
+
+
+## Control Center production SQL repair
+Qualified history/audit columns that collided with PL/pgSQL patch/action names.
+Forward migration preserves active assignment, grants, MFA/RLS and all records.
+Added executable authenticated database regressions for both original failures
+and safe UI error-code feedback. No credentials, provider or moderation changes.

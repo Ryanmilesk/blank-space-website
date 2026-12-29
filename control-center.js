@@ -10,7 +10,7 @@ export async function controlCenter(db,root=document){
   catch{say('Could not sign out. Please retry.');}
   finally{signout.disabled=false}
  };
- const checked=async task=>{const {data,error}=await task;if(error){if(['PGRST202','42883'].includes(error.code))throw Error('Control Center database setup is not installed. Operator access remains locked.');const code=Object.keys(messages).find(k=>error.message?.includes(k));throw Error(messages[code]||'Operation unavailable. Check access and retry.')}return data};
+ const checked=async task=>{const {data,error}=await task;if(error){if(error.code==='42702')throw Error('Control Center query failed (42702). Please retry or report this code to the founder.');if(['PGRST202','42883'].includes(error.code))throw Error('Control Center database setup is not installed. Operator access remains locked.');const code=Object.keys(messages).find(k=>error.message?.includes(k));throw Error(messages[code]||'Operation unavailable. Check access and retry.')}return data};
  const call=(action,p={})=>checked(db.rpc('bs_control',{action,p}));
  const reason=()=>{const f=field('reason','Reason · 8–200 characters');f.lastChild.minLength=8;f.lastChild.maxLength=200;return f};
  async function refresh(){

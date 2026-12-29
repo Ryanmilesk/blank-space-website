@@ -292,3 +292,29 @@ syntax and git diff --check. No real account sign-ins/OTPs, provider calls or
 production member/project mutations. Physical phones and account-holder MFA remain
 unverified. Production release verification uses deployed file equality and the
 existing Pages build, without signing out live accounts.
+
+
+## Production Control Center query ambiguity repair
+Supabase logs at 2026-12-29 06:29:54 and 06:30:15 UTC confirmed 42702 errors
+in successful operator settings/audit reads: local PL/pgSQL patch/action names
+collided with unqualified column references. Forward migration
+20261229063517_control_query_qualification.sql was applied in production as
+20261229063850 (control_query_qualification). It modifies the deployed definition
+with exactly two table-qualified queries, preserving the 007 report changes,
+function signature/owner/grants/search_path, fresh-MFA guard and all data.
+Exactly one active assignment remains; assignment fingerprint and founder role
+are unchanged. Related assignment/studio/review/report RPC definitions were
+audited and remain unchanged. Security-advisor categories/counts unchanged.
+
+Executable PostgreSQL fixtures now reproduce BOTH original errors before applying
+the repair, then execute all four page read actions as authenticated roles with
+strict variable_conflict=error, plus populated settings history/audit, valid/invalid
+authorization, revocation, private-case and related studio/report paths. Earlier
+tests omitted valid settings/audit reads; those missing paths caused the gap.
+Passed tests/control-studios-postgres.py (includes core), control-center-ui.cjs
+and control-entry.cjs (360/390/1440), JS syntax and diff checks. The UI safely
+displays error code 42702 rather than misleading generic access feedback.
+No live private records, moderation actions, provider calls, account/credential
+changes, MFA codes or production test fixtures. Actual account-holder phone
+retest remains unverified; refresh Control Center and reverify only if its normal
+10-minute MFA freshness window has expired.

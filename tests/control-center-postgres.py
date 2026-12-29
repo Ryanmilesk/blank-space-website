@@ -1,11 +1,12 @@
 """Isolated local PostgreSQL fixtures only; no real accounts, MFA tokens or messages."""
 exec(open('tests/ask-talia-postgres.py').read().split("s='ask_talia_fixture_20261228'")[0])
+connection+=b" options='-c plpgsql.variable_conflict=error'"
 s='control_fixture'
 def ident(n):return '00000000-0000-4000-8000-'+str(n).zfill(12)
 def claims(n,aal='aal2',age=0):
  return f"select set_config('cc.claims',jsonb_build_object('sub','{ident(n)}','aal','{aal}','session_id','{ident(100+n)}','amr',jsonb_build_array(jsonb_build_object('method','totp','timestamp',extract(epoch from now())-{age})))::text,false);"
-def call(action,n=2,aal='aal2',**p):return sql(claims(n,aal)+f"select {s}.control('{action}','"+json.dumps(p).replace("'","''")+"')",True)
-def assignment(action,n=1,aal='aal2'):return sql(claims(n,aal)+f"select {s}.assignment('{action}','Fixture assignment reason')",True)
+def call(action,n=2,aal='aal2',**p):return sql(claims(n,aal)+f"set role authenticated;select {s}.control('{action}','"+json.dumps(p).replace("'","''")+"')",True)
+def assignment(action,n=1,aal='aal2'):return sql(claims(n,aal)+f"set role authenticated;select {s}.assignment('{action}','Fixture assignment reason')",True)
 try:
  sql(f'''create schema {s};
  create table {s}.users(id uuid primary key,email_confirmed_at timestamptz);
@@ -44,6 +45,16 @@ try:
  assert not assignment('activate',2)[0] # no self-promotion
  assert not assignment('activate',aal='aal1')[0]
  assert assignment('activate')[0]
+ # Reproduce the exact production failures with a valid authenticated operator.
+ for action,column in [('settings','patch'),('audit','action')]:
+  broken=call(action);assert not broken[0] and f'column reference "{column}" is ambiguous' in broken[1],broken
+ repair=Path('supabase/migrations/20261229063517_control_query_qualification.sql').read_text().replace('bs_private.',s+'.').replace('public.bs_control',s+'.control')
+ sql(repair)
+ # All four reads used by the actual page's Promise.all must succeed together.
+ for action in ['overview','settings','moderation_index','audit']:
+  valid=call(action);assert valid[0],valid
+  for n,aal in [(3,'aal2'),(2,'aal1'),(1,'aal2')]:
+   denied=call(action,n=n,aal=aal);assert not denied[0] and ('CC_DENIED' in denied[1] or 'CC_MFA_REQUIRED' in denied[1]),denied
  assert not call('overview',aal='aal1')[0]
  assert not call('overview',n=3)[0]
  assert not call('overview',n=1)[0] # Founder is not silently converted into an operator.
@@ -66,6 +77,8 @@ try:
  draft=json.loads(call('preview',version=0,patch=patch,reason='Fixture preview reason')[1]);assert sql(f"select accent from {s}.spaces")[1]=='#123456'
  assert call('publish',draft=draft['draft'])[0];assert not call('publish',draft=draft['draft'])[0]
  assert sql(f'select count(*) from {s}.control_versions')[1]=='1'
+ settings=json.loads(call('settings')[1]);assert settings['history'][0]['patch']==patch
+ audit=json.loads(call('audit')[1]);assert any(row['action']=='control.publish' for row in audit)
  undo=json.loads(call('preview_rollback',version=1,reason='Fixture rollback reason')[1]);assert call('publish',draft=undo['draft'])[0];assert sql(f"select accent from {s}.spaces")[1]=='#123456'
  assert not call('preview',version=2,patch=dict(kind='feature',key='voice_rooms',enabled=True),reason='Fixture invalid scope')[0]
  assert not call('preview',version=2,patch={**patch,'accent':'url(script)'},reason='Fixture invalid color')[0]

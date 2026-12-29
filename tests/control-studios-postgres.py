@@ -8,9 +8,9 @@ def chunk(t,data):return struct.pack('>I',len(data))+t+data+struct.pack('>I',zli
 png=base64.b64encode(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',512,512,8,6,0,0,0))+chunk(b'IDAT',zlib.compress((b'\0'+b'\0'*2048)*512))+chunk(b'IEND',b'')).decode()
 def studio(action,n=2,aal='aal2',**p):
  p.setdefault('epoch',epoch)
- return sql(claims(n,aal)+f"select {s}.studio('{action}','"+json.dumps(p).replace("'","''")+"')",True)
-def review(action,n=1,aal='aal2',**p):return sql(claims(n,aal)+f"select {s}.studio_review('{action}','"+json.dumps(p).replace("'","''")+"')",True)
-def reports(action,n=2,aal='aal2',**p):return sql(claims(n,aal)+f"select {s}.report_cases('{action}','"+json.dumps(p).replace("'","''")+"')",True)
+ return sql(claims(n,aal)+f"set role authenticated;select {s}.studio('{action}','"+json.dumps(p).replace("'","''")+"')",True)
+def review(action,n=1,aal='aal2',**p):return sql(claims(n,aal)+f"set role authenticated;select {s}.studio_review('{action}','"+json.dumps(p).replace("'","''")+"')",True)
+def reports(action,n=2,aal='aal2',**p):return sql(claims(n,aal)+f"set role authenticated;select {s}.report_cases('{action}','"+json.dumps(p).replace("'","''")+"')",True)
 def migrate(name):
  text=Path('supabase/migrations/'+name).read_text().replace('bs_private.',s+'.').replace('auth.',s+'.').replace('storage.objects',s+'.objects').replace('public.bs_members',s+'.members').replace('public.bs_posts',s+'.posts').replace('public.bs_features',s+'.features').replace('public.bs_reports',s+'.reports').replace('public.bs_art',s+'.art').replace('public.bs_is_leader()',s+'.is_leader()').replace('public.bs_control_studio_review',s+'.studio_review').replace('public.bs_control_studio',s+'.studio').replace('public.bs_control_reports',s+'.report_cases').replace('public.bs_control',s+'.control').replace('public.bs_project_chat_report',s+'.project_report').replace('public.bs_project_chat',s+'.project_chat')
  sql(text)
@@ -25,6 +25,7 @@ try:
  create table {s}.beats_queue(room uuid,track uuid,position int,primary key(room,track));''')
  migrate('202612280006_control_studios.sql')
  epoch=int(sql(f'select epoch from {s}.control_operator')[1])
+ assert studio('index')[0];assert review('index')[0]
  for action in ['index','reserve_audio','save','publish','open','submit_review']:
   assert not studio(action,aal='aal1')[0];assert not studio(action,n=3)[0]
  assert not review('index',n=2)[0];assert not review('index',aal='aal1')[0]
@@ -73,6 +74,8 @@ try:
  source=Path('supabase/migrations/202612210006_project_chat.sql').read_text().split('create or replace function public.bs_my_projects')[0].replace('bs_private.',s+'.').replace('auth.',s+'.').replace('public.bs_members',s+'.members').replace('public.bs_project_chat',s+'.project_chat')
  sql(source)
  migrate('202612280007_control_report_cases.sql')
+ assert reports('index')[0]
+ for action in ['overview','settings','moderation_index','audit']:assert call(action)[0]
  sql(f"insert into {s}.projects values('{ident(700)}','{ident(1)}','Planning');insert into {s}.team values('{ident(700)}','{ident(2)}','Joined');insert into {s}.project_messages(project,author,nonce,body) values('{ident(700)}','{ident(3)}','{ident(701)}','PRIVATE PROJECT FIXTURE')")
  def project_report(n=2):return sql(claims(n)+f"select {s}.project_report('{{\"project\":\"{ident(700)}\",\"message\":\"1\",\"reason\":\"Fixture project reason\"}}')",True)
  assert not project_report(3)[0];r=project_report();assert r[0],r;assert project_report()[1]==r[1]
