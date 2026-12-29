@@ -1,7 +1,7 @@
 import {accountStrip} from './account-strip.js?v=strip1';
 import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
 import {markSpace,spaceLabel} from './space-style.js';
-import {primary,groups,sectionOf,navLink,movableTalia,renderMobileNavigation} from './navigation.js?v=flat-nav1';
+import {primary,groups,sectionOf,navLink,movableTalia,renderMobileNavigation} from './navigation.js?v=viewport1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
 import { concernButton, myReports } from './concerns.js';
 import {

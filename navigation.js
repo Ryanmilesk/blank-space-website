@@ -65,12 +65,22 @@ if(!document.querySelector('#shell')){
 mobileTools();
 if(!document.querySelector('#shell')&&document.querySelector('.profile-header')){const ai=link('Ask Talia · AI','ask-talia.html','');ai.id='talia-launch';document.body.append(ai);movableTalia(ai)}
 
-// Keyboard changes the visual viewport on mobile even when the layout viewport
-// remains tall. Reserve the same bar height and anchor it above the keyboard.
+// Chrome/custom tabs can report a toolbar-sized innerHeight/visualViewport gap
+// while native fixed elements already follow the visible edge. Correct only the
+// measured occlusion, undoing our current inset before measuring the native edge.
 const fitMobileViewport=()=>{
- const v=window.visualViewport,root=document.documentElement;
- root.style.setProperty('--mobile-viewport-height',(v?.height||innerHeight)+'px');
- root.style.setProperty('--mobile-viewport-top',(v?.offsetTop||0)+'px');
- root.style.setProperty('--mobile-keyboard-inset',Math.max(0,innerHeight-(v?.height||innerHeight)-(v?.offsetTop||0))+'px');
+ const v=window.visualViewport,root=document.documentElement,nav=document.querySelector('#mobile-destinations');
+ const height=v?.height||innerHeight,top=v?.offsetTop||0;
+ const set=(name,value)=>{if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value)};
+ set('--mobile-viewport-height',height+'px');set('--mobile-viewport-top',top+'px');
+ let inset=0;
+ if(nav){const style=getComputedStyle(nav),rect=nav.getBoundingClientRect();
+  if(style.position==='fixed'&&rect.height)inset=Math.max(0,Math.round((rect.bottom+(parseFloat(style.bottom)||0)-top-height)*100)/100);
+ }
+ set('--mobile-keyboard-inset',inset+'px');
 };
-fitMobileViewport();addEventListener('resize',fitMobileViewport);window.visualViewport?.addEventListener('resize',fitMobileViewport);window.visualViewport?.addEventListener('scroll',fitMobileViewport);
+let viewportFrame=0;
+const scheduleMobileViewport=()=>{if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;fitMobileViewport()})};
+fitMobileViewport();
+addEventListener('resize',scheduleMobileViewport,{passive:true});addEventListener('scroll',scheduleMobileViewport,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleMobileViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleMobileViewport,{passive:true});

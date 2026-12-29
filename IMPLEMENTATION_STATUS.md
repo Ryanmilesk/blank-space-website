@@ -436,3 +436,29 @@ intended owner eligible; anonymous API and member service-gate execution denied;
 private tables RLS-on, founder quota/config hash unchanged and operator count 1.
 Advisors: two additional intentional private RLS/no-policy tables and one guarded
 authenticated definer API; anonymous-definer and password-warning counts unchanged.
+
+## Android mobile-nav viewport correction · 2026-12-29
+Root cause reproduced in Chromium fixtures: unconditional innerHeight minus
+visualViewport height treated restored browser chrome as a keyboard. With native
+fixed paint already on the visible edge, stale innerHeight +60px lifted the bar
+exactly 60px. Actual route bars are direct body children; no transformed/filter/
+contain ancestor was found in the fixture pages. No containing-block reset needed.
+Navigation now measures the native fixed bottom (undoing only its prior inset)
+and applies only real visual-viewport occlusion. Passive scroll/resize events
+coalesce into one animation frame, including custom-tab toolbar transitions.
+Scrollable pages reserve the corrected inset plus bar/safe-area padding; existing
+viewport-sized Community/AI layouts retain their composer-specific reservations.
+Tabs, styles, desktop and backend are unchanged. Entry cache tokens updated.
+
+New mobile-viewport.cjs first failed on baseline with an exact 60px gap, then
+passed Home/Spaces/My Projects/workspace/General at 360/390: scroll down/up,
+real resize, stale-toolbar metric model, keyboard/pan/dismiss, CDP safe-area env,
+end-of-content/send reachability, overflow and desktop hidden-nav check.
+A real hit-test also caught double reserved padding on Community: its viewport-
+sized layout must not inherit scroll-page occlusion padding. That scope is now
+explicit. Existing mobile-navigation.cjs verifies shared tabs/themes/More/chat
+controls after the frame-coalesced update; assertions wait for the scheduled
+layout frame and still test actual hit targets.
+All accounts/transports are fixtures; no live data/provider calls or writes.
+Physical Android browser/custom-tab toolbar behavior remains an owner-device test;
+synthetic viewport metrics are not a claim of physical reproduction.

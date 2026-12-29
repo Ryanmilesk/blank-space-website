@@ -94,7 +94,7 @@ body:has(#rail.open) #talia-launch.talia-floating,body:has(.member-rail.open) #t
  body nav#mobile-destinations>a[aria-current]::after{content:'';position:absolute;bottom:1px;left:calc(50% - 8px);width:16px;height:2px;border-radius:2px;background:var(--v-cyan,var(--text,#fff))}
  body nav#mobile-destinations>a:hover{background:var(--hover,#202226);color:var(--text,#fff)}
  body nav#mobile-destinations>a:focus-visible{outline:2px solid var(--accent,#83cfff);outline-offset:-3px}
- body:has(nav#mobile-destinations){padding-bottom:calc(var(--mobile-nav-height) + 8px)}
+ body:has(nav#mobile-destinations):not(.server):not(.ask-chat){padding-bottom:calc(var(--mobile-nav-height) + var(--mobile-keyboard-inset,0px) + 8px)}
  body.server:has(.community.ready){box-sizing:border-box;height:calc(var(--mobile-viewport-height,100dvh) + var(--mobile-viewport-top,0px));min-height:0;padding-bottom:var(--mobile-nav-height);overflow:hidden}
  body.server:has(.community.ready) .community.ready{height:auto;flex:1;min-height:0}
  body.server:has(.community.ready):has(.voice-strip:not([hidden])){padding-bottom:calc(var(--mobile-nav-height) + 72px)}
