@@ -210,3 +210,13 @@ replacement and blank.beats tools stay unchanged. Member Moderation includes all
 nine report categories; DM/private project content and founder investigations are
 not delegated. See CONTROL_CENTER_PLAN.md for the current missing-database blocker
 and exact inactive assignment/enrollment/activation steps. Do not share OTPs.
+
+
+## Dedicated Control Center entry
+Founder: Account → Control Center (mobile More), or Administration → Control Center.
+Back to site returns without signing out. The server-assigned operator's normal
+sign-in/dashboard entry routes to its dedicated Control Center. Inactive assignment
+shows private authenticator setup/activation instructions only, without privileged
+data. Sign out is local-scope. Existing founder experience and all server activation,
+fresh MFA, report privacy and audit gates remain unchanged. Direct legacy member
+permissions are preserved; this is not a global membership revocation.

@@ -28,6 +28,7 @@ export async function management(ctx) {
     founder = role === 'founder',
     admin = founder || role === 'administrator';
   const root = stack(label(role), link('Community & members', 'community.html#admin'));
+  if(founder)root.append(link('Control Center','control-center.html'));
   if(['founder','administrator','moderator','community moderator'].includes(role)&&state.adult)root.append(await (await import('./talia.js?v=auto2')).publicAIModeration(ctx));
   if(admin && state.features.workspaces && state.features.project)
     root.append(card(h('Project review'),txt('Manage proposal permissions under Skills, availability & permissions. Choose Review to approve teams and launches.'),cluster(link('Manage teams','#workspaces'),state.features.idea&&link('Review ideas','#idea'))));

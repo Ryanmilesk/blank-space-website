@@ -259,7 +259,7 @@ function navigation() {
       txt(p.name),projectUnread(p),cluster(link('Board','#workspaces/'+p.id+'/board'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')))));
     joined.className='my-projects-menu';nav.append(joined);
   }
-  const tools=details('Account',profile(),jump('settings'),state.features.direct_messages&&jump('messages'),jump('alerts'),jump('safety'),state.role&&jump('admin'),
+  const tools=details('Account',profile(),jump('settings'),state.features.direct_messages&&jump('messages'),jump('alerts'),jump('safety'),state.role&&jump('admin'),state.role==='founder'&&link('Control Center','control-center.html'),
     btn('Sign out',()=>signOut('local')),btn('Sign out everywhere',()=>signOut('global')));
   const install=el('button','Install blank.space');install.type='button';install.id='install-app';
   tools.append(install);
@@ -1307,6 +1307,7 @@ async function settings() {
       card(
         h('My account'),
         profile(),
+        state.role==='founder'&&link('Control Center','control-center.html'),
         prefs,
         txt(
           'Ranking requires a discoverable adult account. Activity details and online status stay private.',
@@ -1568,7 +1569,7 @@ const views = {
   mentions: inbox,
   radio,
   voice: () => voice.open(),
-  admin: async () => (await import('./management.js?v=auto2')).management(context()),
+  admin: async () => (await import('./management.js?v=control-entry1')).management(context()),
   play: async () => (await import('./play.js?v=knockout-solo1')).play(context()),
 };
 // Only timer-driven presentation changes are local. The server decides eligibility.
@@ -1685,6 +1686,11 @@ async function start() {
     return;
   }
   user = session.user.id;
+  const {signedInDestination}=await import('./operator-entry.js?v=1');
+  if(await signedInDestination(db,'')==='control-center.html'){
+    location.replace('control-center.html');
+    return;
+  }
   db.auth.onAuthStateChange((event, next) => {
     if (next?.user.id !== user) location.reload();
   });

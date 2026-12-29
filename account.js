@@ -188,7 +188,10 @@ if (config?.url && config.publishableKey && window.supabase) {
         }
       } else if (signingIn) {
         result = await client.auth.signInWithPassword({ email, password: accountPassword.value });
-        if (!result.error) window.location.assign('dashboard.html?start');
+        if (!result.error) {
+          const {signedInDestination}=await import('./operator-entry.js?v=1');
+          window.location.assign(await signedInDestination(client));
+        }
       } else if (config.publicRegistration) {
         result = await client.auth.signUp({
           email,
@@ -206,8 +209,8 @@ if (config?.url && config.publishableKey && window.supabase) {
       }
       if (result.error?.code === 'email_not_confirmed') checkInbox(email);
       else if (result.error) accountMessage.textContent = mailError(result.error);
-    } catch {
-      accountMessage.textContent = 'Could not connect. Please try again.';
+    } catch(error) {
+      accountMessage.textContent = error?.publicMessage || 'Could not connect. Please try again.';
     } finally {
       accountMessage.classList.remove('busy-inline');
       accountMode.disabled = accountEmail.readOnly = accountSubmit.disabled = false;

@@ -269,3 +269,26 @@ cover all-category case privacy, revoked/AAL1/ordinary denial, duplicate/revisio
 protection and concurrent publish/upload-quota admission. No production fixtures,
 real messages/uploads/purchases, OTPs or provider calls were used. Exact setup,
 limits and resumption are in CONTROL_CENTER_PLAN.md.
+
+
+## Dedicated Control Center entry follow-up
+Production migrations 005–007 are now installed and verified (20261229020408,
+20261229020444, 20261229020505), superseding the earlier confirmation blocker.
+The verified immutable operator assignment is staged inactive, epoch0, audited;
+no admin/staff role, MFA enrollment or activation. Founder unchanged.
+Server status routes the operator's sign-in/dashboard entry before member reads.
+Founder Account/Administration/mobile More link opens Control Center without
+logging out. Operator header keeps only Control Center branding and local-scope
+sign-out; inactive setup instructions reveal no privileged data. Scoped backend
+guards are unchanged. Existing direct member/profile/Community/API permissions
+remain subject to their original rules; routing is not blanket membership denial.
+No Stormbound or other member/project data changes. See CONTROL_CENTER_PLAN.md.
+
+Focused checks passed: node tests/control-entry.cjs (actual index sign-in form,
+Dashboard and workspace deep links, ordinary/admin/founder/operator role fixtures,
+inactive/fresh-MFA states, local sign-out errors/success, 360/390/1440);
+node tests/control-center-ui.cjs; node tests/mobile-navigation.cjs; changed JS
+syntax and git diff --check. No real account sign-ins/OTPs, provider calls or
+production member/project mutations. Physical phones and account-holder MFA remain
+unverified. Production release verification uses deployed file equality and the
+existing Pages build, without signing out live accounts.

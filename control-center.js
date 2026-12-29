@@ -3,15 +3,25 @@ const messages={CC_DENIED:'This session is not authorized for operator actions.'
 export async function controlCenter(db,root=document){
  const access=root.querySelector('#access'),panels=root.querySelector('#panels'),notice=root.querySelector('#notice');let current,settings,index,activeTab='moderation';const sections=root.querySelector('#sections');const selectTab=tab=>{activeTab=tab;for(const node of panels.children)node.hidden=node.dataset.tab!==tab;for(const b of sections.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab))};
  const say=text=>notice.textContent=text;
+ const signout=root.querySelector('#control-signout');
+ if(signout)signout.onclick=async()=>{
+  if(signout.disabled)return;signout.disabled=true;
+  try{const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;panels.replaceChildren();sections.hidden=true;location.replace('index.html#join')}
+  catch{say('Could not sign out. Please retry.');}
+  finally{signout.disabled=false}
+ };
  const checked=async task=>{const {data,error}=await task;if(error){if(['PGRST202','42883'].includes(error.code))throw Error('Control Center database setup is not installed. Operator access remains locked.');const code=Object.keys(messages).find(k=>error.message?.includes(k));throw Error(messages[code]||'Operation unavailable. Check access and retry.')}return data};
  const call=(action,p={})=>checked(db.rpc('bs_control',{action,p}));
  const reason=()=>{const f=field('reason','Reason · 8–200 characters');f.lastChild.minLength=8;f.lastChild.maxLength=200;return f};
  async function refresh(){
   panels.replaceChildren();sections.hidden=true;access.replaceChildren();
   try{current=await call('status');say('');
+   const dedicated=current.assigned&&!current.founder,home=root.querySelector('#control-member-home'),brand=root.querySelector('#control-brand');
+   if(home)home.hidden=dedicated;if(brand)brand.href=dedicated?'control-center.html':'dashboard.html#home';
    if(!current.assigned&&!current.founder){access.append(h('Ordinary member session'),txt('This account is not the designated Control Center operator. No site data or administrative controls are available.'),link('Return to blank.space','dashboard.html#home'));return}
    access.append(line(h(current.founder?'Founder authorization':'Designated operator'),txt(current.fresh_mfa?'MFA verification is fresh':'Fresh MFA required')));
-   if(!current.fresh_mfa){access.append(txt('Normal member access is unchanged. Verify an authenticator to unlock this separate interface.'),btn('Set up or verify authenticator',mfa));return}
+   if(dedicated&&!current.active)access.append(card(h('Operator setup'),txt('Assignment inactive. Enroll and verify your authenticator here, then ask the existing founder to activate the designated assignment from their Control Center. No monitoring data or studio actions are available until activation and fresh MFA.')));
+   if(!current.fresh_mfa){access.append(txt(dedicated?'Verify your authenticator to continue in operator mode.':'Your founder experience is unchanged. Verify an authenticator for these separate controls, or return to the site.'),btn('Set up or verify authenticator',mfa));return}
    if(current.founder){const reviews=stack();access.append(details('Operator asset approvals',btn('Load pending studio reviews',async()=>{const {studioReviews}=await import('./control-studios.js?v=1');reviews.replaceChildren(await studioReviews(db))}),reviews));access.append(details('Operator activation & revocation',txt('Existing founder tools are unchanged. This changes only the designated operator capability. Current state: '+(current.operator_active?'active':'inactive')),
     form([reason()],'Activate designated operator',p=>assignment('activate',p.reason)),form([reason()],'Revoke operator',p=>assignment('revoke',p.reason)),link('Existing Founder Control Centre','dashboard.html#admin')))}
    if(!current.active){access.append(txt(current.assigned?'MFA verified. Waiting for founder activation.':'Founder role is not an operator assignment. Use the separate activation controls or existing founder tools.'));return}
