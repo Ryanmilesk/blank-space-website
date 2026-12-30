@@ -151,7 +151,7 @@ export async function classroom(ctx) {
     ),
   );
   const practice=card(label('Code Space / self-paced'),h('Python Practice Lab'),
-    txt('12 short exercises, optional hints and a receipt challenge. Public, low-data and downloadable for offline practice. Progress stays on your device; no Bits or account changes.'),cluster(link('Open Python Practice Lab','python-practice.html','btn'),link('Open Python Workspace','python-workspace.html','btn')),txt('Workspace: edit and download your own Python with assertion templates. Browser execution is not enabled.'));practice.classList.add('practice-feature');
+    txt('12 short exercises, optional hints and a receipt challenge. Public, low-data and downloadable for offline practice. Progress stays on your device; no Bits or account changes.'),cluster(link('Open Python Practice Lab','python-practice.html','btn'),link('Open Python Workspace','python-workspace.html?v=run1','btn')),txt('Workspace: write, run and test your own small Python examples locally in isolated MicroPython. No servers or package installs.'));practice.classList.add('practice-feature');
   return stack(
     practice,
     controls,

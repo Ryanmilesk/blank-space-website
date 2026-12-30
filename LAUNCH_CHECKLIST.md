@@ -221,3 +221,24 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
 - Next runner work and official source integrity/license research are in
   PYTHON_WORKSPACE_CHECKPOINT.md and PYTHON_RUNTIME_RESEARCH.json. Do not enable
   execution before real sandbox/resource/isolation tests pass.
+
+## Python Workspace real local runner continuation
+- Exact phone entry: **Home → Python Workspace** near the top; also **My Projects
+  → Python Workspace** or **Create → Python Workspace**. Course/project content
+  may be empty. Existing Learning availability still controls shortcuts.
+- **Run** executes the current source in a new opaque-frame worker. **Test**
+  first opens the assertion template for review, then executes source + template.
+  **Stop** cancels loading/execution. No automatic rerun. Output/errors are plain
+  text next to the controls; editing and UTF-8 downloads remain available.
+- Compatible Chromium fixtures prove real MicroPython, raw output/memory/time
+  caps, Stop/restart, actual opaque storage/cookie/parent/network denial, no host
+  bridge, strict messages and integrity failure before execution. No project or
+  backend/provider writes. This is not full CPython or a formal security audit.
+- First launch ~402 KiB. WASM 8 MiB maximum + Python heap 2 MiB; other browser
+  overhead is separate. 2.5s run, 16 KiB output, 28 KB source including tests.
+  No input(), host files, devices, network or packages. Downloaded HTML edits
+  offline; runtime offline is not promised.
+- Owner phone check: tap the Home shortcut; Run print(1+1), repair/fail an
+  assertion, Stop an infinite loop, run again, copy/download to Pydroid. Check
+  keyboard, browser toolbar and actual file opening. Other browsers may fail
+  closed on sandbox/worker/CSP support; no insecure fallback is provided.

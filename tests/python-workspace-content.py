@@ -13,7 +13,8 @@ source = page.read_text()
 script = re.search(r'<script>\n(.*?)</script>', source, re.S).group(1)
 style = re.search(r'<style>\n(.*?)</style>', source, re.S).group(1)
 digest = lambda value: base64.b64encode(hashlib.sha256(('\n' + value).encode()).digest()).decode()
-csp = "default-src 'none'; script-src 'sha256-" + digest(script) + "'; style-src 'sha256-" + digest(style) + "'; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+frame_hash = base64.b64encode(hashlib.sha256(Path('python-runtime/frame.js').read_bytes()).digest()).decode()
+csp = "default-src 'none'; script-src 'self' 'sha256-" + digest(script) + "' 'sha256-" + frame_hash + "' 'wasm-unsafe-eval'; style-src 'sha256-" + digest(style) + "'; connect-src 'self'; worker-src blob:; frame-src about:; object-src 'none'; base-uri 'none'; form-action 'none'"
 if '--write-csp' in sys.argv:
     source = re.sub(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)', lambda m: m[1] + csp + m[2], source)
     page.write_text(source)
@@ -21,9 +22,9 @@ assert 'content="' + csp + '"' in source, 'Inline content changed: regenerate CS
 for forbidden in [r'<script[^>]+src=', r'\beval\s*\(', r'\bnew\s+(Worker|Function|WebSocket|XMLHttpRequest)\b', r'\bfetch\s*\(', r'\b(localStorage|sessionStorage|indexedDB)\b', r'document\.cookie', r'innerHTML\s*=']:
     assert not re.search(forbidden, source), forbidden
 assert source.count(' disabled aria-describedby="runner-state runtime-info"') == 3
-assert 'Browser execution is not enabled' in Path('learning.js').read_text()
-assert "'Open Python Workspace','python-workspace.html'" in Path('learning.js').read_text()
-assert 'href="python-workspace.html"' in Path('python-practice.html').read_text()
+assert 'Open Python Workspace' in Path('learning.js').read_text()
+assert "'Open Python Workspace','python-workspace.html?v=run1'" in Path('learning.js').read_text()
+assert 'href="python-workspace.html?v=run1"' in Path('python-practice.html').read_text()
 for route in ['python-practice.html', 'dashboard.html#learning']:
     assert 'href="https://ryanmilesk.github.io/blank-space-website/' + route + '"' in source, 'Downloaded HTML needs absolute online learning links'
 assert 'python-workspace' not in Path('sw.js').read_text(), 'No service-worker code caching'
@@ -54,5 +55,5 @@ for task in tasks:
         pass
     else:
         raise AssertionError('Template failed to reject broken fixture: ' + task['id'])
-assert len(source.encode()) < 24000
-print('Workspace content passed: pinned inline CSP, no execution/network/storage bridge, 4 independent reference/mutation assertion fixtures, existing links and unchanged cache policy. No learner code executed.')
+assert len(source.encode()) < 30000
+print('Workspace content passed: pinned inline CSP, no main-page execution/storage bridge, 4 independent reference/mutation assertion fixtures, existing links and unchanged cache policy. No learner code executed.')

@@ -1,10 +1,23 @@
 {
-  "status": "research_only_execution_disabled",
-  "runtime_assets_shipped": false,
+  "status": "restricted_micropython_browser_runtime_verified_chromium",
+  "runtime_assets_shipped": true,
   "micropython": {
     "version": "v1.27.0",
     "source_commit": "78ff170de9e32c79db6e64d3e33d2bd60002bdcd",
-    "license": "MIT; any future build needs bundled dependency license inventory"
+    "license": "MIT; distributed notices in python-runtime/LICENSES",
+    "build": {
+      "emscripten": "4.0.18",
+      "port": "python-runtime/port",
+      "manifest": "python-runtime/manifest.js",
+      "wasm_sha256": "53df9225f571d4a4795b0b3af5c81e857bc7282e26d1ffcd2a651b34b1994f1d",
+      "wasm_initial_bytes": 8388608,
+      "wasm_maximum_bytes": 8388608,
+      "python_heap_bytes": 2097152,
+      "worker_timeout_ms": 2500,
+      "output_limit_bytes": 16384,
+      "lazy_assets_bytes": 405718,
+      "browser_boundary": "opaque allow-scripts-only srcdoc + disposable dedicated worker; no JS/host modules"
+    }
   },
   "pyodide": {
     "version": "0.29.3",
@@ -31,7 +44,8 @@
           "bytes": 7753
         }
       ]
-    }
+    },
+    "shipped": false
   },
   "official_source_checksums": [
     {

@@ -1,3 +1,9 @@
+## Python Workspace continuation — real local runner
+- Home, My Projects and Create expose compact Python Workspace / Practice Lab links near the top, even with empty courses/projects. Learning-off hides them; no new bottom tab or role changes. Shortcut-only release f4c0b8b is already Pages verified.
+- Genuine pinned MicroPython 1.27.0 compiled with Emscripten 4.0.18: opaque allow-scripts-only frame + disposable worker, no JS/host/file/network modules; SHA-256 lazy assets ~402 KiB including controller. Fixed compiled WASM min/max 8 MiB, 2 MiB Python heap, 2.5s deadline, raw-byte 16 KiB output cap, Stop/fresh restart/hidden-tab cleanup. No main-origin Python/runtime evaluation, server or provider calls.
+- Passed actual WASM function/loop/assertion/error/GC/memory/output/infinite-loop tests; opaque storage/auth-cookie/parent and worker network probes; forged messages and tampered assets denied. Real Run/Test/Stop UI at 360/390/1440 passed, including download failure, Stop during controller loading, preserved code and no automatic retry. Editing/export/offline-copy and Practice Lab/code-approval regressions passed.
+- Runtime offline is not promised; downloaded HTML remains editing-only. Physical Android/iOS/Firefox/Safari/Pydroid still need owner/device checks. Details/build/licenses: python-runtime/README.md; current checkpoint: PYTHON_WORKSPACE_CHECKPOINT.md. No migration, backend, permissions, AI, shared project code or service-worker changes.
+
 ## Python discoverability continuation
 - Signed-in Home, My Projects and Create now expose compact Python Workspace / Practice Lab links near the top, independently of course/project content. Existing Learning availability controls visibility; no bottom tab or permission changes.
 - `tests/python-shortcuts.cjs` passed ordinary-member fixtures at 360/390px, empty courses/projects and Learning off, including opening the real editor route.

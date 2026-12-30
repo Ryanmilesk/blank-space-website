@@ -32,7 +32,7 @@ import {
   icon,
 } from './ui.js';
 import { loadMedia, submitMedia, myMedia } from './media.js';
-import { classroom, chooseSubject } from './learning.js?v=workspace1';
+import { classroom, chooseSubject } from './learning.js?v=python3';
 const { appearance } = window;
 const pages = {
   home: 'Home',
@@ -375,7 +375,7 @@ function rankPanel() {
 }
 function pythonShortcuts(){
   if(!available('learning'))return;
-  const shortcuts=card(line(h('Python tools'),cluster(link('Python Workspace','python-workspace.html','btn primary'),link('Practice Lab','python-practice.html','btn'))));
+  const shortcuts=card(line(h('Python tools'),cluster(link('Python Workspace','python-workspace.html?v=run1','btn primary'),link('Practice Lab','python-practice.html','btn'))));
   shortcuts.classList.add('python-shortcuts');shortcuts.setAttribute('aria-label','Python learning shortcuts');return shortcuts;
 }
 async function home() {
