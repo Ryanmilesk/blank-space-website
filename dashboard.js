@@ -32,7 +32,7 @@ import {
   icon,
 } from './ui.js';
 import { loadMedia, submitMedia, myMedia } from './media.js';
-import { classroom, chooseSubject } from './learning.js?v=teams1';
+import { classroom, chooseSubject } from './learning.js?v=practice1';
 const { appearance } = window;
 const pages = {
   home: 'Home',

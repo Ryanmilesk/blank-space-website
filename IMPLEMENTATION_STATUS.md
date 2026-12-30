@@ -641,3 +641,14 @@ Regression fixtures: tests/mobile-reliability.cjs, tests/reliability-routes.cjs,
 tests/sw-privacy.cjs plus existing mobile-viewport, founder-ai-ui and ask-talia-ui.
 See LAUNCH_CHECKLIST.md for behavior and remaining real-phone smoke test. No live
 messages, account writes, private reads, provider calls, billing or fallback activation.
+
+
+### Python Practice Lab — bounded public learning addition
+Added python-practice.html (self-contained ~24 KB), one Classroom CTA in learning.js
+and cache-version bumps only. Twelve short exercises, two optional hints, safe
+fixed-answer checks, explanation, session/opt-in exercise-ID progress with clear,
+HTML download and inert receipt-starter download/copy. No Python execution, API,
+private data, rewards, server writes or SW caching. Tests: python-practice-content.py,
+python-practice-ui.cjs (360/390/1440, original Classroom and offline downloaded
+bytes), focused existing mobile-navigation.cjs. All passed; file:// is blocked by
+managed browser, so actual Android file opening/Pydroid remains owner verification.

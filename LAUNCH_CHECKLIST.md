@@ -139,3 +139,26 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   and retry deliberately. Test real keyboard and Bluetooth/audio separately.
   Synthetic viewport/transport success does not establish physical Android,
   carrier connectivity or live provider behavior. OpenRouter remains inactive.
+
+
+## Python Practice Lab · 2026-12-30
+- Classroom/Resources → **Open Python Practice Lab**; public standalone route
+  `python-practice.html`. Twelve original deterministic exercises, no Python/eval
+  runtime, account requirement, AI/provider/network API, Bits or certificates.
+- ~24 KB self-contained HTML/CSS/JS. Download HTML while connected, then open the
+  saved file in a browser; downloading uses data. Pydroid is optional for the inert
+  receipt starter. The page never runs that Python or accesses device files.
+- Default progress is current-page memory only. Explicit device opt-in stores only
+  completed exercise IDs in `bs-python-practice-v1`; turn off or Clear to remove.
+  No answers, code, names, accounts or private tutoring context are stored/imported.
+- Independent stdlib Python checks verified all 12 answers, safe-path/UTF-8/JSON
+  reasoning and starter assertions (stub/incorrect implementation fail, independent
+  reference passes). Browser fixtures verified Classroom preserves lessons/filters,
+  correct/wrong answers, staged hints, reset/storage, copy fallback and downloads at
+  360/390/1440, dark/light/forced colors, keyboard focus and no root overflow.
+- Exact downloaded HTML bytes also worked offline. This managed Chromium blocks
+  file:// opening; fixtures respected that policy and rendered those bytes in a
+  fresh offline document. Ryan must verify Android Downloads → browser opening and
+  the starter in his own Pydroid install. No physical-device/Pydroid claim is made.
+- Existing focused Home/My Projects/blank.play navigation regression passed at
+  360/390. No backend, permissions, service-worker cache, provider or nav changes.
