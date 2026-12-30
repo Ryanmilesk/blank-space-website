@@ -1,3 +1,9 @@
+## Python Workspace Phase 3 — safe editing checkpoint
+- `python-workspace.html` (~21 KB) is linked beside Practice Lab in Classroom and from Practice Lab. Four starters + blank editor, indentation, editable assertion templates, UTF-8 copy/download, unsaved-change guard, pristine offline HTML download. No code storage, server/AI calls or project writes.
+- Actual Run/Stop/Test stay disabled. Official pinned MicroPython/Pyodide source/license research and Pyodide core SHA-256 verification are recorded in PYTHON_RUNTIME_RESEARCH.json; no runtime bytes shipped. Robust execution isolation and hard limits were not established in this bounded window.
+- Passed content/reference/mutation fixtures and rendered workspace 360/390/1440 dark/light/contrast: inert code probes, no network/storage, export, copy failure, indentation, replacement guard, keyboard resize and downloaded-byte offline editing. Existing Practice Lab UI/content regressions passed. Managed browser blocks physical file:// opening; Android/Pydroid still needs Ryan's device.
+- Resume exact security/build gates in PYTHON_WORKSPACE_CHECKPOINT.md. No migrations, backend/provider, accounts, permissions, service-worker cache or code-merge changes.
+
 ## GUI polish Phase 2 — verified visual release
 - Consolidated the shared craft/material styles (system type, readable tokens, calm surfaces, purposeful primary actions) rather than adding another global override sheet.
 - Landing/Home, Community, Create/Board, Classroom/Practice Lab, blank.play, Shop, public/private Talia and Control Center retain existing workflows with refined hierarchy, cards, spacing, accents and focus. Bottom navigation and all backend/AI files are unchanged.

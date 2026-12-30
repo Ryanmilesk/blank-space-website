@@ -207,3 +207,17 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   General/DM/Talia; view a purchased profile banner/frame; open/edit/cancel profile;
   inspect light/AMOLED/high contrast on the actual screen. Managed browser blocks
   file:// opening; Practice Lab downloaded bytes were tested offline instead.
+
+## Python Workspace editing milestone
+- Classroom → **Open Python Workspace**, beside Practice Lab; direct
+  `python-workspace.html`. Editing/templates/downloads work; **Run/Stop/Test are
+  disabled**. Reference output is never presented as an executed result.
+- Own practice code only, memory-only page edits, no auth/AI/backend/runtime
+  requests. Copy/download before closing. Downloaded empty HTML excludes edits.
+- Workspace UI/content and existing Practice Lab regressions passed on synthetic
+  360/390/1440 dark/light/contrast fixtures. Offline downloaded bytes were tested;
+  managed policy blocks actual file://. Ryan should verify file opening and
+  .py copy/download in Android/Pydroid; external execution belongs to that app.
+- Next runner work and official source integrity/license research are in
+  PYTHON_WORKSPACE_CHECKPOINT.md and PYTHON_RUNTIME_RESEARCH.json. Do not enable
+  execution before real sandbox/resource/isolation tests pass.

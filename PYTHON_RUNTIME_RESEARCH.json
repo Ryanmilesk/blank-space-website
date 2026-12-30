@@ -1,0 +1,66 @@
+{
+  "status": "research_only_execution_disabled",
+  "runtime_assets_shipped": false,
+  "micropython": {
+    "version": "v1.27.0",
+    "source_commit": "78ff170de9e32c79db6e64d3e33d2bd60002bdcd",
+    "license": "MIT; any future build needs bundled dependency license inventory"
+  },
+  "pyodide": {
+    "version": "0.29.3",
+    "license": "MPL-2.0 core; CPython and bundled dependencies need separate license inventory",
+    "verified_archive": {
+      "url": "https://github.com/pyodide/pyodide/releases/download/0.29.3/pyodide-core-0.29.3.tar.bz2",
+      "bytes": 5986900,
+      "digest": "sha256:83b764fe1a0ab6a2d76dba035fbef7284e06dac945a958be2d6447eced592f5a",
+      "runtime_files": [
+        {
+          "name": "pyodide/pyodide.mjs",
+          "bytes": 17616
+        },
+        {
+          "name": "pyodide/pyodide.asm.wasm",
+          "bytes": 8647684
+        },
+        {
+          "name": "pyodide/python_stdlib.zip",
+          "bytes": 2423989
+        },
+        {
+          "name": "pyodide/python_cli_entry.mjs",
+          "bytes": 7753
+        }
+      ]
+    }
+  },
+  "official_source_checksums": [
+    {
+      "url": "https://raw.githubusercontent.com/micropython/micropython/v1.27.0/ports/webassembly/README.md",
+      "sha256": "f9b2d253ee552db8cade0a4ba06cf0b7393a47fbfe9f337e9952de3b456210ca"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/micropython/micropython/v1.27.0/LICENSE",
+      "sha256": "419137268636eb7d29b83c68e4f5f4494bcb172c24b18a122eb46312c4966940"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/micropython/micropython/v1.27.0/ports/webassembly/mpconfigport.h",
+      "sha256": "fbc4d0e2d59158d68088159ddd1b83a70a7942bb027741911dce25444b73fa9d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/micropython/micropython/v1.27.0/ports/webassembly/modjsffi.c",
+      "sha256": "3a0f53166caa9c40652cb35b53814e535daa4d586484f2ceab2d5bb57734dcbf"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/micropython/micropython/v1.27.0/ports/webassembly/Makefile",
+      "sha256": "db3ba3537db863282c569dd3f863ea39188312cdf1b56df56ab43c2fbdeed356"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pyodide/pyodide/0.29.3/LICENSE",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pyodide/pyodide/0.29.3/docs/usage/webworker.md",
+      "sha256": "7932c84d1aed9a3102b210da74ce33737c7ff6ad3e1867f775ae854a9f5cbeec"
+    }
+  ]
+}
