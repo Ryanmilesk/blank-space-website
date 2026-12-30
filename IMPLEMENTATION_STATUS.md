@@ -777,3 +777,20 @@ writes. Existing provider/safety mocks, public 360 dark, private 390 and General
 Stormbound 360/390 regressions passed. All synthetic; no real messages/provider calls.
 Pending beyond milestone: persistent/shared grounded replies and deliberately
 previewed provider-bound richer summaries. Calls/games remain separate.
+Deployment receipt: runtime `111d7b907bb03a46ce1218619fc82f2bcad9fad0`.
+Migration installed once via normal connector as
+`20261230162246_talia_read_only_facts` (source filename above). Exact installed
+function-body hash matches reviewed SQL; stable flag and authenticated-only ACL
+confirmed, including anon/service-role denial. Existing guidance, Quick Approvals,
+public/mention/private AI gate hashes unchanged. Edge ask-talia remains ACTIVE v19,
+JWT verification on; no Edge deployment, secrets or AI/provider flags changed.
+Pages built exact runtime commit and 18 live files byte-matched, including unchanged
+approvals, Python runner, navigation and shared code. Security advisors retain
+existing RLS-no-policy info/definer-function warnings/password-protection warning;
+new authenticated definer is deny-by-default and all checks are inside the function.
+Rollback if needed: remove frontend interception, then a reviewed forward migration
+may drop only bs_talia_facts(jsonb); no user data or transcript rollback is involved.
+Live 390px Pages entry smoke passed actual public composer → timestamp/source card
+with an isolated synthetic session/count and all backend traffic blocked. No real
+member messages, project data, approvals or provider calls were used. Physical phone
+keyboard/clock and real-founder consent/lookup still need Ryan's account test.
