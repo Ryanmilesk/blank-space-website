@@ -1,3 +1,7 @@
+## Python discoverability continuation
+- Signed-in Home, My Projects and Create now expose compact Python Workspace / Practice Lab links near the top, independently of course/project content. Existing Learning availability controls visibility; no bottom tab or permission changes.
+- `tests/python-shortcuts.cjs` passed ordinary-member fixtures at 360/390px, empty courses/projects and Learning off, including opening the real editor route.
+
 ## Python Workspace Phase 3 — safe editing checkpoint
 - `python-workspace.html` (~21 KB) is linked beside Practice Lab in Classroom and from Practice Lab. Four starters + blank editor, indentation, editable assertion templates, UTF-8 copy/download, unsaved-change guard, pristine offline HTML download. No code storage, server/AI calls or project writes.
 - Actual Run/Stop/Test stay disabled. Official pinned MicroPython/Pyodide source/license research and Pyodide core SHA-256 verification are recorded in PYTHON_RUNTIME_RESEARCH.json; no runtime bytes shipped. Robust execution isolation and hard limits were not established in this bounded window.

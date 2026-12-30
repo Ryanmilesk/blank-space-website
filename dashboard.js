@@ -373,8 +373,13 @@ function rankPanel() {
   panel.className = 'feature';
   return panel;
 }
+function pythonShortcuts(){
+  if(!available('learning'))return;
+  const shortcuts=card(line(h('Python tools'),cluster(link('Python Workspace','python-workspace.html','btn primary'),link('Practice Lab','python-practice.html','btn'))));
+  shortcuts.classList.add('python-shortcuts');shortcuts.setAttribute('aria-label','Python learning shortcuts');return shortcuts;
+}
 async function home() {
-  const result = stack(welcomeHero(state));
+  const result = stack(pythonShortcuts(),welcomeHero(state));
   if(state.preferences.goal){const goal=txt('Your goal · '+state.preferences.goal);goal.classList.add('home-goal');result.append(goal)}
   if (available('workspaces')) {
     try { const projects=await (await import('./collaboration.js?v=craft2')).projectHome(context()); if(projects)result.append(projects); }
@@ -1526,7 +1531,7 @@ function guide(){
    card(h('Have fun'),txt('Play a game or listen together.'),jump('play'))));
 }
 function createHub(){
- return stack(txt('Find teammates, share ideas and build at your own pace.'),guide(),
+ return stack(pythonShortcuts(),txt('Find teammates, share ideas and build at your own pace.'),guide(),
   grid(...[['workspaces','Find a team','Browse recruiting projects and open your private workspace.'],
    ['idea','Share an idea','Describe something you would like to make.'],
    ['learning','Learn together','Find practical resources and exercises.'],
@@ -1547,7 +1552,7 @@ function projectUnread(p){
 }
 async function myProjects(){
  const joined=await rpc('my_projects');
- return stack(txt('Your joined workspaces'),...joined.map(p=>{const panel=card(line(h(p.name),projectUnread(p)),cluster(link('Open Board','#workspaces/'+p.id+'/board','btn primary'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')));panel.classList.add('polish-card','project-card');return panel}),
+ return stack(pythonShortcuts(),txt('Your joined workspaces'),...joined.map(p=>{const panel=card(line(h(p.name),projectUnread(p)),cluster(link('Open Board','#workspaces/'+p.id+'/board','btn primary'),state.features.chat&&link('Chat','#workspaces/'+p.id+'/chat'),link('Discussions','#workspaces/'+p.id+'/discussions')));panel.classList.add('polish-card','project-card');return panel}),
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
