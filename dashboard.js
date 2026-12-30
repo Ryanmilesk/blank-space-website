@@ -1,6 +1,6 @@
 import {approvalInbox} from './quick-approvals.js?v=review2';
 import {accountStrip} from './account-strip.js?v=strip1';
-import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
+import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=clean1';
 import {markSpace,spaceLabel} from './space-style.js';
 import {primary,groups,sectionOf,navLink,movableTalia,renderMobileNavigation} from './navigation.js?v=viewport1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
@@ -443,7 +443,6 @@ async function home() {
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
   result.append(homeSpaces(state,slug=>custom('department-'+slug)));
   const extras=grid(aiCard(),
-    state.features.voice_rooms&&card(h('Talk together'),txt('Browse rooms using the speaker menu beside your profile.'),jump('community_hub')),
     news[0]&&card(label('Latest announcement'),h(news[0].title),txt(news[0].body.slice(0,140)),jump('announcement')),
     upcoming&&card(label('Next event'),h(upcoming.title),txt(when(upcoming.starts_at)),jump('event')));
   extras.classList.add('home-extras');result.append(extras);
@@ -457,9 +456,9 @@ async function home() {
     try{
       const rooms=await call('lounge','list');
       live.append(...rooms.filter(r=>r.count>0).slice(0,3).map(r=>line(txt(r.title),pill(r.count+'/'+r.capacity))),
-        btn('Browse voice rooms',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice menu is loading. Try again shortly.')}));
-      if(!rooms.some(r=>r.count>0))live.append(txt('No rooms are occupied right now.'));
-    }catch{live.append(txt('Voice rooms are unavailable for this account.'))}
+        link('Browse voice rooms','community.html#rooms','btn primary'));
+      if(!rooms.some(r=>r.count>0))live.append(txt('No one is in voice yet. Choose a room to join.'));
+    }catch{live.append(txt('Rooms could not load. Open the room list to retry or check access.'),link('Browse voice rooms','community.html#rooms','btn'))}
     result.append(live);
   }
   result.classList.add('home-dashboard');
@@ -1539,13 +1538,13 @@ function createHub(){
 }
 function communityHub(){
  const shortcuts=cluster(state.features.chat&&link('General chat','community.html#chat','btn primary'),state.features.voice_rooms&&link('Voice rooms','community.html#rooms','btn'),state.features.direct_messages&&link('Messages','#messages','btn'),state.features.chat&&link('Code Showcase','community.html#showcase','btn'));shortcuts.classList.add('community-shortcuts');shortcuts.setAttribute('aria-label','Community shortcuts');
- return stack(shortcuts,available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
-  state.features.chat&&card(h('Discussions'),link('General chat','community.html#chat','btn primary'),cluster(...state.member.spaces.map(spaceLink))),
-  grid(...[['activity_feed','Catch up','See recent ideas, projects and announcements.'],['departments','Find a Space','Discover departments that match your interests.'],['event','Get together','Find upcoming events.'],['explore','Find people','Discover members through their shared interests.']]
-   .filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))),
-  state.features.voice_rooms&&card(h('Voice rooms'),txt('Browse rooms and choose when to join. You will not join automatically.'),link('Browse voice rooms','community.html#rooms','btn primary'),btn('Open voice menu',()=>{const m=document.querySelector('.voice-quick');if(m){m.open=true;m.querySelector('summary')?.focus()}else notify('Voice rooms are still loading. Try again shortly.')})),
-  cluster(available('suggestion')&&jump('suggestion'),jump('settings')));
+ const explore=el('nav','','community-discover');explore.setAttribute('aria-label','Explore community');
+ for(const [key,title] of [['activity_feed','Recent activity'],['departments','Find a Space'],['event','Events'],['explore','Find people']])if(available(key))explore.append(link(title,route(key),'community-destination'));
+ const links=details('Community options',cluster(available('my_projects')&&jump('my_projects'),available('suggestion')&&jump('suggestion'),jump('settings')));
+ const list=state.features.chat&&stack(h('Your Spaces'),cluster(...state.member.spaces.map(spaceLink)));if(list)list.classList.add('community-space-list');
+ return stack(shortcuts,list,explore,links);
 }
+
 function projectUnread(p){
  const dot=pill('●');dot.dataset.projectUnread=p.id;dot.hidden=!p.unread;
  dot.className='project-unread';dot.setAttribute('aria-label','Unread project chat');return dot;
@@ -1556,7 +1555,7 @@ async function myProjects(){
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
-  messages:()=>import('./messages.js?v=polish1').then(m=>m.messages(context())),
+  messages:()=>import('./messages.js?v=clean1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
   workspaces: async () => (await import('./collaboration.js?v=facts1')).directory(context(),location.hash.split('/')[1]),
@@ -1624,15 +1623,15 @@ async function render() {
     page === 'home' ? 'Welcome, ' + (state.member.display_name || state.member.username) + '.' : pages[page];
   document.title = pages[page] + ' · blank.space';
 
-  main.replaceChildren(
-    label(
+  main.replaceChildren(...[
+    !['community_hub','messages','workspaces'].includes(page)&&label(
       page === 'home'
         ? new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
         : 'blank.space / ' + pages[page],
     ),
     el('h1', title),
-    state&&sectionTabs(),
-  );
+    state&&page!=='community_hub'&&sectionTabs(),
+  ].filter(Boolean));
   const loading = el('span', 'Loading ' + pages[page] + '…', 'scene-loader');
   loading.setAttribute('role', 'status');
   main.append(loading);

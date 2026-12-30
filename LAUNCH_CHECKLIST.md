@@ -273,7 +273,7 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   placement have synthetic regression coverage.
 - Owner checks pending: actual Android/iOS autoplay/output permissions, background
   suspension, safe areas/browser chrome and independent cross-network audio.
-- Broader site clutter, Showcase and games deferred. Python Workspace unchanged.
+- Code Showcase and the first local-games tranche are now live; see below. Python Workspace unchanged.
 
 ### Code Showcase
 - Community hub → Code Showcase / community.html#showcase. Signed-in members only.
@@ -295,3 +295,51 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   while on voice; existing multiplayer still needs real independent sessions.
 - No offline installation promise: first load/static dictionary may need network.
   Python Workspace and all provider/role/reward/backend configuration unchanged.
+
+## Final bounded entry-point cleanup — 2026-12-30
+
+- Home keeps the visible Python shortcuts, real project progress, pending invitations,
+  Space accents and current AI restriction. One direct **Browse voice rooms** link
+  replaces duplicate voice entry cards/menu hunting; it never joins automatically.
+- Community has four obvious shortcuts: **General chat / Voice rooms / Messages /
+  Code Showcase**. Space discussions follow; discovery links are flat. Secondary
+  My Projects/Suggestions/Settings remain under **Community options** (My Projects
+  also keeps its primary navigation tab). No duplicate Community section tabs.
+- General audience notice stays upfront; **Message options → Tagging settings**
+  contains persistent help. Reports/block and selected-audience controls unchanged.
+- DM first-use safety disclosure, Terms and actual safety-access notices remain.
+  Normal accepted threads omit a redundant status badge; pending/closed states stay.
+  Founder tools remain in their existing positions and ordinary accounts gain none.
+- Profile: **Edit profile** remains primary, **Profile settings** contains the existing
+  editor, community/inventory links are secondary. Purchased artwork, fields and
+  unsaved-change guard unchanged. Talia public notice/consent/menu remain intact.
+- Showcase reports still use **Community → Moderation**. Control Center does not
+  yet include these case references/counts: it needs a reviewed case adapter under
+  existing scoped operator + fresh MFA, not a broad community-admin grant/link.
+
+### Ryan's remaining real-account / phone checks
+
+1. Android Chrome toolbar down/up, keyboard show/hide, Back, text selection and
+   bottom-nav clearance in General, DMs, project Chat and public/private Talia;
+   iPhone safe areas, physical clipboard and actual notification taps. Fixtures
+   are not physical devices, real message delivery or cross-device acceptance.
+2. Voice with two eligible independent devices/networks: hear both directions,
+   permission denial/retry, minimize/navigation, leave/rejoin and stale cleanup.
+   Synthetic media tests cannot prove real cross-network audio connectivity.
+3. Stormbound learner: **My Projects → Stormbound → Chat → @Talia AI**, deliberate
+   own non-sensitive question, preview and scope consent. Joined eligible adult
+   founder guidance needs no code-admin grant. No private history is auto-read.
+4. Stormbound administration: open **Board → Talia AI → Ryan’s project permissions**
+   only through the existing founder verification/MFA flow if scoped write rights
+   are missing. This cleanup grants nothing. Assign tasks through Board; shared
+   `main.py` changes require existing scoped editor rights + fresh MFA and exact
+   immutable candidate/revision/diff review → **Approve & merge**. A stale candidate
+   must be refreshed; MFA alone approves nothing. No real grant/merge used in tests.
+5. Games: see GAME_COVERAGE.md. Twelve actual local/practice games include six new
+   modes; social/drawing solo adaptations remain unfinished. Sketch/Translation/
+   Secret Agent/Snake/Turbo are not shipped playable engines. New local modes award
+   no Bits. Multiplayer still requires real independent sessions and existing gates.
+6. Existing broader launch issues (email sender/non-team signup/recovery, free-tier
+   limits, moderation operations and owner policy review) remain in earlier sections.
+   No promise of 100% launch readiness. OpenRouter feasibility is separate and was
+   not checked or activated; Python Workspace/runtime remains unchanged.

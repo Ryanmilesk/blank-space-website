@@ -76,7 +76,7 @@ export async function mountPublicAI(db,root=document){
     const question=card(line(label(p.alias),stamp(),actions(p,'question')),el('p',p.question,'ask-message-text'));question.classList.add('ask-question');question.setAttribute('aria-label','Question from '+p.alias);
     const answer=card(line(label('Talia · AI'),stamp(),actions(p,'answer')),formatAnswer(p.answer),providerLabel(p.providers));answer.classList.add('ask-reply');answer.setAttribute('aria-label','AI reply');
     const pair=stack(question,answer);pair.classList.add('ask-pair');return{stamp:p.published,node:chatNode(pair,'public-ai:'+p.id,p)};
-   });timeline.replace(posts.length?datedRows(conversation):[txt('Ask something. Screened public questions and replies appear here.')]);
+   });timeline.replace(posts.length?datedRows(conversation):[txt('No public questions yet. Screened replies will appear here.')]);
    compose.replaceChildren();let menu=root.querySelector('#ask-info-body');
    if(!menu){const fallback=details('⋯',el('div','','ask-menu-content'));fallback.id='ask-info';fallback.firstChild.setAttribute('aria-label','Chat settings');menu=fallback.querySelector('.ask-menu-content');compose.append(fallback)}
    const info=details('Info & Terms',disclosure(),txt('Live facts: ask “How many projects are currently running in the website?” or “Where are approvals?” Recognized questions open a timestamped read-only lookup for you, not a saved/public AI post. No question or facts are sent to a provider.'));menu.replaceChildren(link('Dashboard home','dashboard.html#home'),info);

@@ -17,7 +17,7 @@ export function welcomeHero(state){
  for(const angle of [-28,38]){const e=document.createElementNS(ns,'ellipse');for(const [k,v] of Object.entries({cx:130,cy:118,rx:119,ry:48,transform:`rotate(${angle} 130 118)`}))e.setAttribute(k,v);svg.append(e)}art.append(svg);
  const go=state.features.chat?link('Open your community','community.html#chat','btn primary'):link('Explore your Spaces','#departments','btn primary');
  const panel=card(el('div','','hero-copy'),art);panel.classList.add('home-hero');
- panel.firstChild.append(label('YOUR SPACE TO CREATE'),h('Make something out of nothing.'),txt('A new skill. A shared idea. Your next project. Start with the people and Spaces that inspire you.'),cluster(go,link('Find a project','#workspaces','btn')));
+ panel.firstChild.append(h('Make something out of nothing.'),txt('Learn with your Space. Build your next idea together.'),cluster(go,link('Find a project','#workspaces','btn')));
  // Respect feature availability rather than advertising a disabled workspace route.
  if(!state.features.workspaces||!state.features.project)panel.querySelector('a[href="#workspaces"]')?.remove();
  return panel;
@@ -26,10 +26,10 @@ export function homeSpaces(state,artwork=()=>null){
  const joined=state.spaces.filter(s=>state.member.spaces.includes(s.name));
  const root=el('section','','home-spaces'),head=cluster(h('Your Spaces'),link('Browse all Spaces','#departments'));
  const grid=el('div','','grid home-space-grid');
- for(const s of joined){const glyph=artwork(s.slug)||vector(s.slug);glyph.classList.add('space-vector');const p=spaceSurface(card(glyph,label(s.name===state.member.primary_space?'PRIMARY SPACE':'JOINED SPACE'),h(s.name),txt(s.intro||'Learn, share and build with your community.'),link(state.features.chat?'Open Space':'Explore Space',state.features.chat?'community.html#'+s.slug:'#departments','btn')),s);p.classList.add('home-space-card');grid.append(p)}
+ for(const s of joined){const glyph=artwork(s.slug)||vector(s.slug);glyph.classList.add('space-vector');const p=spaceSurface(card(glyph,s.name===state.member.primary_space?label('Favourite Space'):null,h(s.name),txt(s.intro||'Learn, share and build with your community.'),link(state.features.chat?'Open Space':'Explore Space',state.features.chat?'community.html#'+s.slug:'#departments','btn')),s);p.classList.add('home-space-card');grid.append(p)}
  root.append(head,grid);if(!joined.length)root.append(txt('Choose a Space to find your people.'),link('Choose your Spaces','#departments','btn'));return root;
 }
 export function aiCard(){
  const orb=el('span','','ai-orb');orb.setAttribute('aria-hidden','true');
- const panel=card(orb,label('PUBLIC AI · FOUNDER-ONLY PILOT'),h('A little spark for your next idea.'),txt('Ask Talia is in a founder-only pilot. Open its page for current availability; requests remain restricted.'),link('Explore Ask Talia','ask-talia.html','btn'));panel.classList.add('home-ai');return panel;
+ const panel=card(orb,h('Talia AI'),txt('Founder-only pilot. Open for current availability and public reading.'),link('Explore Ask Talia','ask-talia.html','btn'));panel.classList.add('home-ai');return panel;
 }

@@ -949,3 +949,46 @@ SW privacy, JavaScript syntax and diff checks passed. Rendered evidence in
 card-label contrast were corrected. Existing broad `tests/browser.cjs` depends
 on missing `tests/platform.mjs`, so it was not claimed as executed; targeted real
 route fixtures cover the affected paths instead. No live accounts/provider calls.
+
+## Final clutter sweep — frontend only
+
+Actual before/after synthetic screenshots: /workspace/visual-trio/clutter-before,
+clutter-after (dark/light/contrast/lite), clutter-final (final dark layout) and
+/workspace/clutter-entry. Home room-load failures now offer a retry/access link rather than guessing account
+ineligibility. Home shortened hero/AI copy and repeated Space eyebrows,
+kept discovery-critical Python shortcuts and accurate project/AI state, reduced two
+voice cards to one direct room-list action. Community preserves four primary
+shortcuts, removes duplicate General/Voice cards and repeated section tabs, uses
+flat discovery links and secondary options. Profile removes generic YOUR SPACE /
+YOUR ACCOUNT and separates primary Edit from community/inventory links. DM accepted
+badge omitted; request/closed/safety notices remain. General audience is unchanged
+and upfront; tagging help lives in Message options. Talia only has shorter empty
+copy; all disclosure/consent/provider/approval logic remains. Existing calls,
+chat bubbles/keyboard/scroll/retry, games, Showcase and Python runtime are preserved.
+No migrations, roles, backend, secrets, provider calls, real messages or approvals.
+Control Center Showcase case integration explicitly deferred (no existing safe
+operator case endpoint for it); Community Moderation remains the exact entry.
+
+Focused executable route validation covers ordinary/founder Home→rooms (no auto
+join), Community shortcut uniqueness/keyboard/options, General audience/draft and
+nav clearance at 360/390/1440. Existing visual trio covers real progress/invites,
+profile edit/authorized cosmetics and dark/light/contrast/lite. Full targeted
+messaging regression covers DM/General/project scroll, stale access, reporting,
+drafts, duplicate-send and mobile keyboard. Existing public Talia consent/settings/
+report/delete/disabled/guest fixtures, DM founder/regular first-use/returning views,
+call synthetic state/cleanup suite and recent local-games route regression included.
+The game fixture clock is explicitly paused before manual advancement to avoid
+wall-clock scheduling races under parallel browser tests (no game runtime changes).
+Exact results/deployment in release reply; LAUNCH_CHECKLIST records honest owner
+phone/account/audio/Stormbound steps and remaining game/launch limitations.
+
+Measured final screenshot comparison (same fixture/member data): Home full-page
+height 360: 2871→2720px; 390: 2776→2648px; desktop: 2054→1985px. Profile phone:
+1335→1309px; desktop grouping is 30px taller, not falsely claimed smaller.
+Final route/cosmetics screenshots inspected at phone and desktop. Passed:
+clutter-entry founder/member 360/390/1440; visual-trio all four display modes then
+final dark layout at all widths; messaging-polish DM/project/General all widths;
+ask-talia-ui dark all widths; messages-ui founder/regular light/dark specifically
+390 (its generic console text lists more widths); call-polish all widths; games
+390 light; SW privacy; JS syntax/diff checks. No live posts/approvals/audio/provider
+calls. Physical devices and actual multi-account operations remain owner checks.

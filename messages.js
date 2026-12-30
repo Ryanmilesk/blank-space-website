@@ -50,7 +50,7 @@ export async function messages(ctx){
     const found=await call('dm','find',p);results.replaceChildren(...found.map(m=>line(txt(m.display_name+' · @'+m.username),link('Message','#messages/new/'+m.id))));
     if(!found.length)results.append(txt('No eligible opted-in members found.'));
    }),results);listPane.append(finder);
- }else listPane.append(txt('Direct messages are optional. Enable requests to appear in recipient searches. This first release supports eligible verified adults aged 18 and older.'));
+ }else listPane.append(txt('DMs are optional and require a verified adult account (18+). Use New chat to review message requests & privacy.'));
  const rowNodes=data.threads.map(t=>{
   const a=link('','#messages/'+t.id,'dm-conversation-row'),name=t.display_name||'@'+t.username,photo=el('span',name.slice(0,1).toUpperCase(),'dm-row-avatar');
   // Only render artwork supplied by an already-authorized response, never look up hidden profiles.
@@ -64,7 +64,7 @@ export async function messages(ctx){
  const noMatch=txt('No matching conversations.');noMatch.className='dm-filter-empty';noMatch.hidden=true;noMatch.setAttribute('role','status');
  function filter(){const query=search.lastChild.value.trim().toLowerCase();for(const row of rowNodes)row.hidden=!row.dataset.search.includes(query)||(requestsOnly&&row.dataset.pending!=='true');noMatch.hidden=!rowNodes.length||rowNodes.some(row=>!row.hidden)}
  search.oninput=filter;rows.append(...rowNodes);listPane.append(rows,noMatch,...(!data.threads.length?[txt('No conversations yet.')]:[]));
- if(!id){threadPane.append(txt('Choose a conversation to start reading.'));return box}
+ if(!id){threadPane.append(txt(data.threads.length?'Choose a conversation.':'Use New chat to send a request. Messages unlock after acceptance.'));return box}
  if(id){
   const back=link('← Messages','#messages','dm-back');threadPane.append(back);
   if(id==='new'){
@@ -79,7 +79,7 @@ export async function messages(ctx){
   const thread=data.threads.find(t=>t.id===id);
   if(!thread)return stack(box,txt('Conversation unavailable. Check opt-in, blocking or account restrictions.'));
   const identity=el('div','','dm-thread-identity');identity.append(h(thread.display_name||'@'+thread.username),el('small','@'+thread.username+' · Private conversation'));
-  const header=el('header','','dm-thread-header'),portrait=el('span',(thread.display_name||thread.username).slice(0,1).toUpperCase(),'dm-row-avatar');const source=rowNodes.find(n=>n.getAttribute('href')==='#messages/'+id)?.querySelector('.dm-row-avatar');if(source)portrait.replaceChildren(...[...source.childNodes].map(n=>n.cloneNode(true)));header.append(back,portrait,identity,pill(thread.status));threadPane.append(header);
+  const header=el('header','','dm-thread-header'),portrait=el('span',(thread.display_name||thread.username).slice(0,1).toUpperCase(),'dm-row-avatar');const source=rowNodes.find(n=>n.getAttribute('href')==='#messages/'+id)?.querySelector('.dm-row-avatar');if(source)portrait.replaceChildren(...[...source.childNodes].map(n=>n.cloneNode(true)));header.append(back,portrait,identity);if(thread.status!=='accepted')header.append(pill(thread.status));threadPane.append(header);
   let earlier;
   if(thread.status==='pending'){
    threadPane.append(txt(thread.outgoing?'Request pending. You can write after they accept.':'Accept this request to allow messages.'),

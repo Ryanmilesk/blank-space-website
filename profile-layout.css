@@ -23,3 +23,9 @@
 .profile-first .profile-cosmetic-avatar>.profile-portrait~.profile-cosmetic{top:50%}
 .contrast :is(.profile-first .profile-summary,.profile-highlight,.profile-identity-badge,.member-profile-activity){background:var(--panel);color:var(--text);border-color:var(--text);box-shadow:none}.contrast .profile-cover::after,.contrast .profile-cover::before,.lite .profile-cover::before{display:none}.lite .profile-first :is(.profile-cover,.profile-summary,.profile-portrait),.quiet .profile-first :is(.profile-cover,.profile-summary,.profile-portrait){box-shadow:none}
 @media(prefers-reduced-motion:reduce){.profile-first :is(.profile-cover,.profile-summary,.profile-portrait){box-shadow:none}}
+
+/* Secondary destinations stay links; editing is the profile's primary action. */
+.profile-first .profile-actions a{background:transparent;border-color:transparent;padding-inline:.4rem;flex:0 1 auto;text-decoration:underline;text-underline-offset:4px}
+.profile-first .profile-actions a:hover{background:var(--hover);border-color:var(--line)}
+
+.profile-first .profile-actions .profile-secondary{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1rem;flex-basis:100%}

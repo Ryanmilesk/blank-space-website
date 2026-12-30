@@ -91,6 +91,10 @@
   color: inherit;
   text-underline-offset: 3px;
 }
-#targeting:has(label:not([hidden])) .audience-settings {
-  display: none;
-}
+
+/* Keep the audience notice upfront; persistent tagging help is secondary. */
+#targeting .chat-options{border:0;padding:0;margin:0;font-size:.75rem}
+#targeting .chat-options summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:.4rem;color:var(--dim)}
+#targeting .chat-options summary::after{content:'⌄'}
+#targeting .chat-options[open] summary::after{content:'⌃'}
+#targeting .chat-options .audience-settings{display:inline-flex;align-items:center;min-height:44px;position:static;margin:0}
