@@ -390,7 +390,7 @@ on narrow chat screens when this inline control exists; it remains elsewhere.
 Actual code/task changes still require their existing scoped human permissions;
 code merges retain exact candidate review and fresh MFA. The optional Board
 editing-permissions control never runs automatically. Navigation catalogue is
-`navigation-v4-guidance-20261230`, correcting only this distinction; broader live
+`navigation-v4-20261230` in production, with corrected guidance wording; broader live
 site-facts work is separate.
 
 The question and reply form one linked chat thread. Only its author sees the queue

@@ -732,3 +732,22 @@ Approvals 360/390/1440 dark/light; General/Stormbound chat 360/390; Control Cent
 and external-return rejection. Synthetic OTP/provider/session transport only.
 Screenshots inspected for narrow project composer/chip and light review card.
 No physical Android or real-account MFA/provider/approval test was performed.
+
+Release receipt: runtime commit `06e23fe5b18f11dc201f0cfc426aef1426be61f9`.
+Production migration installed once via normal connector as
+`20261230153652_simplify_project_talia_approvals` (source filename above).
+Read-only verification confirms guidance no longer needs manager grant, membership
+remains checked, anonymous/private helper ACLs deny access, stale checking is live.
+Existing collaboration, code-candidate, studio-review and scoped-manager function
+hashes match pre-release. No existing data, permissions or grant rows were changed.
+Production retained its newer tutor catalogue version `navigation-v4-20261230`;
+the exact guidance text changed and the old grant-required instruction is absent.
+Ask Talia Edge v19 remains ACTIVE/JWT-on, unchanged. Security advisors retain
+existing definer-function warnings/private RLS-no-policy info and leaked-password
+protection warning; unrelated security configuration was not altered.
+Pages built the exact runtime commit. Twenty-three deployed static files matched
+tested bytes, including unchanged Python runner/workspace, shared code/navigation.
+Live Pages synthetic-session smoke also passed: actual 390px dashboard opens exact
+approval card without deciding; actual 360px Stormbound Chat offers guidance with
+inactive edit grant and hides redundant floating shortcut. All backend/provider
+traffic was blocked; no real account, code, message or approval was used.
