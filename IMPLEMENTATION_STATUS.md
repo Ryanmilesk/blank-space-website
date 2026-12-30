@@ -751,3 +751,29 @@ Live Pages synthetic-session smoke also passed: actual 390px dashboard opens exa
 approval card without deciding; actual 360px Stormbound Chat offers guidance with
 inactive edit grant and hides redundant floating shortcut. All backend/provider
 traffic was blocked; no real account, code, message or approval was used.
+
+
+## Talia read-only facts · 2026-12-30
+Bounded milestone: new stable authenticated bs_talia_facts(jsonb), strict enum/keys,
+immutable founder/adult pilot, current configuration/scope consent/member gates.
+Public/General count exactly the guest catalogue’s visible active listings (its
+existing limits apply); no private workspace aggregate. Private founder counts
+only active joined accessible projects. Stormbound returns only authorized phase
+and Done/total tasks, no names/bodies/authors. Navigation reuses ai_navigation.
+No existing function/table/data changes. Source migration:
+20261230161321_talia_read_only_facts.sql. No Edge/provider/key changes.
+Shared tiny module intercepts only whole allowlisted questions in actual existing
+public/private/project/General send paths after consent/preview. Results are local
+read-only cards, timestamp/source, not saved/published/used as model context. Unknown,
+stale, denied and failed results never fall back to invented zero/model answer.
+Session change closes results; source/route exit closes cards; duplicate card opens
+do not repeat the request. Ordinary screened AI flows remain unchanged.
+Actual PostgreSQL fixtures passed guest filters and 20-record/display-limit count,
+zero/malformed failure, role/age/consent/membership/revocation/isolation, private
+joined-only and exact progress, no message/code writes. UI fixtures passed actual
+composers at 360/390/1440 incl. first consent, strict parser/injection nonmatch,
+zero/unknown/stale/failure, navigation, duplicate suppression and no provider/prepare
+writes. Existing provider/safety mocks, public 360 dark, private 390 and General/
+Stormbound 360/390 regressions passed. All synthetic; no real messages/provider calls.
+Pending beyond milestone: persistent/shared grounded replies and deliberately
+previewed provider-bound richer summaries. Calls/games remain separate.

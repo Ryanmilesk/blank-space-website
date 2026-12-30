@@ -1,4 +1,4 @@
-import {chatTalia,CHAT_PROJECT} from './chat-talia.js?v=guidance2';
+import {chatTalia,CHAT_PROJECT} from './chat-talia.js?v=facts1';
 import {chatView,chatNode,datedRows,shortTime,compactComposer} from './chat-view.js?v=polish1';
 import {stack,line,txt,label,field,form,btn,el,when,notify,details} from './ui.js';
 export function projectChat(ctx,project,host){

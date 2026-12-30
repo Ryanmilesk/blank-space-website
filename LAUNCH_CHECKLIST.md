@@ -252,3 +252,14 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
 - Unsupported role/access requests keep their existing exact authorized workflow.
 - Real-phone/account checks pending: enroll/verify and return, toolbar/keyboard,
   second-device pending refresh. Do not use production approvals as test fixtures.
+
+
+### Talia live lookup
+- Existing Talia composer: “How many projects are currently running in the website?”
+  Public/General: guest catalogue listings; private: active joined accessible only;
+  Stormbound Chat: exact project phase/progress. “Where are approvals?” gives links.
+- Result is a requester-only timestamped lookup, not a saved/shared AI post. No
+  provider calls or history import. Use source to inspect current UI; ask again
+  to refresh. Failed/unknown is not zero. Richer live model context is not enabled.
+- Physical Android clock/keyboard/source-return and real-founder consent remain
+  owner checks; never use production messages/provider calls as test fixtures.

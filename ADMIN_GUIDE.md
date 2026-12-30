@@ -466,3 +466,34 @@ Disable auto top-ups/billing in the provider account; the application never call
 billing APIs. Do not paste keys into chat or GitHub. Never set review/plan flags
 without verifying them. A different model needs a reviewed allowlist/capability
 change, not a browser setting or generic `:free` router.
+
+
+### Talia live facts · read-only first milestone
+Ask in the existing composer: **How many projects are currently running in the website?**
+Public Ask Talia and General return the number of current **public-visible project
+listings** in the exact guest catalogue, not a total of private workspaces or a
+claim about all running projects. The catalogue’s existing display cap applies; exhibition-only entries are excluded
+just as they are in the public Projects section.
+Private founder chat returns the active joined projects Ryan can currently open,
+excluding Archived/Review/Declined. In authorized Stormbound Chat the same question
+returns only that project’s phase and tasks marked Done/total; no site-wide count
+is retrieved there. **Project status** and **Project progress** also work there.
+Ask **Where are approvals?**, **Where is shared code?** or **Where is Community?**
+for existing role-aware source links/instructions. These explain actions; they
+never perform an approval, grant, merge or task change.
+
+Results open as timestamped **Talia · live lookup** cards for the requester only.
+They are not posted, stored in chat history or sent to a provider; Close preserves
+the draft. Open exact source closes the card and opens the relevant current UI.
+No background refresh/import occurs. The server rechecks immutable founder/adult
+pilot eligibility, configuration, current scope consent and membership. A revoked
+scope or failed/malformed/stale response shows unavailable/unknown, never zero.
+Only whole-question allowlisted requests enter this path; attached snippets and
+other questions retain existing preview, moderation, free-only provider and scope
+publication checks. No new provider, secret, permission or write grant is enabled.
+
+Limits: these live lookups are deliberately not persistent/shared AI replies and
+do not enrich arbitrary model answers with live data. No project titles, private
+text, member lists, chats/DMs, code files, moderation records or global private
+project totals are fetched. Any future model-bound private summaries need separate
+explicit context preview and rechecked publication authorization; not implemented.

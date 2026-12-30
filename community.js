@@ -555,7 +555,7 @@ async function start() {
   profileFeatures=Object.fromEntries((flags.data||[]).map(f=>[f.kind,f.enabled]));
   portraitsEnabled=!original&&flags.data?.some(x=>x.kind==='shop'&&x.enabled);
   if(!original&&profileFeatures.chat!==false){
-    const {chatTalia}=await import('./chat-talia.js?v=guidance2');chatAI=chatTalia(client,{channel:'general',pilotHint:leader,input:$('#body'),refresh:()=>board==='chat'?load('end'):Promise.resolve(),active:()=>board==='chat'&&!isLimited()});form.prepend(chatAI.controls);await chatAI.ready;
+    const {chatTalia}=await import('./chat-talia.js?v=facts1');chatAI=chatTalia(client,{channel:'general',pilotHint:leader,input:$('#body'),refresh:()=>board==='chat'?load('end'):Promise.resolve(),active:()=>board==='chat'&&!isLimited()});form.prepend(chatAI.controls);await chatAI.ready;
   }
   if(!original)showTags=flags.data?.some(x=>x.kind==='mentions'&&x.enabled);
   if(showTags&&!original){

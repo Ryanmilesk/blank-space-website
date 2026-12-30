@@ -1,3 +1,4 @@
+import {showFact,factIntent} from './talia-facts.js?v=1';
 import {chatView,chatNode,datedRows} from './chat-view.js?v=polish1';
 import {providerSettings,providerLabel} from './ai-provider-settings.js?v=1';
 import {navigationHelp} from './ai-help.js?v=1';
@@ -78,7 +79,7 @@ export async function mountPublicAI(db,root=document){
    });timeline.replace(posts.length?datedRows(conversation):[txt('Ask something. Screened public questions and replies appear here.')]);
    compose.replaceChildren();let menu=root.querySelector('#ask-info-body');
    if(!menu){const fallback=details('⋯',el('div','','ask-menu-content'));fallback.id='ask-info';fallback.firstChild.setAttribute('aria-label','Chat settings');menu=fallback.querySelector('.ask-menu-content');compose.append(fallback)}
-   const info=details('Info & Terms',disclosure());menu.replaceChildren(link('Dashboard home','dashboard.html#home'),info);
+   const info=details('Info & Terms',disclosure(),txt('Live facts: ask “How many projects are currently running in the website?” or “Where are approvals?” Recognized questions open a timestamped read-only lookup for you, not a saved/public AI post. No question or facts are sent to a provider.'));menu.replaceChildren(link('Dashboard home','dashboard.html#home'),info);
    root.querySelector('#ask-private-entry')?.remove();
    if(session)try{const {data,error}=await db.rpc('bs_founder_ai',{action:'status',p:{}});if(!error&&data?.owner===true){const jump=link('Private AI','ask-talia.html?private=1');jump.id='ask-private-entry';jump.setAttribute('aria-label','My private Talia AI');const header=root.querySelector('.ask-chat-header');if(header)header.insertBefore(jump,root.querySelector('#ask-info'));else menu.prepend(jump)}}catch{}
    if(session)menu.append(await navigationHelp(db,'public'),await providerSettings(db,'public'));
@@ -114,9 +115,11 @@ export async function mountPublicAI(db,root=document){
     try{
      if((snippetDraft.trim()||selectedSource)&&!await sheet('Preview before public posting',stack(txt('Everyone can read this question and context.'),el('pre',question,'ask-public-preview')),consentState.accepted?'Send publicly':'Continue to consent'))return;
      if(!consentState.accepted){
-      const agreed=await sheet('Ask publicly with Talia AI?',stack(txt('Everyone, including guests, can read your question and the screened AI reply. Send only your own non-sensitive text or selected public content.'),txt('Your text is sent to Groq for safety checks and a reply, and to OpenRouter only if an eligible free fallback is configured. Provider terms and privacy policies apply. Consent is saved for this account and policy; revoke it in the ⋯ menu. Text already sent cannot be recalled.'),link('Review Info & Terms','guidelines.html#ask-talia')),'Agree and send publicly');
+      const lookup=!!factIntent(question,'public');
+      const agreed=await sheet(lookup?'Live lookup consent':'Ask publicly with Talia AI?',stack(...(lookup?[txt('This lookup opens only for you, creates no public post and sends no text or facts to a provider. The following remembered scope policy still applies to future AI requests.')]:[]),txt('Everyone, including guests, can read your question and the screened AI reply. Send only your own non-sensitive text or selected public content.'),txt('Your text is sent to Groq for safety checks and a reply, and to OpenRouter only if an eligible free fallback is configured. Provider terms and privacy policies apply. Consent is saved for this account and policy; revoke it in the ⋯ menu. Text already sent cannot be recalled.'),link('Review Info & Terms','guidelines.html#ask-talia')),lookup?'Agree and open lookup':'Agree and send publicly');
       if(!agreed)return;consentState=await consentCall('accept');if(!consentState.accepted)throw Error('Consent was not saved.');
      }
+     if(await showFact(db,question,{scope:'public'})){say('Live lookup shown only to you; no public AI post was created.');return}
      if(question!==pending||!id){id=crypto.randomUUID();pending=question}
      say('Checking public safety and preparing a reply…');
      const result=await invoke(db,{action:'submit',id,question,consent:CONSENT});if(result?.status!=='published')throw Error(friendly());
@@ -136,7 +139,7 @@ if(document.querySelector('#ask-compose')){
  const config=window.blankSpaceSupabase;
  if(config&&window.supabase){
   const db=window.supabase.createClient(config.url,config.publishableKey);
-  if(new URLSearchParams(location.search).get('private')==='1')import('./founder-ai.js?v=polish1').then(m=>m.mountFounderAI(db,{formatAnswer,sheet})).catch(()=>{document.querySelector('#ask-status').textContent='Private AI unavailable. Return to public Ask Talia and retry.'});
+  if(new URLSearchParams(location.search).get('private')==='1')import('./founder-ai.js?v=facts1').then(m=>m.mountFounderAI(db,{formatAnswer,sheet})).catch(()=>{document.querySelector('#ask-status').textContent='Private AI unavailable. Return to public Ask Talia and retry.'});
   else mountPublicAI(db);
  }
  else document.querySelector('#ask-status').textContent='Public AI chat is unavailable.';

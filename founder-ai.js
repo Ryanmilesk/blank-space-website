@@ -1,3 +1,4 @@
+import {showFact} from './talia-facts.js?v=1';
 import {chatView,chatNode,datedRows} from './chat-view.js?v=polish1';
 import {learningControls} from './private-learning.js?v=1';
 import {providerSettings,providerLabel} from './ai-provider-settings.js?v=1';
@@ -56,6 +57,7 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
     try{
      if(!accepted){if(!await sheet('Private AI provider consent',privacy(),'Agree and send privately'))return;await api('accept',{policy:POLICY});accepted=true}
      if(!active||ticket!==version)return;
+     if(await showFact(db,question,{scope:'private'})){say('Live lookup shown only to you; not added to private AI history.');return}
      if(question!==pending||!nonce){nonce=crypto.randomUUID();pending=question}
      say('Screening your private message and same-chat context…');
      const result=await invoke({action:'submit',scope:SCOPE,id:nonce,question,consent:POLICY});

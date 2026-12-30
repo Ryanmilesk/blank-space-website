@@ -1,3 +1,4 @@
+import {showFact,factIntent} from './talia-facts.js?v=1';
 import {el,txt,h,line,label,btn,link,when,notify} from './ui.js';
 export const CHAT_PROJECT='d3f5be8d-84a4-4b3a-a7f2-8c9781f5473a';
 export const explicitTalia=body=>typeof body==='string'&&body.startsWith('@Talia ')&&!!body.slice(7).trim();
@@ -14,7 +15,8 @@ export function chatTalia(db,{channel,project,input,refresh,active=()=>true,pilo
  async function preview(question,consented){
   return new Promise(resolve=>{dialog=el('dialog','','chat-ai-preview');dialog.setAttribute('aria-label','Preview question for Talia AI');
    const audience=channel==='general'?'Signed-in members reading General chat can see your screened question and reply.':'Only currently authorized Stormbound chat members can see your screened question and reply.';
-   dialog.append(h('Ask built-in Talia AI'),txt(audience),txt('Send only your own non-sensitive text/code. Groq receives exactly the question below plus a small role-aware navigation guide for screening and guidance. No history, attachments, other members’ messages, private files or tools. Not the @talia member account.'),el('pre',question),txt('Guidance only. Nothing is executed, merged or marked complete.'));
+   const lookup=factIntent(question,channel);
+   dialog.append(h('Ask built-in Talia AI'),txt(lookup?'Live lookup · only shown to you; not saved or shared in chat.':audience),txt(lookup?'No question or site facts are sent to a provider for this allowlisted read-only lookup. Existing scope consent is still required. Other AI questions keep the usual provider preview and screening.':'Send only your own non-sensitive text/code. Groq receives exactly the question below plus a small role-aware navigation guide for screening and guidance. No history, attachments, other members’ messages, private files or tools. Not the @talia member account.'),el('pre',question),txt('Guidance only. Nothing is executed, merged or marked complete.'));
    const check=el('input');check.type='checkbox';if(!consented){const consent=el('label','I agree to Groq processing and sharing in this conversation. This consent is saved for this account and policy; it can be revoked here.');consent.append(check);dialog.append(consent)}
    const notice=el('p');notice.setAttribute('role','status');const actions=line(btn('Cancel',()=>dialog.close()),btn('Send & ask Talia AI',()=>{if(!consented&&!check.checked){notice.textContent='Confirm provider processing and this conversation’s audience first.';return}dialog.close('yes')}));
    dialog.append(notice,actions,link('AI terms & privacy','guidelines.html#ask-talia'));
@@ -29,6 +31,7 @@ export function chatTalia(db,{channel,project,input,refresh,active=()=>true,pilo
    const question=body.slice(7);if(!await preview(question,state.consented))return false;
    if(stopped||!active())return false;
    if(!state.consented)await rpc('accept',{policy});
+   if(await showFact(db,question,{scope:channel,project})){say('Live lookup shown only to you; no chat message or provider request was sent.');return true}
    if(!last||last.body!==body||id)last={body,id:id||crypto.randomUUID()};
    const saved=await rpc('prepare',{id:last.id,body,policy});
    if(input.value.trim()===body)input.value='';say('Question saved · preparing screened AI reply…');await refresh();

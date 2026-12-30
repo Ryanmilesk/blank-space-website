@@ -1,3 +1,4 @@
+import {showFact} from './talia-facts.js?v=1';
 import {stack,card,h,txt,label,btn,field,form,details,cluster,link,el,notify,when} from './ui.js';
 const PROJECT='d3f5be8d-84a4-4b3a-a7f2-8c9781f5473a',POLICY='stormbound-ai-v1';
 export async function projectAssistant(ctx,project,openFiles){
@@ -30,6 +31,7 @@ export async function projectAssistant(ctx,project,openFiles){
     if(busy)return;const question=input.lastChild.value.trim();if(!question||question!==lastText){status.textContent='Preview your current text before sending.';return}
     busy=true;send.disabled=true;input.lastChild.disabled=true;status.textContent='Screening and preparing proposed guidance…';
     try{
+     if(await showFact(ctx.db,question,{scope:'project',project})){status.textContent='Read-only lookup shown only to you; nothing posted or sent to a provider.';return}
      const result=await ctx.db.functions.invoke('ask-talia',{body:{action:'submit',project,id:requestId,question,consent:POLICY}});
      const err=result.error||result.data?.error;
      if(err){let code=result.data?.error;try{code=(await result.error?.context?.json())?.error||code}catch{}throw Error(code==='AI_CONSENT'?'Consent was revoked. Refresh project AI consent.':code==='capacity_unavailable'?'Free provider capacity is unavailable. Try later.':'Request unavailable. Check consent, access or the free provider status.')}
