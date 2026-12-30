@@ -700,3 +700,35 @@ chat-talia-ui, project-report-ui, code-approval-ui, private-tutor-ui and sw-priv
 See LAUNCH_CHECKLIST.md for physical-device limitations. No real chats, provider
 calls, account changes or live moderation were used. Later polish/runner/calling/
 game phases are not part of this release.
+
+
+## Simplify project Talia and in-place approvals · 2026-12-30
+Guidance-only Stormbound @Talia now requires the existing immutable adult verified
+founder + active joined membership, not the separate code-edit grant. Scope consent,
+screening, publish-time authorization, free-only provider and exact channel remain.
+Narrow chat hides only the redundant floating AI shortcut. No live grant activation.
+Quick Approvals reuses the authoritative queue and original exact operations for
+proposal/launch, eligible team application, own invitation and task verification.
+Material SHA-256 previews, project locking, reauthorization and audit prevent stale
+and duplicate decisions. Code cards retain full immutable before/after + revision,
+checkbox, scoped rights and MFA; operator cards reuse the existing reason/lease/
+rights/age review. In-place authenticator verification never approves or grants.
+Setup returns to the exact request. Later retains bell state; foreground polling
+clears resolved requests across devices and preserves pending state on network error.
+Unsupported generic role/access and other queues remain exact-review links only.
+Migration: 20261230151436_simplify_project_talia_approvals.sql. No tables/data edits,
+Edge/provider/secrets/config changes or broader live-facts feature. Original queue
+API retained privately as quick_approvals_v1; authenticated wrapper dispatches only
+five existing authorized actions. Rollback requires a reviewed forward migration
+restoring that API and the prior chat helper/catalogue; never roll back member data.
+Local synthetic PostgreSQL passes real guidance auth/age/member/consent and exact
+approval contracts (both decisions, material staleness, concurrent duplicate,
+revocation/nonmember denial). Existing immutable code approval SQL regression passed.
+No real messages, project edits, approvals, provider calls or account changes tested.
+Deployment and final browser-test receipt recorded below after verification.
+Final focused browser checks passed: in-place approval cards and original Quick
+Approvals 360/390/1440 dark/light; General/Stormbound chat 360/390; Control Center
+360/390/1440; immutable code approval 360/390; exact MFA setup-return 360/390/1440
+and external-return rejection. Synthetic OTP/provider/session transport only.
+Screenshots inspected for narrow project composer/chip and light review card.
+No physical Android or real-account MFA/provider/approval test was performed.

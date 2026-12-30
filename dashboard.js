@@ -1,4 +1,4 @@
-import {approvalInbox} from './quick-approvals.js?v=1';
+import {approvalInbox} from './quick-approvals.js?v=review2';
 import {accountStrip} from './account-strip.js?v=strip1';
 import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=direct-chat1';
 import {markSpace,spaceLabel} from './space-style.js';
@@ -382,7 +382,7 @@ async function home() {
   const result = stack(pythonShortcuts(),welcomeHero(state));
   if(state.preferences.goal){const goal=txt('Your goal · '+state.preferences.goal);goal.classList.add('home-goal');result.append(goal)}
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=craft2')).projectHome(context()); if(projects)result.append(projects); }
+    try { const projects=await (await import('./collaboration.js?v=guidance2')).projectHome(context()); if(projects)result.append(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -1559,8 +1559,8 @@ const views = {
   messages:()=>import('./messages.js?v=polish1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=craft2')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=craft2')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=guidance2')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=guidance2')).feed(context()),
   home,
   explore,
   departments,

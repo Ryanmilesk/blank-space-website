@@ -3,3 +3,6 @@
 .chat-ai-preview{background:var(--panel,#13151c);color:var(--text,#f4f5f8);border:1px solid #8696ce;border-radius:18px;width:calc(100% - 24px);max-width:560px;max-height:calc(100dvh - 32px);box-sizing:border-box;padding:18px;overflow:auto}.chat-ai-preview::backdrop{background:#0009}.chat-ai-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;border:1px solid var(--line);padding:12px}.chat-ai-preview .line{display:flex;flex-wrap:wrap;gap:8px}.chat-ai-preview button{min-height:44px;font:inherit;padding:8px 12px;border-radius:10px;background:var(--panel);color:var(--text);border:1px solid #7d94c1}.chat-ai-preview label{display:block;font-size:14px}.chat-ai-preview input{margin-left:8px}.chat-ai-preview :focus-visible,.chat-ai-tools :focus-visible,.chat-ai-thread :focus-visible{outline:3px solid #2bb9f0;outline-offset:3px}
 
 .community #compose>.chat-ai-tools{flex-basis:100%;margin:0;padding:0}.community .chat-ai-preview{font:14px/1.5 system-ui,sans-serif}
+
+/* Inline chat AI remains accessible; avoid a redundant floating chip over messages. */
+@media(max-width:860px){body:has(.chat-ai-tools:not([hidden])) #talia-launch.talia-floating{display:none!important}}

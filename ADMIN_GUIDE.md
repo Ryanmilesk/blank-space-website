@@ -334,21 +334,32 @@ Assignments/team-join updates and moderation reports are FYI, not approval butto
 Other media/course/publication/safety queues retain their existing administration
 flows; no unsupported action is presented as functional.
 
-Select **Review request → Open exact review**. Proposal/launch screens retain
-explicit decisions and confirmation; team applications open the exact participant
-row (Approve / Decline application); invitations open Accept / Decline; task
-verification opens the exact task and its existing status controls. Studio alerts
-expose only reference/type/revision, and only after fresh MFA; reasoned opening,
-license/age checks and audit remain required before approving/rejecting. Approval
-permits an operator's later explicit publish and does not itself publish. Studio
-links reopen the exact revision after MFA, not a general dashboard queue.
-Code links expand the exact immutable before/after candidate. Existing fresh MFA,
-review checkbox, optimistic revision, consent, rejection and audit rules remain.
-**Verify founder MFA → Return to approval** returns to that exact code candidate;
-verification never decides it. No new global decision endpoint or authority was
-added. Titles, code, media and private conversations are never copied into alerts
-beyond the authorized minimum metadata. Navigation guide version is now
-`navigation-v2-20261229`; AI can explain these links, not act on them.
+Select **Review request** in the toast or **Notifications → Quick Approvals**.
+The in-place card shows the exact requester, project, current details and effect.
+Proposal/launch, eligible team applications, your own invitations and completed
+assigned-review tasks have exact Approve/Decline operations. Launch approval
+changes the existing project status only; it does not publish a gallery entry.
+Task decline returns it to In progress without losing assignments/history.
+Material changes invalidate the preview; refresh before retrying. A failed or
+lost response never causes an automatic retry. Other devices refresh pending
+state at the next foreground check; presentation receipts do not dismiss items.
+
+Code candidates show the complete inert before/after, filename and revisions;
+**Approve & merge** requires the review checkbox, current scoped editor rights,
+consent, unchanged revision and fresh MFA. Verification approves nothing and does
+not activate a write grant; review again afterwards. Existing code history retains
+restore. Operator draft review reuses the reasoned exact revision/lease and
+rights/age confirmations. It requires fresh founder MFA even to read the draft;
+approval permits later explicit operator publication and does not publish it.
+The card can verify an already-enrolled authenticator in place. Setup links return
+to `dashboard.html#alerts/approval/<request-key>` after verification. Never share
+an authenticator code in chat. Expired/revoked/resolved requests cannot be replayed.
+
+**Open exact review** remains available. Generic role/access grants, moderation,
+media/course/publication/safety queues without an existing supported decision
+contract keep their original authorized screens; there is no universal Allow
+button. Assignments and team-join updates are FYI. No new rights or grants are
+activated by this release. Read-only AI guidance is separate from actual writes.
 
 
 ### Explicit @Talia in chat · founder adult pilot
@@ -372,11 +383,15 @@ requests/replies stay with current authorized project readers. Public/private AI
 and shared-code candidates keep their existing scopes and policies.
 
 Only the immutable verified adult founder can ask. Stormbound additionally needs
-his current joined membership and active scoped project grant. If unavailable,
-open Board → Talia AI → Ryan’s project permissions after verifying his own MFA in
-Control Center. No permission is granted by deployment. Chat guidance never merges
-code, changes tasks or executes tools; existing exact-candidate approval/MFA is
-still the only AI-code merge flow. Navigation catalogue is now v3.
+current active joined membership, but **chat guidance needs no code-admin grant**.
+Open **My Projects → Stormbound → Chat → @Talia AI**, preview your own question and
+accept the separate project consent. The redundant floating AI shortcut is hidden
+on narrow chat screens when this inline control exists; it remains elsewhere.
+Actual code/task changes still require their existing scoped human permissions;
+code merges retain exact candidate review and fresh MFA. The optional Board
+editing-permissions control never runs automatically. Navigation catalogue is
+`navigation-v4-guidance-20261230`, correcting only this distinction; broader live
+site-facts work is separate.
 
 The question and reply form one linked chat thread. Only its author sees the queue
 before input screening; authorized readers see the question once screening passes.

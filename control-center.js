@@ -19,7 +19,7 @@ export async function controlCenter(db,root=document){
    const dedicated=current.assigned&&!current.founder,home=root.querySelector('#control-member-home'),brand=root.querySelector('#control-brand');
    if(home)home.hidden=dedicated;if(brand)brand.href=dedicated?'control-center.html':'dashboard.html#home';
    if(!current.assigned&&!current.founder){access.append(h('Ordinary member session'),txt('This account is not the designated Control Center operator. No site data or administrative controls are available.'),link('Return to blank.space','dashboard.html#home'));return}
-   if(current.founder){const back=new URLSearchParams(location.search).get('return');if(/^dashboard\.html#(?:alerts|workspaces\/[a-f0-9-]{36}\/code(?:\/[a-f0-9-]{36})?)$/.test(back||''))access.append(link('Return to approval',back));access.append(link('Quick Approvals','dashboard.html#alerts'))}
+   if(current.founder){const back=new URLSearchParams(location.search).get('return');if(/^dashboard\.html#(?:alerts(?:\/approval\/[a-f0-9]{32})?|workspaces\/[a-f0-9-]{36}\/code(?:\/[a-f0-9-]{36})?)$/.test(back||''))access.append(link('Return to approval',back));access.append(link('Quick Approvals','dashboard.html#alerts'))}
    access.append(line(h(current.founder?'Founder authorization':'Designated operator'),txt(current.fresh_mfa?'MFA verification is fresh':'Fresh MFA required')));
    if(dedicated&&!current.active)access.append(card(h('Operator setup'),txt('Assignment inactive. Enroll and verify your authenticator here, then ask the existing founder to activate the designated assignment from their Control Center. No monitoring data or studio actions are available until activation and fresh MFA.')));
    if(!current.fresh_mfa){access.append(txt(dedicated?'Verify your authenticator to continue in operator mode.':'Your founder experience is unchanged. Verify an authenticator for these separate controls, or return to the site.'),btn('Set up or verify authenticator',mfa));return}
@@ -46,7 +46,7 @@ export async function controlCenter(db,root=document){
    });node.append(start,secret)}
    const code=field('code','Authenticator code');code.lastChild.inputMode='numeric';code.lastChild.autocomplete='one-time-code';code.lastChild.pattern='[0-9]{6}';code.lastChild.maxLength=6;
    node.append(form([code],'Verify MFA',async p=>{
-    try{if(!factor)throw Error('Enroll an authenticator first.');const challenge=await checked(db.auth.mfa.challenge({factorId:factor}));await checked(db.auth.mfa.verify({factorId:factor,challengeId:challenge.id,code:p.code}));secret.replaceChildren();await refresh()}
+    try{if(!factor)throw Error('Enroll an authenticator first.');const challenge=await checked(db.auth.mfa.challenge({factorId:factor}));await checked(db.auth.mfa.verify({factorId:factor,challengeId:challenge.id,code:p.code}));secret.replaceChildren();await refresh();const back=new URLSearchParams(location.search).get('return');if(current?.founder&&/^dashboard\.html#alerts\/approval\/[a-f0-9]{32}$/.test(back||''))location.assign(back)}
     finally{code.lastChild.value=''}
    }));
   }catch(e){say(e.message)}

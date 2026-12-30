@@ -242,3 +242,13 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   assertion, Stop an infinite loop, run again, copy/download to Pydroid. Check
   keyboard, browser toolbar and actual file opening. Other browsers may fail
   closed on sandbox/worker/CSP support; no insecure fallback is provided.
+
+
+### Project AI / Quick Approvals follow-up
+- Stormbound Chat → @Talia AI: joined eligible founder guidance needs no write grant.
+- Bell → Quick Approvals → Review request: exact routine decisions in place; code
+  uses full revision/before-after review, existing scoped rights and fresh MFA.
+- MFA verifies identity only, never activates editing or approves a request.
+- Unsupported role/access requests keep their existing exact authorized workflow.
+- Real-phone/account checks pending: enroll/verify and return, toolbar/keyboard,
+  second-device pending refresh. Do not use production approvals as test fixtures.
