@@ -888,3 +888,33 @@ calendar. No live content should be created as deployment tests. Rollback should
 revert only this UI and, if needed, revoke this new RPC in a reviewed forward
 migration; preserve new content tables/data. Games and site-wide clutter remain
 separate; Python Workspace/runtime must stay unchanged. Deployment receipt below.
+
+### Code Showcase deployment receipt — 2026-12-30
+
+App commit `7bb19236ac31c6058393b53763d078c01d4b96fd`; existing Pages workflow
+[52837589212](https://github.com/Ryanmilesk/blank-space-website/actions/runs/52837589212)
+succeeded for that exact commit. Live community/dashboard HTML+JS and Showcase
+CSS/JS byte-match committed source. Unchanged Python workspace/runner/manifest,
+voice/lounge, navigation, Talia facts/approval-review and service worker also
+byte-match. Live static Dashboard Community hub→Showcase→Copy checked at
+360/390/1440 with synthetic SDK sessions, backend/provider traffic blocked,
+inert markup and no horizontal overflow. No live posts or account actions.
+
+Normal Supabase connector applied `code_showcase` as installed version
+`20261230205100` (source `20261230201136_code_showcase.sql`). Metadata-only
+verification confirms exact API body, authenticated-only execution, three private
+RLS tables with no direct anon/member/service grants, private helpers, zero new
+rows, unchanged publishing/moderation/block guards, guest catalogue and legacy
+post policies. Security-advisor categories remain unchanged: intentional deny-all
+RLS info plus existing anonymous/authenticated definer and leaked-password
+protection warnings; no unrelated security settings changed.
+
+Local tests: executable PostgreSQL permission/date/stale/concurrency/report
+fixtures; Showcase member/moderator 360/390/1440 dark/light UI; existing Community
+nav 360/390/1440; focused General messaging dark 360/1440; SW privacy, syntax and
+diff checks passed. Broader generic messaging-test console text is not a claim
+of running other messaging variants for this release. Physical Android/iOS,
+real-account posting/moderation and clipboard/keyboard remain owner checks.
+Entry: `community.html#showcase`; no guest submissions, Python/runtime changes,
+AI calls, rewards or automatic judging. Reports: Community→Moderation; Control
+Center category/counters intentionally not added.
