@@ -992,3 +992,11 @@ ask-talia-ui dark all widths; messages-ui founder/regular light/dark specificall
 390 (its generic console text lists more widths); call-polish all widths; games
 390 light; SW privacy; JS syntax/diff checks. No live posts/approvals/audio/provider
 calls. Physical devices and actual multi-account operations remain owner checks.
+
+Deployment: app `5253855dbad93c38b693bc56c5ce45e786f8ff7d`, Pages run
+52847329072 succeeded. Changed frontend files and preserved navigation/project
+chat/calls/Showcase/games/Python/SW files byte-match live. Live static Home→rooms,
+Community→General and options checks passed ordinary/founder at 360/390/1440 with
+all real backend/provider traffic blocked. The regression helper explicitly waits
+for SPA shortcuts to mount before counting; no application change was needed for
+that live-network timing difference. No real data/approval/session actions.
