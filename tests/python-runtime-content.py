@@ -47,5 +47,5 @@ assert all(v in allowed or v.startswith('invoke_') for _, v in (pair.split(':') 
 for setting in ['MICROPY_PY_JS', 'MICROPY_PY_JSFFI', 'MICROPY_PY_SOCKET', 'MICROPY_PY_NETWORK', 'MICROPY_VFS', 'MICROPY_PY_IO', 'MICROPY_PY_FFI', 'MICROPY_PY_UCTYPES']:
     assert '#define ' + setting + ' (0)' in (root / 'port/mpconfigport.h').read_text()
 assert 'heap[2 * 1024 * 1024]' in (root / 'port/main.c').read_text()
-assert all((root / 'LICENSES' / f).stat().st_size > 1000 for f in ['MicroPython.txt', 'Emscripten.txt', 'musl.txt'])
+assert all((root / 'LICENSES' / f).stat().st_size > 1000 for f in ['MicroPython-LICENSE', 'Emscripten-LICENSE', 'musl-LICENSE'])
 print('Runtime integrity/build checks passed: SHA-256 pins, exact compiled 8 MiB min/max WASM memory, auditable stdio/GC/longjmp-only imports, no JS eval, host modules disabled and licenses present. Lazy assets:', sum(a['bytes'] for a in assets), 'bytes.')

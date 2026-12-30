@@ -52,8 +52,8 @@ website dependencies. The SDK download is large; it is not sent to visitors.
 
 MicroPython and the adapted minimal/webassembly embedding are MIT licensed.
 The GC stack scan derives from upstream webassembly code, copyright 2013–2021
-Damien P. George and 2017–2018 Rami Ali. Full notices: `LICENSES/MicroPython.txt`,
-`LICENSES/Emscripten.txt` (MIT/UIUC), `LICENSES/musl.txt` (libc/libm notices).
+Damien P. George and 2017–2018 Rami Ali. Full notices: `LICENSES/MicroPython-LICENSE`,
+`LICENSES/Emscripten-LICENSE` (MIT/UIUC), `LICENSES/musl-LICENSE` (libc/libm notices).
 Pyodide research remains in the root research record but is not shipped/loaded.
 
 ## Verification limits
