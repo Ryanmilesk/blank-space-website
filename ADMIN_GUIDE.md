@@ -349,3 +349,44 @@ verification never decides it. No new global decision endpoint or authority was
 added. Titles, code, media and private conversations are never copied into alerts
 beyond the authorized minimum metadata. Navigation guide version is now
 `navigation-v2-20261229`; AI can explain these links, not act on them.
+
+
+### Explicit @Talia in chat · founder adult pilot
+In **Community → General chat** or **My Projects → Stormbound → Chat**, choose the
+compact **@Talia AI** chip or start your message exactly with `@Talia ` (capital T,
+at the beginning, followed by a space). It is the built-in AI, not the human
+@talia or Control Center account. Incidental/quoted mentions, lowercase human
+mentions and ordinary sends keep their existing behavior. No DMs or other Spaces
+are AI destinations. General does not accept images or selected-audience requests.
+
+Before every AI request, review the exact question/code preview and the audience.
+Send only your own non-sensitive text. Groq receives that question and the small
+role-aware navigation guide, never history, other members’ messages, files or
+attachments. First use asks explicit provider/sharing consent, remembered on the
+server for General policy `general-ai-v1`. Stormbound uses its separate existing
+`stormbound-ai-v1` consent. The preview offers **Revoke this chat’s AI consent**;
+project consent can also be revoked on Board. Consent does not authorize actions.
+General requests/replies are visible to authorized signed-in General readers,
+including teens after screening; they do not enter public Ask Talia. Stormbound
+requests/replies stay with current authorized project readers. Public/private AI
+and shared-code candidates keep their existing scopes and policies.
+
+Only the immutable verified adult founder can ask. Stormbound additionally needs
+his current joined membership and active scoped project grant. If unavailable,
+open Board → Talia AI → Ryan’s project permissions after verifying his own MFA in
+Control Center. No permission is granted by deployment. Chat guidance never merges
+code, changes tasks or executes tools; existing exact-candidate approval/MFA is
+still the only AI-code merge flow. Navigation catalogue is now v3.
+
+The question and reply form one linked chat thread. Only its author sees the queue
+before input screening; authorized readers see the question once screening passes.
+Answers appear only after output screening and another permission/consent check.
+Queued, processing, failed and reported states are explicit. **Retry queued request**
+requires another preview and reuses the same ID; **Edit & ask again** creates a new
+request. No automatic processing on page load, retry loops or paid fallback.
+Owner **Delete question & AI reply** cancels pending output. **Report AI reply**
+hides the answer and sends a reference to the existing AI report inbox; reason is
+kept privately in scope. No new global private-report transcript review tool is
+added. Do not infer that removal from the UI recalls text already sent to Groq.
+Latest 60 scoped threads from the last 30 days are shown; older records are cleaned on the next new request. This pilot reuses chat
+foreground refresh and does not add AI-specific unread/push alerts.

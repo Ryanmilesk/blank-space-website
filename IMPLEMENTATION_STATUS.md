@@ -544,3 +544,47 @@ Ask Talia stays Edge v17 ACTIVE/JWT-on; AI configuration fingerprint and one act
 operator unchanged. Advisors add one intentional private RLS/no-policy table and
 one guarded authenticated definer API; no new anonymous-definer/password warning.
 No production request was approved or claimed during deployment verification.
+
+
+## Explicit chat @Talia pilot · 2026-12-30
+Additive chat AI storage keeps paired author question/pending/reply in exact
+General or Stormbound scope. Reader access mirrors active General/project access;
+writer pinned to verified adult founder, project additionally requires existing
+active scoped grant. Separate General consent, reused project consent, immutable
+request IDs, exact-text preview and no history/attachments/DM routing. Service-only
+adapter reuses existing screened/counting/free-only core at every stage. No bot
+account, public AI feed copy, code/task writes or automatic loop. Scoped report
+references go to existing AI inbox; no global private-content review rights.
+New helper modules are shared by the actual General and project composers. Existing
+ordinary send paths and exact-code approval are preserved. Navigation catalogue v3.
+
+Production preflight confirms Stormbound grant still inactive; owner MFA/self-grant
+step remains necessary, with actionable UI rather than sending a literal failed AI
+request as ordinary chat. No member/role/key/configuration changes authorized or made.
+Focused Edge mocks pass existing public/private/project/code paths plus mentions,
+strict scope/payload/consent, revocation, malformed safety and free-only failures.
+Local executable PostgreSQL fixtures cover scope/RLS/age/member/consent/grant,
+duplicate/concurrent preparation, input/output publication, revocation/deletion,
+report metadata and no public feed/submissions leak or code/task writes.
+Actual General/Stormbound 360/390 fixtures cover preview/cancel/remembered consent,
+pending/error, scope switching, safe formatting, report/delete and ordinary sends.
+Existing project-report and exact-code-approval UI regressions passed. Legacy
+project-chat.mjs could not run because optional @electric-sql/pglite is absent;
+no dependency was installed. Actual PostgreSQL and browser fixtures provide the
+executed coverage; no real chat posts/provider calls/physical phone test occurred.
+
+Deployment receipt: installed `20261230065930_chat_talia_mentions` and the minimal
+expired-run deletion fix `20261230070304_chat_talia_cleanup` (source files
+20261229210000 and 20261230071500). No installed migration was repeated. The first
+connector confirmation expired; a fresh normal confirmation succeeded, without a
+SQL/CLI workaround. Edge v18 ACTIVE/JWT-on and all four files match tested source.
+Three new tables are RLS-on with no direct anon/member/service grants; member API
+is authenticated-only, generation gate service-only. Source hashes confirm
+existing project chat/assistant/code-approval, eligibility, quota core and MFA
+functions unchanged. Public submissions filter and navigation v3 are the intended
+existing-function updates. AI configuration fingerprint/flags, one operator and
+inactive scoped grant unchanged; zero new production requests/consents/reports.
+Advisors add three intentional private RLS/no-policy tables and one guarded member
+API; no new anonymous-definer/password warning. No real provider, chat or account
+test used. Local SQL also verifies deletion after an expired generation; mobile
+fixtures verify failed initial eligibility never creates an unintended normal post.

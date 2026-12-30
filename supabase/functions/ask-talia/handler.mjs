@@ -14,16 +14,17 @@ async function jsonLimited(response,limit){
  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(all))}catch{fail('invalid_response',400)}
 }
 function clean(body){
- if(!body||typeof body!=='object'||Array.isArray(body)||!['status','submit','propose'].includes(body.action))fail('invalid_input',400);
- const keys=body.action==='status'?['action','project','scope']:['action','question','consent','id','project','scope'];
+ if(!body||typeof body!=='object'||Array.isArray(body)||!['status','submit','propose','mention'].includes(body.action))fail('invalid_input',400);
+ const keys=body.action==='status'?['action','project','scope']:['action','question','consent','id','project','scope',...(body.action==='mention'?['channel']:[])];
  if(body.scope!==undefined&&(body.scope!==PRIVATE_SCOPE||body.project!==undefined))fail('invalid_input',400);
+ if(body.action==='mention'&&(body.scope!==undefined||!['general','project'].includes(body.channel)||(body.channel==='general'?body.project!==undefined:body.project!==PROJECT)))fail('invalid_input',400);
  if(body.action==='propose'&&(body.project!==PROJECT||body.scope!==undefined))fail('invalid_input',400);
  if(body.project!==undefined&&body.project!==PROJECT)fail('invalid_input',400);
  if(Object.keys(body).some(k=>!keys.includes(k)))fail('invalid_input',400);
  if(body.action==='status')return;
  if(!/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(body.id||''))fail('invalid_input',400);
- if(body.action==='submit'||body.action==='propose'){
-  if(body.consent!==(body.scope?PRIVATE_CONSENT:body.project?PROJECT_CONSENT:CONSENT))fail('consent_required',400);
+ if(body.action==='submit'||body.action==='propose'||body.action==='mention'){
+  if(body.consent!==(body.action==='mention'?(body.channel==='general'?'general-ai-v1':PROJECT_CONSENT):body.scope?PRIVATE_CONSENT:body.project?PROJECT_CONSENT:CONSENT))fail('consent_required',400);
   if(typeof body.question!=='string'||!body.question.trim()||body.question.length>2000||encoder.encode(body.question).length>8000)fail('invalid_input',400);
  }
 }
@@ -38,11 +39,11 @@ export function createHandler(env,fetcher=fetch){
   const origin=env('ASK_TALIA_ALLOWED_ORIGIN')||'https://ryanmilesk.github.io';
   const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS'};
   const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
-  let user,rid,run,projectScope,privateScope,candidateScope,candidateId,reserved=false,completed=false,safetyDenied=false;
+  let user,rid,run,projectScope,privateScope,candidateScope,candidateId,mentionScope,mentionConsent,reserved=false,completed=false,safetyDenied=false;
   const rpc=async(action,p)=>{
-   const r=await fetcher(env('SUPABASE_URL')+'/rest/v1/rpc/'+(candidateScope?'bs_code_candidate_gate':privateScope?'bs_founder_ai_gate':projectScope?'bs_project_talia_gate':'bs_ask_talia_gate_v2'),{method:'POST',headers:{apikey:env('SUPABASE_SERVICE_ROLE_KEY'),Authorization:'Bearer '+env('SUPABASE_SERVICE_ROLE_KEY'),'Content-Type':'application/json'},body:JSON.stringify({action,p:projectScope?{...p,project:projectScope,...(candidateScope?{id:candidateId}:{})}:p}),signal:AbortSignal.timeout(5000)});
+   const r=await fetcher(env('SUPABASE_URL')+'/rest/v1/rpc/'+(mentionScope?'bs_chat_talia_gate':candidateScope?'bs_code_candidate_gate':privateScope?'bs_founder_ai_gate':projectScope?'bs_project_talia_gate':'bs_ask_talia_gate_v2'),{method:'POST',headers:{apikey:env('SUPABASE_SERVICE_ROLE_KEY'),Authorization:'Bearer '+env('SUPABASE_SERVICE_ROLE_KEY'),'Content-Type':'application/json'},body:JSON.stringify({action,p:mentionScope?{...p,id:candidateId,channel:mentionScope,...(projectScope?{project:projectScope}:{})}:projectScope?{...p,project:projectScope,...(candidateScope?{id:candidateId}:{})}:p}),signal:AbortSignal.timeout(5000)});
    const d=await jsonLimited(r,privateScope?20000:8000);
-   if(!r.ok){const codes=['AI_CODE_DENIED','AI_CODE_STALE','AI_CODE_DUPLICATE','AI_CODE_SELECTION','AI_AGE_OR_ACCOUNT','AI_CONSENT','AI_DUPLICATE','AI_DAILY_LIMIT','AI_BUSY','AI_DISABLED','AI_REVIEW_REQUIRED','PRIVATE_AI_DENIED','AI_DENIED','PROJECT_AI_DENIED'];const code=codes.find(c=>d.message?.includes(c));fail(code||'unavailable',['AI_CODE_DENIED','AI_AGE_OR_ACCOUNT','PRIVATE_AI_DENIED','AI_DENIED','PROJECT_AI_DENIED'].includes(code)?403:code==='AI_CONSENT'?400:['AI_CODE_DUPLICATE','AI_CODE_STALE','AI_DUPLICATE','AI_REVIEW_REQUIRED'].includes(code)?409:code==='AI_DISABLED'?503:code==='AI_CODE_SELECTION'?422:429)}return d;
+   if(!r.ok){const codes=['CHAT_AI_DENIED','AI_CODE_DENIED','AI_CODE_STALE','AI_CODE_DUPLICATE','AI_CODE_SELECTION','AI_AGE_OR_ACCOUNT','AI_CONSENT','AI_DUPLICATE','AI_DAILY_LIMIT','AI_BUSY','AI_DISABLED','AI_REVIEW_REQUIRED','PRIVATE_AI_DENIED','AI_DENIED','PROJECT_AI_DENIED'];const code=codes.find(c=>d.message?.includes(c));fail(code||'unavailable',['CHAT_AI_DENIED','AI_CODE_DENIED','AI_AGE_OR_ACCOUNT','PRIVATE_AI_DENIED','AI_DENIED','PROJECT_AI_DENIED'].includes(code)?403:code==='AI_CONSENT'?400:['AI_CODE_DUPLICATE','AI_CODE_STALE','AI_DUPLICATE','AI_REVIEW_REQUIRED'].includes(code)?409:code==='AI_DISABLED'?503:code==='AI_CODE_SELECTION'?422:429)}return d;
   };
   try{
    if(req.headers.get('Origin')!==origin)return reply({error:'origin_denied'},403);
@@ -52,16 +53,16 @@ export function createHandler(env,fetcher=fetch){
    const auth=await fetcher(env('SUPABASE_URL')+'/auth/v1/user',{headers:{Authorization:token,apikey:env('SUPABASE_ANON_KEY')},signal:AbortSignal.timeout(5000)});
    if(!auth.ok)fail('sign_in_required',401);const identity=await jsonLimited(auth,12000);user=identity.id;
    if(!user)fail('sign_in_required',401);
-   const body=await jsonLimited(req,10000);clean(body);projectScope=body.project;privateScope=body.scope===PRIVATE_SCOPE;candidateScope=body.action==='propose';candidateId=body.id;
+   const body=await jsonLimited(req,10000);clean(body);projectScope=body.project;privateScope=body.scope===PRIVATE_SCOPE;candidateScope=body.action==='propose';candidateId=body.id;mentionScope=body.action==='mention'?body.channel:null;mentionConsent=mentionScope?(mentionScope==='general'?'general-ai-v1':PROJECT_CONSENT):null;
    const gate=await rpc('status',{member:user});
    const server=readiness(env);
    const configured=gate.enabled&&gate.version===2&&server.issues.length===0;
-   const fallback=!privateScope&&!projectScope&&!/gemini|^google\//i.test(env('ASK_TALIA_OPENROUTER_MODEL')||'')&&env('ASK_TALIA_OPENROUTER_FALLBACK')==='true'&&!!env('ASK_TALIA_OPENROUTER_API_KEY')&&/^[\w.~/-]+:free$/.test(env('ASK_TALIA_OPENROUTER_MODEL')||'');
-   if(body.action==='status')return reply({enabled:!!configured,providers:fallback?['Groq','OpenRouter']:['Groq'],consent:privateScope?PRIVATE_CONSENT:projectScope?PROJECT_CONSENT:CONSENT,readiness:{state:configured?'ready':'configuration_required',issues:[...(!gate.enabled?['database_disabled']:[]),...(gate.version!==2?['database_version']:[]),...server.issues]}});
+   const fallback=!mentionScope&&!privateScope&&!projectScope&&!/gemini|^google\//i.test(env('ASK_TALIA_OPENROUTER_MODEL')||'')&&env('ASK_TALIA_OPENROUTER_FALLBACK')==='true'&&!!env('ASK_TALIA_OPENROUTER_API_KEY')&&/^[\w.~/-]+:free$/.test(env('ASK_TALIA_OPENROUTER_MODEL')||'');
+   if(body.action==='status')return reply({enabled:!!configured,providers:fallback?['Groq','OpenRouter']:['Groq'],consent:mentionConsent|| (privateScope?PRIVATE_CONSENT:projectScope?PROJECT_CONSENT:CONSENT),readiness:{state:configured?'ready':'configuration_required',issues:[...(!gate.enabled?['database_disabled']:[]),...(gate.version!==2?['database_version']:[]),...server.issues]}});
    if(!configured)fail('AI_DISABLED');
    rid=body.id;
    if(!localSafe(body.question))fail('screening_denied',422);
-   const started=await rpc('begin',{member:user,id:rid,question:body.question.trim(),consent:privateScope?PRIVATE_CONSENT:projectScope?PROJECT_CONSENT:CONSENT,units:fallback?4:3});run=started.run;reserved=true;
+   const started=await rpc('begin',{member:user,id:rid,question:body.question.trim(),consent:mentionConsent|| (privateScope?PRIVATE_CONSENT:projectScope?PROJECT_CONSENT:CONSENT),units:fallback?4:3});run=started.run;reserved=true;
    const mark={member:user,id:rid,run};
    const context=privateScope?started.context:[];
    if(!Array.isArray(context)||![0,2].includes(context.length)||context.some((x,i)=>!x||Object.keys(x).sort().join(',')!=='content,role'||x.role!==['user','assistant'][i]||typeof x.content!=='string'||x.content.length>(i?2000:1000)))fail('unavailable');
@@ -82,7 +83,7 @@ export function createHandler(env,fetcher=fetch){
    try{const r=await fetcher(env('SUPABASE_URL')+'/rest/v1/rpc/bs_ai_navigation',{method:'POST',headers:{apikey:env('SUPABASE_SERVICE_ROLE_KEY'),Authorization:'Bearer '+env('SUPABASE_SERVICE_ROLE_KEY'),'Content-Type':'application/json'},body:JSON.stringify({p:{member:user,scope:privateScope?'private':projectScope?'project':'public',...(projectScope?{project:projectScope}:{})}}),signal:AbortSignal.timeout(5000)});const d=await jsonLimited(r,12000);if(r.ok&&typeof d.version==='string'&&Array.isArray(d.entries)&&d.entries.length<=16)navigation=d}catch{}
    const guide=' Verified navigation guide (routes only, never fetched content): '+JSON.stringify(navigation)+'. Use only these exact routes/workflows where relevant. If unavailable say you cannot verify navigation. This grants no access; never claim actions, approvals or merges.';
    const messages=[{role:'system',content:privateScope?system+' This is the verified adult founder’s private AI chat, not public or project chat. Use only this same-chat context and submitted question. You have no tools, autonomous actions or access to other data. Never claim to act or change permissions.':projectScope?system+' This is project-scoped code guidance. Only the invoking author’s deliberate text is supplied. Reply with explanations or clearly proposed tasks/patches for human approval. Never claim to execute, merge, assign or change anything. The screened answer is shared only inside the authorized project, not the public AI feed.':system},...context,{role:'user',content:body.question.trim()}];
-   messages[0].content+=guide+(candidateScope?' '+candidateSystem:'');
+   messages[0].content+=guide+(mentionScope?' This is a deliberate @Talia AI question in the exact originating '+mentionScope+' chat. Only that question is supplied, with no chat history or attachments. Your screened guidance is shared only in that conversation. You are labeled AI, not the human @talia. No actions, edits, task completion, tools or self-mentions.':'')+(candidateScope?' '+candidateSystem:'');
    async function completion(provider){
     const groq=provider==='Groq',model=env(groq?'ASK_TALIA_GROQ_MODEL':'ASK_TALIA_OPENROUTER_MODEL');
     const payload={model,messages,max_tokens:1536,stream:false};if(candidateScope)payload.response_format=candidateFormat;
@@ -108,6 +109,6 @@ export function createHandler(env,fetcher=fetch){
    if(candidateScope&&!validCandidate(result.text))fail('AI_CODE_SELECTION',422);
    await rpc('complete',{...mark,answer:result.text,policy:POLICY,decision:'allow'});completed=true;return reply({status:'published'});
   }catch(e){safetyDenied=e instanceof Failure&&['safety_denial','screening_denied'].includes(e.code);return reply({error:e instanceof Failure?e.code:'unavailable'},e instanceof Failure?e.status:503)}
-  finally{if(reserved&&!completed)try{await rpc('fail',{member:user,id:rid,run,safety:safetyDenied})}catch{}}
+  finally{if((reserved||mentionScope)&&!completed)try{await rpc('fail',{member:user,id:rid,run,safety:safetyDenied})}catch{}}
  };
 }

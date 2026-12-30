@@ -1,3 +1,4 @@
+import {chatTalia,CHAT_PROJECT} from './chat-talia.js?v=1';
 import {stack,line,txt,label,field,form,btn,el,when,notify} from './ui.js';
 export function projectChat(ctx,project,host){
  let stopped=false,busy=false,historyOpen=false,timer,first=null,revision=0,nonce=null,pendingText='';
@@ -13,6 +14,7 @@ export function projectChat(ctx,project,host){
  };
  const send=form([input],'Send',async({body})=>{
   if(!body.trim())return;
+  await ai?.ready;if(ai?.handles(body.trim())){await ai.ask(body.trim());return}
   if(pendingText!==body||!nonce){nonce=crypto.randomUUID();pendingText=body}
   try{
    await call('send',{body,nonce});
@@ -20,6 +22,7 @@ export function projectChat(ctx,project,host){
    input.lastChild.focus();
   }catch(e){notify(e.publicMessage||'Message not sent. Your draft is still here.')}
  });
+ const ai=project===CHAT_PROJECT&&ctx.db?chatTalia(ctx.db,{channel:'project',project,pilotHint:ctx.state.role==='founder',input:input.lastChild,refresh:()=>load(),active:()=>live()&&!send.hidden}):null;
  function message(m){
   const body=el('p',m.body);body.className='project-chat-text';
   return stack(line(label(m.name),txt(when(m.stamp))),body,
@@ -37,12 +40,14 @@ export function projectChat(ctx,project,host){
   busy=true;const version=++revision;
   try{
    const data=await call('list');
+   const aiRows=ai?await ai.list():[];
    if(!live()||version!==revision)return;
    const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
-   list.replaceChildren(...data.messages.map(message));
+   const rows=[...data.messages.map(m=>({stamp:m.stamp,node:message(m)})),...aiRows.map(a=>({stamp:a.created,node:ai.render(a)}))].sort((a,b)=>Date.parse(a.stamp)-Date.parse(b.stamp));
+   list.replaceChildren(...rows.map(r=>r.node));
    first=data.messages[0]?.id;
    older.hidden=data.messages.length<60;
-   send.hidden=data.readonly;
+   send.hidden=data.readonly;ai?.update();
    status.textContent=data.readonly?'Archived project · read only':!first?'No messages yet. Say hello to your team.':'';
    if(nearBottom)list.scrollTop=list.scrollHeight;
    const latest=data.messages.at(-1)?.id;
@@ -54,10 +59,10 @@ export function projectChat(ctx,project,host){
    }
   }finally{busy=false}
  }
- host.replaceChildren(older,list,status,send,btn('Retry / refresh',async()=>{send.hidden=false;historyOpen=false;await load()}));
+ host.replaceChildren(older,list,status,send,...(ai?[ai.controls]:[]),btn('Retry / refresh',async()=>{send.hidden=false;historyOpen=false;await load()}));
  timer=setInterval(()=>{if(!historyOpen)load()},document.documentElement.classList.contains('lite')?20000:8000);
  const wake=()=>{historyOpen=false;load()};
  document.addEventListener('visibilitychange',wake);window.addEventListener('online',wake);
  load();
- return ()=>{stopped=true;revision++;clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake)};
+ return ()=>{ai?.dispose();stopped=true;revision++;clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake)};
 }

@@ -159,10 +159,12 @@ function nameColor(id) {
   return palette[hash%palette.length];
 }
 
+let chatAI=null;
 let leader=false,picker,canDirect=false,showTags=false,original=false;
 const limited=$('#limited');
 const isLimited=()=>canDirect&&limited.checked&&Object.hasOwn(chats,board);
 function targeting(){
+ chatAI?.update();
  const chat=Object.hasOwn(chats,board);
  $('#targeting').hidden=!showTags||(!chat&&board!=='project');
  if(picker){picker.row.hidden=$('#targeting').hidden;picker.close();}
@@ -322,6 +324,7 @@ async function load(mode='refresh') {
     const ids=[...new Set(posts.map(p=>p.author))];
     const authors=ids.length?await query(client.from('bs_members').select('id,username,display_name,avatar,discoverable').in('id',ids)):[];
     if(chat)await loadPortraits(authors);
+    const aiRows=current==='chat'&&chatAI?await chatAI.list():[];
     const names=new Map(authors.map(m=>[m.id,chat?m:'@'+m.username]));
     if(chat){
       const feed=$('#feed');
@@ -330,17 +333,19 @@ async function load(mode='refresh') {
       const anchor=[...feed.querySelectorAll('.message')].find(row=>row.getBoundingClientRect().bottom>feed.getBoundingClientRect().top);
       const offset=anchor?.getBoundingClientRect().top;
       let day;
-      for(const post of posts.reverse()){
-        const date=new Date(post.created_at).toLocaleDateString(undefined,{dateStyle:'long'});
+      const entries=[...posts.reverse().map(post=>({created:post.created_at,post})),...aiRows.map(ai=>({created:ai.created,ai}))].sort((a,b)=>Date.parse(a.created)-Date.parse(b.created));
+      for(const entry of entries){
+        const post=entry.post;
+        const date=new Date(entry.created).toLocaleDateString(undefined,{dateStyle:'long'});
         if(day!==date) {
           const divider=el('div',date);
           divider.className='day';
           cards.push(divider);
           day=date;
         }
-        cards.push(message(post,names.get(post.author)));
+        cards.push(entry.ai?chatAI.render(entry.ai):message(post,names.get(post.author)));
       }
-      if(!posts.length) cards.push(el('p','Start the conversation in #'+chats[current]+'.'));
+      if(!posts.length&&!aiRows.length) cards.push(el('p','Start the conversation in #'+chats[current]+'.'));
       $('#older').hidden=posts.length<limit;
       $('#items').replaceChildren(...cards);
       recordRead(current, posts);
@@ -469,6 +474,10 @@ form.onsubmit=async e=>{
     starts_at:key==='event'?new Date(form.elements.date.value).toISOString():null};
   $('#send').disabled=true;
   try {
+    if(key==='chat'&&chatAI?.handles(body)){
+      if(picture||directed){status('Ask Talia accepts only your own text in General, without images or a selected audience.');return}
+      await chatAI.ask(body);return;
+    }
     if(picture){
       const path=crypto.randomUUID()+'.'+formats[picture.file.type];
       await query(bucket().upload(path,picture.file,{contentType:picture.file.type}));
@@ -535,6 +544,9 @@ async function start() {
   const disabled=new Set((flags.data||[]).filter(f=>!f.enabled).map(f=>f.kind));
   profileFeatures=Object.fromEntries((flags.data||[]).map(f=>[f.kind,f.enabled]));
   portraitsEnabled=!original&&flags.data?.some(x=>x.kind==='shop'&&x.enabled);
+  if(!original&&profileFeatures.chat!==false){
+    const {chatTalia}=await import('./chat-talia.js?v=1');chatAI=chatTalia(client,{channel:'general',pilotHint:leader,input:$('#body'),refresh:()=>board==='chat'?load('end'):Promise.resolve(),active:()=>board==='chat'&&!isLimited()});form.prepend(chatAI.controls);await chatAI.ready;
+  }
   if(!original)showTags=flags.data?.some(x=>x.kind==='mentions'&&x.enabled);
   if(showTags&&!original){
     canDirect=(await query(client.rpc('bs_tags',{action:'options',p:{}}))).directed;

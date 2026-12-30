@@ -249,3 +249,32 @@ Ask Talia stays Edge v17 ACTIVE/JWT-on; AI configuration fingerprint and one act
 operator unchanged. Advisors add one intentional private RLS/no-policy table and
 one guarded authenticated definer API; no new anonymous-definer/password warning.
 No production request was approved or claimed during deployment verification.
+
+
+### Explicit chat AI mentions
+Check migration history, then apply `20261229210000_chat_talia_mentions.sql` once
+through normal confirmation. Adds private chat AI settings/messages/reports and
+authenticated scope API/service-only gate, excludes ledger references from public
+submissions and updates only the reviewed navigation catalogue. No member, role,
+provider secret or flag edits. Deploy ask-talia with JWT on and all four files:
+index.ts, handler.mjs, screening.mjs, candidate.mjs. Publish reviewed Pages files.
+Verify migration/function source/grants/RLS, Edge version/source and Pages bytes;
+use no production test posts or provider calls. Roll back static/Edge to the prior
+reviewed release if necessary, retaining additive storage. Never grant scoped
+rights, relax moderation or expose a private table to recover an unavailable UI.
+
+Deployment receipt: installed `20261230065930_chat_talia_mentions` and the minimal
+expired-run deletion fix `20261230070304_chat_talia_cleanup` (source files
+20261229210000 and 20261230071500). No installed migration was repeated. The first
+connector confirmation expired; a fresh normal confirmation succeeded, without a
+SQL/CLI workaround. Edge v18 ACTIVE/JWT-on and all four files match tested source.
+Three new tables are RLS-on with no direct anon/member/service grants; member API
+is authenticated-only, generation gate service-only. Source hashes confirm
+existing project chat/assistant/code-approval, eligibility, quota core and MFA
+functions unchanged. Public submissions filter and navigation v3 are the intended
+existing-function updates. AI configuration fingerprint/flags, one operator and
+inactive scoped grant unchanged; zero new production requests/consents/reports.
+Advisors add three intentional private RLS/no-policy tables and one guarded member
+API; no new anonymous-definer/password warning. No real provider, chat or account
+test used. Local SQL also verifies deletion after an expired generation; mobile
+fixtures verify failed initial eligibility never creates an unintended normal post.

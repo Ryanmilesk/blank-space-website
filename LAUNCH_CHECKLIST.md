@@ -81,3 +81,26 @@ pilot/count statements in other documents are historical. Keep test writes local
   with a normal new commit if needed; never force-reset user work. Static rollback
   does not undo SQL or user records. The DM ordering fix preserves the API and can
   stay installed. Prefer corrective migrations; do not drop/recreate data tables.
+
+
+## Short handover after chat AI pilot · 2026-12-30
+1. **Owner activation/verification:** Ryan’s Stormbound scoped grant remains
+   inactive. Verify his own MFA in Control Center, then Board → Talia AI → Ryan’s
+   project permissions → Enable my Stormbound board/code rights. Personally verify
+   one harmless General AI request, separate project consent and exact-project
+   reply. No real provider/account/MFA testing was performed by Codex.
+2. **Physical Android and audio:** verify keyboard/toolbars, call navigation and
+   two independent cross-network listeners on real phones. Prior one-way/failed
+   audio reports require genuine audio verification; synthetic UI tests cannot
+   establish TURN reachability or background calling. Do not raise room limits.
+3. **Security/usage:** existing leaked-password-protection advisor requires owner
+   review in Auth settings; verify plan/cost before changing it. Monitor actual
+   Storage/Realtime/provider free allowance; app quotas/alerts are not billing caps.
+4. **Known pilot limits:** latest 60/30-day chat AI threads; no dedicated AI unread
+   alerts. Contextual AI report reasons remain private, with metadata in the
+   existing report inbox; no global project transcript review tool. Other approval
+   queues retain their existing screens. Keep founder-only adult AI pilot intact.
+
+Legacy PGlite project-chat test package is unavailable in this workspace; actual
+PostgreSQL permission fixtures and browser regressions were executed instead.
+Stop here: no redesign, widening AI access or unrelated game/features work.

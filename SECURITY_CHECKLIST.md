@@ -183,3 +183,26 @@ Advisor delta: one private [RLS/no-policy receipt table](https://supabase.com/do
 and one [guarded authenticated API](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
 No new anonymous definer or password-security warning. Existing decision RPC sources,
 AI settings and operator assignment count were verified unchanged after migration.
+
+
+### Explicit chat AI mentions
+- Exact founder ID + verified adult eligibility and server-owned role; existing
+  active project grant/membership required. No operator inheritance or new rights.
+- Only General/null project and Stormbound/project scopes; no DMs, arbitrary
+  channels, client history or attachments. Reads and each processing stage are
+  scope/permission checked; current membership/consent checked before publishing.
+- Private RLS tables deny direct anon/member/service access. Member API cannot
+  invoke generation stages; gate is service-only and bound to author/request/scope.
+- Input visible only to author until screened; output published only after both
+  existing checks. Placeholder ledger contains no transcript and is excluded from
+  public submissions. Reports hold contextual reasons privately; queue has metadata.
+- Shared core preserves counted provider calls, founder site-cap exemption, abuse,
+  single-flight, bounds and free-only behavior. No new provider/models/fallbacks.
+- Exact explicit preview and per-policy consent; retry ID cannot change text/scope;
+  completed IDs cannot rerun, deleted/revoked requests cannot publish late answers.
+- Rendered AI labels and code are inert; no human impersonation, autonomous writes,
+  automatic self-mentions or privileged tools. Existing code-approval MFA unchanged.
+
+Advisor delta: three private [RLS/no-policy tables](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)
+and one [guarded authenticated definer API](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
+No new anonymous definer; existing password-security owner follow-up remains.
