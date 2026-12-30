@@ -846,3 +846,45 @@ contains no Python/runtime compatibility changes. Real Android/iOS browser chrom
 background suspension, output/autoplay behavior and cross-network audio remain
 unverified; existing direct-room network limitations remain. Broad clutter and
 queued Showcase/games are not part of this release.
+
+## Code Showcase · 2026-12-30
+Community #showcase, one board entry + Community hub shortcut; no bottom tab,
+Classroom duplication or Python changes. Lazy code-showcase.js/CSS, plain-text
+language-tagged feed, UTC date picker, explicit rights composer, exact Copy/manual
+fallback, own revision-checked edit/delete and contextual report/block/profile
+controls. Shared chat scroller is disposed/recreated on board transitions so its
+jump/anchoring does not leak into Showcase. New code/drafts are never cached or
+sent to AI; no execution/import/upload/runtime/dependency/reward changes.
+
+Additive source: 20261230201136_code_showcase.sql. Three private RLS/deny-direct
+storage tables: entries, per-UTC-date feature version, reports. Authenticated RPC
+reuses active_member/can_publish/is_admin/allowed/rate_limit/audit_event. Explicit
+field/action allowlists, server author/date, bounded code/feed/rate/daily limits,
+common credential-pattern rejection, immutable ownership and optimistic revisions.
+No existing post policies/kinds, accounts, roles or project/code data are changed.
+Manual moderation highlight requires exact revision/date + current daily version;
+consistent day→entry→feature locking and withdrawal trigger prevent duplicates,
+stale saves and removed/edited/deleted content resurfacing. No auto features.
+Reports use the existing dialog and existing Community Moderation screen, with
+metadata links to exact member-only submissions; Control Center category/counter
+integration is deferred rather than widening operator scopes or bypassing MFA.
+
+Local executable PostgreSQL fixtures pass actual new SQL: guest/direct-table/role/
+unverified/suspended/mute/block denial, undiscoverable fallback, rights/secrets,
+UTF-8/whitespace, author vs moderator access, UTC date, concurrent one-of-day,
+stale/duplicate and clear, edit/remove/delete withdrawal, reports/resolve, account
+cascade. Browser fixtures exercise actual Dashboard Community shortcut→Showcase at
+360/390/1440 member/moderator dark/light: XSS inertness, exact copy incl. trailing
+newline/manual fallback, explicit rights, offline/no-send, malformed/lost responses
+with draft/same-ID retry, edit/delete, exact reviewed/stale highlight, report queue
+and deep link, date/empty states, clean return to General, guest denial/no overflow.
+Existing Community nav 360/390/1440 and focused General messaging 360/1440 regressions
+passed; SW privacy fixture confirms no API/private response caching. All data and
+accounts synthetic/local; no real posts, role changes, provider calls or uploads.
+
+Owner checks pending after deployment: real-account posting/copy/edit/delete,
+moderator feature/clear/report workflow, physical-phone clipboard/keyboard and
+calendar. No live content should be created as deployment tests. Rollback should
+revert only this UI and, if needed, revoke this new RPC in a reviewed forward
+migration; preserve new content tables/data. Games and site-wide clutter remain
+separate; Python Workspace/runtime must stay unchanged. Deployment receipt below.

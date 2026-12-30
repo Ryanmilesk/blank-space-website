@@ -274,3 +274,13 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
 - Owner checks pending: actual Android/iOS autoplay/output permissions, background
   suspension, safe areas/browser chrome and independent cross-network audio.
 - Broader site clutter, Showcase and games deferred. Python Workspace unchanged.
+
+### Code Showcase
+- Community hub → Code Showcase / community.html#showcase. Signed-in members only.
+- Post deliberately with rights/no-secrets confirmation; all code remains text.
+- UTC date picker; moderator reviews exact revision → Feature for that date.
+  Edits/removal/deletion withdraw the highlight; stale selections cannot overwrite.
+- ⋯ report/block; staff Code reports are in Community → Moderation, not yet in
+  Control Center counters. Operator scopes/MFA are unchanged.
+- Real-account/phone clipboard and moderator flow remain owner checks. No public
+  guest code, AI judging, votes/rewards, project import or Python runtime changes.

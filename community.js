@@ -4,11 +4,11 @@ const $ = selector => document.querySelector(selector);
 const chats = {chat:'general', code:'Code Space', development:'Game Development',
   gaming:'Gaming', anime:'Anime', animation:'Animation & CGI',
   ai:'Artificial Intelligence', robotics:'Robotics', creative:'Creative'};
-const boards = {...chats,project:'Projects & ideas',event:'Events',announcement:'Announcements',members:'Find members',admin:'Moderation'};
+const boards = {...chats,showcase:'Code Showcase',project:'Projects & ideas',event:'Events',announcement:'Announcements',members:'Find members',admin:'Moderation'};
 let focusedMember;
 let board = 'chat', limit = 30, admin = false, self, client, revision = 0, target;
 const form = $('#compose');
-let chatUI,chatTimeline,sending=false;
+let chatUI,chatTimeline,sending=false,showcaseStop;
 function el(tag, text) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -39,7 +39,9 @@ $('#report-form').onsubmit = async e => {
   e.preventDefault();
   const submit=e.submitter; submit.disabled=true;
   try {
-    await query(client.from('bs_reports').insert({...target,reason:[e.target.elements.category.value,e.target.elements.reason.value.trim()].filter(Boolean).join(' · ')}));
+    const reason=[e.target.elements.category.value,e.target.elements.reason.value.trim()].filter(Boolean).join(' · ');
+    if(target.showcase)await query(client.rpc('bs_code_showcase',{action:'report',p:{id:target.showcase,reason}}));
+    else await query(client.from('bs_reports').insert({...target,reason}));
     $('#report-dialog').close(); status('Report sent to moderators.');
   } catch(error) { $('#report-dialog').close(); status(error.message); }
   finally { submit.disabled=false; }
@@ -298,6 +300,15 @@ function postCard(post,names) {
 async function load(mode='refresh') {
   const version=++revision, current=board;
   let cards=[];
+  if(current==='showcase'){
+    showcaseStop?.();showcaseStop=null;
+    const {mountCodeShowcase}=await import('./code-showcase.js?v=1');if(version!==revision)return;
+    const stop=await mountCodeShowcase(client,$('#items'),{user:self,focusId:focusedMember,
+      report:id=>report('showcase',id),block:id=>block(id),
+      prepareAuthors:authors=>loadPortraits(authors.filter(m=>m.discoverable||m.id===self)),
+      author:(m,name)=>{const who={...m,display_name:m.name};const row=el('span','');row.className='showcase-author';row.append(profileControl(who,avatar(who)),profileControl(who,name));return row}});
+    if(version!==revision)stop();else showcaseStop=stop;return;
+  }
   if(current==='members') {
     let directory = client.from('bs_members').select('*').eq('discoverable',true).eq('suspended',false);
     if (focusedMember) directory = directory.eq('id', focusedMember);
@@ -305,6 +316,7 @@ async function load(mode='refresh') {
     await loadPortraits(members);
     cards=members.map(memberCard);
   } else if(current==='admin') {
+    const {showcaseReports}=await import('./code-showcase.js?v=1');cards.push(await showcaseReports(client));
     const [reports,members]=await Promise.all([
       query(client.from('bs_reports').select('*').eq('resolved',false).order('created_at').limit(limit)),
       query(client.from('bs_members').select('*').order('username').limit(limit))
@@ -417,22 +429,25 @@ $('#search').oninput=e=>{
     node.hidden=!node.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
 };
 async function openBoard(key, enter = true, memberId) {
+  showcaseStop?.();showcaseStop=null;
   focusedMember = memberId;
   audiences.set(board,limited.checked);
   drafts.set(board,Object.fromEntries(new FormData(form)));
   board=key; limit=30; status(''); form.reset();
   for(const [name,value] of Object.entries(drafts.get(key)||{})) form.elements[name].value=value;
   const chat=Object.hasOwn(chats,key);
+  if(key==='showcase'){chatTimeline?.dispose();chatTimeline=null;$('#feed').setAttribute('aria-label','Code Showcase submissions')}
+  else if(chat){if(!chatTimeline&&chatUI){chatTimeline=chatUI.chatView($('#feed'),{content:$('#items')});form.before(chatTimeline.jump)}$('#feed').setAttribute('aria-label','Conversation messages')}
   form.classList.toggle('chat-composer',chat);if(chatTimeline)chatTimeline.jump.hidden=!chat;
   limited.checked=audiences.get(key)||false;targeting();
   workspace.classList.toggle('inside',enter);
-  workspace.classList.toggle('chat',chat);
+  workspace.classList.toggle('chat',chat);workspace.classList.toggle('showcase',key==='showcase');
   for(const node of $('.channels').querySelectorAll('button[data-key]')) node.setAttribute('aria-pressed',String(node.dataset.key===key));
   $('#heading').textContent=(chat?'#  ':'')+boards[key];
   if (chat) $('.community-title h2').textContent = key === 'chat' ? 'Community' : boards[key];
   for (const space of $('.space-rail').children) space.setAttribute('aria-pressed', String(space.dataset.space === key));
   if(enter) $('#heading').focus();
-  form.hidden=key==='members'||key==='admin'||(!admin && ['event','announcement'].includes(key));
+  form.hidden=key==='showcase'||key==='members'||key==='admin'||(!admin && ['event','announcement'].includes(key));
   $('#title-label').hidden=chat; form.elements.title.required=!chat;
   $('#date-label').hidden=key!=='event'; form.elements.date.required=key==='event';
   $('#body-label').textContent=key==='project'?'Describe your idea and who you’d like to build it with':'Message';
@@ -536,7 +551,7 @@ async function start() {
   chatUI=await import('./chat-view.js?v=polish1');chatTimeline=chatUI.chatView($('#feed'),{content:$('#items')});form.before(chatTimeline.jump);chatUI.compactComposer(form,$('#body'),$('#send'));
   const offline=()=>status('You’re offline. Nothing is sent automatically. Your draft stays on this page.');
   const online=()=>{if(Object.hasOwn(chats,board)){status('Reconnecting…');load().then(()=>status('')).catch(e=>status(e.message+' Use the channel again to refresh.'))}};window.addEventListener('offline',offline);window.addEventListener('online',online);
-  window.addEventListener('pagehide',()=>{chatTimeline.dispose();window.removeEventListener('offline',offline);window.removeEventListener('online',online)},{once:true});
+  window.addEventListener('pagehide',()=>{showcaseStop?.();chatTimeline?.dispose();window.removeEventListener('offline',offline);window.removeEventListener('online',online)},{once:true});
   admin=await query(client.rpc('bs_is_admin'));
   if(admin){
     const result=await client.rpc('bs_is_leader');
@@ -572,7 +587,7 @@ async function start() {
   if(!original&&!disabled.has('direct_messages')){
     const inbox=el('a','Messages');inbox.href='dashboard.html#messages';$('.channels').append(inbox);
   }
-  const available=Object.keys(boards).filter(key=>!disabled.has(Object.hasOwn(chats,key)?'chat':key) && (key!=='admin'||admin));
+  const available=Object.keys(boards).filter(key=>!disabled.has(Object.hasOwn(chats,key)||key==='showcase'?'chat':key) && (key!=='admin'||admin) && (key!=='showcase'||!original));
   if (!original) art = await loadArtwork(client, [
     'logo','portrait','cube','prism','robot','knight','ghost','cat','hood','astronaut','coder','animator',
     ...available.filter(key => key !== 'chat' && Object.hasOwn(chats, key)).map(key => 'department-' + key),
@@ -639,10 +654,10 @@ async function start() {
   $('.community').classList.add('ready');
   $('#entry').hidden=true; $('#workspace').hidden=false;
   const [initial,anchor,intent]=location.hash.slice(1).split('/');
-  const requestedMember = initial === 'members' && /^[0-9a-f-]{36}$/.test(anchor || '') ? anchor : undefined;
+  const requestedMember = ['members','showcase'].includes(initial) && /^[0-9a-f-]{36}$/.test(anchor || '') ? anchor : undefined;
   await openBoard(available.includes(initial) ? initial : available[0], Boolean(initial)&&initial!=='rooms', requestedMember);
   if(initial==='rooms'&&!flags.data?.some(f=>f.kind==='voice_rooms'&&f.enabled))status('Voice rooms are unavailable for this account.');
-  window.addEventListener('hashchange',()=>{const destination=location.hash.slice(1);if(destination==='chat'&&available.includes('chat'))openBoard('chat',true).catch(e=>status(e.message));if(destination==='rooms'){workspace.classList.remove('inside');const category=document.querySelector('.voice-category');if(category){category.open=true;category.querySelector('summary')?.focus();category.scrollIntoView({block:'nearest'})}else status('Voice rooms are loading or unavailable for this account.')}});
+  window.addEventListener('hashchange',()=>{const destination=location.hash.slice(1);const [section,target]=destination.split('/');if(section==='showcase'&&available.includes('showcase'))openBoard('showcase',true,/^[a-f0-9-]{36}$/.test(target||'')?target:undefined).catch(e=>status(e.message));if(section==='admin'&&available.includes('admin'))openBoard('admin',true).catch(e=>status(e.message));if(destination==='chat'&&available.includes('chat'))openBoard('chat',true).catch(e=>status(e.message));if(destination==='rooms'){workspace.classList.remove('inside');const category=document.querySelector('.voice-category');if(category){category.open=true;category.querySelector('summary')?.focus();category.scrollIntoView({block:'nearest'})}else status('Voice rooms are loading or unavailable for this account.')}});
   if(anchor&&/^[0-9a-f-]{36}$/.test(anchor)&&Object.hasOwn(chats,board)){
     const row=$('[data-id="'+anchor+'"]');
     if(row){row.tabIndex=-1;row.focus();row.scrollIntoView({block:'center'});}

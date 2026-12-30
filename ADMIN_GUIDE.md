@@ -511,3 +511,33 @@ Speaking rings come only from existing audio signal measurements, never animatio
 No voice permissions, routing, recording, paid relay or backend configuration changed.
 Community audio still uses the existing direct WebRTC/STUN path; restrictive
 networks can fail. Real Android/iOS cross-network audio remains an owner/device test.
+
+### Community Code Showcase
+Open **Community → Code Showcase** (also in Community's signed-in hub shortcuts).
+Choose **Post code**, add title/language/description/code, confirm your sharing
+rights/no secrets, then post. Code is member-only inert text: no execution, private
+project import, AI judging, rewards or guest publication. Copy keeps tabs/spaces;
+if Clipboard is unavailable, a read-only field selects the exact text for manual
+copying. The existing floating AI shortcut is only hidden while this composer is
+open; its saved position/behavior elsewhere is unchanged.
+
+Dates and daily highlights use **UTC**. New submissions use the server's current
+UTC day; edits keep the original day. Authors use ⋯ → Edit/Delete. Posting follows
+existing verified membership/chat/mute rules; 10 submissions per member per UTC day,
+12,000 code characters (48KB UTF-8 maximum), bounded pages and existing throttles.
+Known credential patterns are rejected; this is not a guarantee that code is safe
+or rights-cleared. Share only your own/authorized non-sensitive work.
+
+Existing founder/moderators use ⋯ → **Feature for YYYY-MM-DD UTC**. Review the full
+exact code/revision and confirm, then feature. One persisted selection per date;
+only a submission from that UTC date can be selected. Stale revisions/selections
+are rejected. Edit/remove/delete withdraws a highlight; restoring never silently
+re-features it. Clear daily highlight requires an explicit confirmation.
+
+Report uses the existing report dialog. Staff review **Community → Moderation →
+Code Showcase reports** (or **Review reports** on the board), then open the exact
+submission; Remove/Restore requires a reason. Resolve after review. Existing block
+rules and undiscoverable-profile fallback apply; no hidden profile/contact fields
+are exposed. This first release does not add Code Showcase cases to Control Center
+or its notification counters; that integration needs the existing scoped MFA/review
+contract in a separate pass. Other reporting/moderation flows remain unchanged.

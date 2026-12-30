@@ -1538,7 +1538,7 @@ function createHub(){
    ['project','Explore showcases','See work shared by the community.']].filter(([key])=>available(key)).map(([key,title,body])=>card(h(title),txt(body),jump(key)))));
 }
 function communityHub(){
- const shortcuts=cluster(state.features.chat&&link('General chat','community.html#chat','btn primary'),state.features.voice_rooms&&link('Voice rooms','community.html#rooms','btn'),state.features.direct_messages&&link('Messages','#messages','btn'));shortcuts.classList.add('community-shortcuts');shortcuts.setAttribute('aria-label','Community shortcuts');
+ const shortcuts=cluster(state.features.chat&&link('General chat','community.html#chat','btn primary'),state.features.voice_rooms&&link('Voice rooms','community.html#rooms','btn'),state.features.direct_messages&&link('Messages','#messages','btn'),state.features.chat&&link('Code Showcase','community.html#showcase','btn'));shortcuts.classList.add('community-shortcuts');shortcuts.setAttribute('aria-label','Community shortcuts');
  return stack(shortcuts,available('my_projects')&&jump('my_projects'),txt('Find your people and catch up with your Spaces.'),
   state.features.chat&&card(h('Discussions'),link('General chat','community.html#chat','btn primary'),cluster(...state.member.spaces.map(spaceLink))),
   grid(...[['activity_feed','Catch up','See recent ideas, projects and announcements.'],['departments','Find a Space','Discover departments that match your interests.'],['event','Get together','Find upcoming events.'],['explore','Find people','Discover members through their shared interests.']]
