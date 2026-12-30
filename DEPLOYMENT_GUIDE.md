@@ -278,3 +278,31 @@ Advisors add three intentional private RLS/no-policy tables and one guarded memb
 API; no new anonymous-definer/password warning. No real provider, chat or account
 test used. Local SQL also verifies deletion after an expired generation; mobile
 fixtures verify failed initial eligibility never creates an unintended normal post.
+
+
+### Private tutor/continuity v2
+Apply `20261230110000_private_tutor_continuity.sql` once through normal migration
+confirmation after checking versions. Adds private settings columns and private
+provider-consent/provenance tables; no account data, roles or enable flags changed.
+Preserves private history against shared-ledger expiry. Deploy ask-talia JWT-on
+with index.ts, handler.mjs, screening.mjs, candidate.mjs **and free-router.mjs**.
+Publish only reviewed private UI/helper/public provider-label files. V1 private
+consent becomes insufficient; history/deletion remain available while V2 is requested.
+No secret or paid activation is required for tutor/context; OpenRouter stays off.
+Rollback static/Edge only to a compatible reviewed V2 release; do not restore a V1
+private client against V2 consent without a forward compatibility fix. Never drop
+private data, restore unsafe generic free-model routing or relax owner guards.
+
+### Hosted tutor backend receipt — 2026-12-30
+Installed migration `20261230073547 private_tutor_continuity` (source
+`20261230110000_private_tutor_continuity.sql`) once; Edge ask-talia v19 ACTIVE,
+JWT-on, all five source files byte-matched. Live anonymous API/Edge probes denied
+401. Private tables RLS-on with no direct anon/member/service grants; route RPC
+service-only, consent RPC authenticated-only. Existing chat/project/code/MFA/owner
+function hashes unchanged; config fingerprint and one active operator unchanged.
+Advisors: two intentional private RLS/no-policy tables and one guarded authenticated
+RPC added; no new anonymous definer exposure; existing leaked-password warning
+remains. No private content queried. Startup aggregate contained no new diagnostic
+record, so OpenRouter key presence remains unverified; no secret was read/changed.
+Fallback activation remains blocked by missing pinned free model and unverified
+terms/privacy. Static release verification follows GitHub Pages publication.

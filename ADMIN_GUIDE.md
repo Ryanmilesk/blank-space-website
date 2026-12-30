@@ -390,3 +390,64 @@ kept privately in scope. No new global private-report transcript review tool is
 added. Do not infer that removal from the UI recalls text already sent to Groq.
 Latest 60 scoped threads from the last 30 days are shown; older records are cleaned on the next new request. This pilot reuses chat
 foreground refresh and does not add AI-specific unread/push alerts.
+
+
+### Private Python tutor and continuity · v2
+Open **Ask Talia → Private AI → ⋯ → Python tutor & continuity** as the existing
+verified adult founder. Turn on **Python tutor** for simple English, one new
+fact/question at a time, a chance to try, then small hints/answers and review of
+code he deliberately submits. It is optional and has no tools or write authority.
+Enter an optional profile and concise recap yourself (≤1,000 characters each),
+choose whether to include each, then **Review & save learning settings**. Nothing
+is imported from Dot, public/project chats, DMs or files; no automatic summarizer.
+
+Up to three recent private exchanges are used when enabled, each truncated to
+600 question / 900 answer characters. **Review next request context** shows that
+bounded selection and enabled notes. The server snapshots it once; any permitted
+provider retry uses that exact snapshot. Existing private history remains stored;
+private exchanges and notes are not subject to the separate chat-tag 30-day cleanup.
+V2 provider consent is required again because context handling materially changed.
+
+**Start fresh future context** retains history/notes but stops using earlier
+exchanges and disables notes. Deleting an exchange or clearing private history
+also cancels in-flight replies and resets future context; profile/recap text stays
+stored but disabled until reviewed/re-enabled. **Delete saved learning profile**
+and **Delete saved recap** remove those texts explicitly. This avoids deleted
+context resurfacing through older replies or an enabled recap. **Export settings
++ latest 60 exchanges** downloads local UTF-8 JSON; the export states if older
+history exists. It is not a full account archive or public download URL. Conflicting
+saves are rejected; entered edits remain available for review/retry.
+
+### Provider fallback: prepared, NOT activated
+Groq remains `openai/gpt-oss-20b`. Public and private AI each have a separate
+**Optional free provider fallback** consent in their menu. Accepting it only
+records consent for that scope; it never sets secrets/flags or activates a provider.
+Project, chat-tag and code-candidate flows remain Groq-only, preserving their
+existing consent, membership, MFA and exact merge-approval requirements.
+
+The new path can retry a Groq 429/503 once at each of input screening, generation
+and output screening (≤6 counted provider calls). It never retries a safety denial,
+malformed classifier, refusal or auth error. OpenRouter must be the exact pinned
+`openai/gpt-oss-20b:free`, currently absent from the public catalogue (endpoint 404
+on this review). Current structured/routing documentation was readable, but current
+terms/privacy access was blocked; no claim of terms approval is made. Other free
+models were not substituted or vetted by inference. **Do not enable fallback now.**
+
+Before any future activation, verify a production-capable pinned model is actually
+listed, strict schema support, zero values for every price, explicit no-collection/
+zero-retention endpoint metadata and provider terms. Runtime checks are repeated per
+request; routing enforces max prompt/completion price zero, required parameters,
+zero retention, data_collection deny and no provider fallback/add-ons. Missing
+proof fails closed. Generation/screening provider labels are stored with new public
+and private replies; older replies are not given invented provenance.
+
+If all genuine blockers are resolved, the owner uses **Supabase → Blank-Space →
+Edge Functions → Secrets** (not chat) for `ASK_TALIA_OPENROUTER_API_KEY`.
+Required non-secret server settings are `ASK_TALIA_OPENROUTER_MODEL` (the pinned
+free ID), `ASK_TALIA_OPENROUTER_PROVIDER_REVIEWED=true`,
+`ASK_TALIA_OPENROUTER_FREE_PLAN_CONFIRMED=true` and only then
+`ASK_TALIA_OPENROUTER_FALLBACK=true`. Existing Groq secret/model/flags are unchanged.
+Disable auto top-ups/billing in the provider account; the application never calls
+billing APIs. Do not paste keys into chat or GitHub. Never set review/plan flags
+without verifying them. A different model needs a reviewed allowlist/capability
+change, not a browser setting or generic `:free` router.

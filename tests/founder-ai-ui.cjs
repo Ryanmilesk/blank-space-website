@@ -6,10 +6,10 @@ function fixture({owner,mode}){
   calls.push([name,{action,p}]);
   if(name==='bs_founder_ai'){
    if(!owner)return{error:{code:'P0001',message:'PRIVATE_AI_DENIED'}};
-   if(action==='status')return{data:{owner:true,accepted:privateAccepted,policy:'founder-private-ai-v1'}};
+   if(action==='status')return{data:{owner:true,accepted:privateAccepted,policy:'founder-private-ai-v2'}};
    if(action==='accept')privateAccepted=true;if(action==='revoke'){privateAccepted=false;privateEpoch++}
    if(action==='delete'){privatePosts=privatePosts.filter(x=>x.id!==p.id);privateEpoch++}if(action==='clear'){privatePosts=[];privateEpoch++}
-   return{data:action==='list'?{accepted:privateAccepted,policy:'founder-private-ai-v1',posts:privatePosts}:true};
+   return{data:action==='list'?{accepted:privateAccepted,policy:'founder-private-ai-v2',posts:privatePosts}:true};
   }
   if(name==='bs_ask_talia_consent')return {data:{accepted:true,scope:'public',policy:'ask-talia-public-v2'}};
   return{data:action==='list'?[{id:'public-fixture',alias:'Public fixture alias',question:'Separate public fixture',answer:'Public fixture reply',published:'2026-12-29T10:00:00Z'}]:action==='mine'||action==='sources'?[]:true};
@@ -34,7 +34,7 @@ function fixture({owner,mode}){
   await input.fill('Own private fixture message');await send.click();const consent=page.getByRole('dialog',{name:'Private AI provider consent'});await consent.waitFor();assert(!(await page.evaluate(()=>calls)).some(([n,p])=>n==='ask-talia'&&p.action==='submit'));await consent.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(await input.inputValue(),'Own private fixture message');
   await send.click();await page.getByRole('button',{name:'Agree and send privately',exact:true}).click();await page.getByText('A private fixture reply.',{exact:true}).waitFor();assert(await page.evaluate(()=>privateAccepted));
   await input.fill('Second own fixture');await send.click();await page.waitForFunction(()=>privatePosts.length===3);assert.equal(await page.locator('dialog[open]').count(),0);
-  const sent=(await page.evaluate(()=>calls)).filter(([n,p])=>n==='ask-talia'&&p.action==='submit');assert.equal(sent.length,2);assert(sent.every(([,p])=>p.scope==='founder-private'&&p.consent==='founder-private-ai-v1'&&Object.keys(p).sort().join(',')==='action,consent,id,question,scope'));assert(!(await page.evaluate(()=>calls)).some(([n])=>n==='bs_project_talia'||n==='bs_collab'));
+  const sent=(await page.evaluate(()=>calls)).filter(([n,p])=>n==='ask-talia'&&p.action==='submit');assert.equal(sent.length,2);assert(sent.every(([,p])=>p.scope==='founder-private'&&p.consent==='founder-private-ai-v2'&&Object.keys(p).sort().join(',')==='action,consent,id,question,scope'));assert(!(await page.evaluate(()=>calls)).some(([n])=>n==='bs_project_talia'||n==='bs_collab'));
   await page.getByLabel('Private exchange actions',{exact:true}).first().click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Delete private exchange',exact:true}).first().click();await page.waitForFunction(()=>privatePosts.length===2);assert.equal(await page.getByText('Previous own fixture question',{exact:true}).count(),0);
   await page.screenshot({path:'/workspace/private-ai-review/conversation-'+width+'.png'});
   await input.fill('Pending fixture request');await page.evaluate(()=>holdPrivate=true);await send.click();await page.waitForFunction(()=>typeof releasePrivate==='function');await page.getByLabel('Chat settings',{exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear private chat',exact:true}).click();await page.getByText('Your private conversation starts here.',{exact:false}).waitFor();await page.evaluate(()=>releasePrivate());assert.equal(await page.locator('.ask-pair').count(),0);assert.equal(await input.inputValue(),'');

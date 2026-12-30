@@ -588,3 +588,46 @@ Advisors add three intentional private RLS/no-policy tables and one guarded memb
 API; no new anonymous-definer/password warning. No real provider, chat or account
 test used. Local SQL also verifies deletion after an expired generation; mobile
 fixtures verify failed initial eligibility never creates an unintended normal post.
+
+
+## Private Python tutor / deliberate continuity / guarded fallback · 2026-12-30
+Optional tutor instruction and editable owner-only profile/recap (1,000 chars each),
+preview/save with version conflict detection. Context ≤3 private exchanges, 600/900
+chars each, snapshotted server-side and shared unchanged across eligible providers.
+Private v2 consent; no other chat/file imports. Context reset/delete/clear cancels
+in-flight runs, cuts off earlier history and disables notes without deleting the
+independently saved profile/recap. Explicit note deletion and bounded JSON export.
+Targeted core retention fix prevents 30-day ledger cleanup cascading into private
+history; ordinary chats, project work/files and tag cleanup are unchanged.
+
+Public/private optional OpenRouter scope consent + epoch-bound publication guard;
+Groq-first screening and completion share bounded 429/503 retry handling (≤6 calls),
+exact pinned free model, live price/schema/privacy checks, no paid fallback/add-ons.
+Provider labels are metadata on new replies. Project/chat/code stay Groq-only.
+Fallback is NOT activated: pinned free model absent (catalogue; endpoint 404),
+current terms/privacy could not be verified. Other free models were not substituted.
+No keys, flags or account settings changed; owner steps are in ADMIN_GUIDE.
+
+Executed local real-Postgres fixtures for owner/age/RLS/scopes, context bounds,
+private retention, clear/delete/revocation/epoch, manual notes/version conflicts,
+export cap and unchanged project/code data. Edge mocks cover both screening and
+generation fallback, 429/503, malformed/unsafe/no-paid/model-absent/schema/ZDR/consent
+failures and identical context on providers. Actual private UI 360/390 dark/light
+covers preview/save/cancel, persistence, conflict drafts, reset/delete/export and
+scope consent. Existing private/public/code-approval browser regressions pass.
+No real private content, provider inference, live data writes or physical-device
+tests used. Provider research was public metadata/documentation only.
+
+### Hosted tutor backend receipt — 2026-12-30
+Installed migration `20261230073547 private_tutor_continuity` (source
+`20261230110000_private_tutor_continuity.sql`) once; Edge ask-talia v19 ACTIVE,
+JWT-on, all five source files byte-matched. Live anonymous API/Edge probes denied
+401. Private tables RLS-on with no direct anon/member/service grants; route RPC
+service-only, consent RPC authenticated-only. Existing chat/project/code/MFA/owner
+function hashes unchanged; config fingerprint and one active operator unchanged.
+Advisors: two intentional private RLS/no-policy tables and one guarded authenticated
+RPC added; no new anonymous definer exposure; existing leaked-password warning
+remains. No private content queried. Startup aggregate contained no new diagnostic
+record, so OpenRouter key presence remains unverified; no secret was read/changed.
+Fallback activation remains blocked by missing pinned free model and unverified
+terms/privacy. Static release verification follows GitHub Pages publication.

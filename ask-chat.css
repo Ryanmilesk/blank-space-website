@@ -54,3 +54,5 @@ body.ask-chat #ask-compose form.ask-composer{display:flex;align-items:flex-end;g
 .contrast .ask-chat .ask-pair>article,.contrast .ask-chat .ask-send{background:var(--panel);color:var(--text);border:2px solid var(--text);box-shadow:none}
 .lite .ask-chat #ask-info-body,.quiet .ask-chat #ask-info-body{box-shadow:none}
 @media(max-width:600px){.ask-chat-header{gap:.4rem;padding:.45rem}.ask-chat-header>a{font-size:.8rem;padding:.4rem}.ask-chat-title h1{font-size:1rem}.ask-chat-title small{font-size:.65rem}.ask-chat .ask-pair>article{max-width:96%}.ask-chat #ask-feed{grid-row:2;padding:.75rem}.ask-chat #ask-compose{grid-row:3;padding:.45rem .65rem}}
+
+.ask-sheet pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.8rem;tab-size:4}.ask-chat #ask-info-body textarea{width:100%;box-sizing:border-box;max-height:25dvh;min-height:75px}

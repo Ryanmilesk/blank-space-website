@@ -206,3 +206,23 @@ AI settings and operator assignment count were verified unchanged after migratio
 Advisor delta: three private [RLS/no-policy tables](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)
 and one [guarded authenticated definer API](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
 No new anonymous definer; existing password-security owner follow-up remains.
+
+
+### Private tutor/context v2 and provider routing
+- Immutable adult founder only; existing role/MFA/project/code approval guards kept.
+  Manual notes only, no Dot/DM/project imports or autonomous profile updates.
+- Context max 3 bounded pairs + enabled 1,000-char notes. Disabled notes are excluded
+  server-side. Deletion/clear resets cutoff, disables notes and cancels in-flight
+  epoch; explicit profile/recap deletion removes text. No new private retention purge.
+- Private provider tables RLS-on/no direct member/anon/service grants. Service route
+  tied to exact ledger author/run/scope; no project/chat/candidate fallback authority.
+- Per-scope OpenRouter consent, remembered and revocable; any OR-used response
+  requires the same live consent epoch at atomic publication. New public/private
+  provenance labels; no private text in routing metadata, diagnostics or logs.
+- Live zero-price/schema/privacy eligibility + exact model, no generic free router,
+  max-price zero/ZDR/no data collection/no paid/add-ons, ≤6 counted attempts. Unsafe,
+  malformed/refused/auth failures never trigger fallback. Keep inactive until verified.
+- Public metadata research found pinned free model absent and terms/privacy access
+  unavailable. No inference calls or alternate model substitutions used for validation.
+
+Tutor v2 hosted verification: RLS/grants, anonymous 401 and unchanged owner/MFA/project/code hashes verified. Security advisor delta: +2 intentionally closed private tables, +1 guarded authenticated RPC, no new anonymous definer exposure. Existing leaked-password protection warning remains; see https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection .

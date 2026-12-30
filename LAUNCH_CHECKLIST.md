@@ -104,3 +104,13 @@ pilot/count statements in other documents are historical. Keep test writes local
 Legacy PGlite project-chat test package is unavailable in this workspace; actual
 PostgreSQL permission fixtures and browser regressions were executed instead.
 Stop here: no redesign, widening AI access or unrelated game/features work.
+
+
+## Private tutor follow-up · 2026-12-30
+- Owner: Private AI → accept V2 disclosure → ⋯ → Python tutor & continuity; supply
+  only own non-sensitive notes, preview/save and verify one harmless lesson personally.
+- OpenRouter is blocked, not active. Pinned free model unavailable and current terms/
+  privacy not verified. Do not enable flags or add billing; exact secure secret/setup
+  conditions are in ADMIN_GUIDE. Existing Groq configuration/model stays unchanged.
+- Physical phone/provider/account behavior remains owner verification. Private notes
+  and history are retained until explicit user deletion; export is latest 60 only.
