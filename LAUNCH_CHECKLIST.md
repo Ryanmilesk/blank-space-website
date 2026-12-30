@@ -114,3 +114,28 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   conditions are in ADMIN_GUIDE. Existing Groq configuration/model stays unchanged.
 - Physical phone/provider/account behavior remains owner verification. Private notes
   and history are retained until explicit user deletion; export is latest 60 only.
+
+
+## Mobile / low-data reliability pass · 2026-12-30
+- Reproduced and fixed a private Talia race: Refresh history during generation
+  invalidated the response ticket and left the composer permanently disabled.
+  Pending refresh now preserves the request/composer; completion unlocks normally.
+- Private AI drafts stay only in this page's memory, including failed readiness
+  checks and connection loss. Readiness has a 10-second timeout; typing stays
+  available while Send remains gated by server readiness. Reconnect never sends.
+  After an uncertain response use **Check private reply** before retrying; it reads
+  history without generation. A manual unchanged retry retains the same request ID.
+  Session change/page exit clears local draft references. Reload/navigation does
+  not promise draft recovery; no draft is written to browser storage or the SW.
+- Focused synthetic browser checks: 360/390/1440px guest/install, Home, Community/
+  General, joined projects, blank.play and private AI; no clipping or blocked Send.
+  Existing viewport regression covers scroll down/up, restored 60px toolbar gap,
+  keyboard pan/dismiss and emulated safe areas. No navigation styling changed.
+- Executed SW privacy fixture: only offline.html and the three public app icons
+  are cached. Authenticated/API/config/POST/external responses are never cached;
+  offline private navigation gets generic public help, no saved private history.
+- Owner phone check: Android Chrome/custom tab, scroll down/up with toolbar return;
+  focus a multiline private draft, toggle airplane mode, reconnect, check history
+  and retry deliberately. Test real keyboard and Bluetooth/audio separately.
+  Synthetic viewport/transport success does not establish physical Android,
+  carrier connectivity or live provider behavior. OpenRouter remains inactive.

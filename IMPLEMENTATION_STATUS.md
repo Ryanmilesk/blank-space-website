@@ -631,3 +631,13 @@ remains. No private content queried. Startup aggregate contained no new diagnost
 record, so OpenRouter key presence remains unverified; no secret was read/changed.
 Fallback activation remains blocked by missing pinned free model and unverified
 terms/privacy. Static release verification follows GitHub Pages publication.
+
+
+### Focused mobile reliability · 2026-12-30
+Static-only private Talia pending-refresh lock fixed; offline/current-page draft,
+readiness retry and same-id lost-response reconciliation added. No backend, consent,
+roles, MFA, provider routing, merge approval, SW cache or retention changes.
+Regression fixtures: tests/mobile-reliability.cjs, tests/reliability-routes.cjs,
+tests/sw-privacy.cjs plus existing mobile-viewport, founder-ai-ui and ask-talia-ui.
+See LAUNCH_CHECKLIST.md for behavior and remaining real-phone smoke test. No live
+messages, account writes, private reads, provider calls, billing or fallback activation.

@@ -130,7 +130,7 @@ if(document.querySelector('#ask-compose')){
  const config=window.blankSpaceSupabase;
  if(config&&window.supabase){
   const db=window.supabase.createClient(config.url,config.publishableKey);
-  if(new URLSearchParams(location.search).get('private')==='1')import('./founder-ai.js?v=tutor1').then(m=>m.mountFounderAI(db,{formatAnswer,sheet})).catch(()=>{document.querySelector('#ask-status').textContent='Private AI unavailable. Return to public Ask Talia and retry.'});
+  if(new URLSearchParams(location.search).get('private')==='1')import('./founder-ai.js?v=reliability1').then(m=>m.mountFounderAI(db,{formatAnswer,sheet})).catch(()=>{document.querySelector('#ask-status').textContent='Private AI unavailable. Return to public Ask Talia and retry.'});
   else mountPublicAI(db);
  }
  else document.querySelector('#ask-status').textContent='Public AI chat is unavailable.';

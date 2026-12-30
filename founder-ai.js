@@ -13,9 +13,11 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
  let active=true,version=0,busy=false,draft='',nonce=null,pending='';
  const say=text=>{status.textContent=text;status.hidden=!text};
  const api=async(action,p={})=>{const {data,error}=await db.rpc('bs_founder_ai',{action,p});if(error?.message?.includes('MEMORY_CONFLICT'))throw Error('Learning settings changed in another tab. Your edits were not saved. Refresh before retrying.');if(error)throw Error('Private AI is available only to the verified adult founder. Check your session and retry.');return data};
- const invoke=async body=>{const {data,error}=await db.functions.invoke('ask-talia',{body,signal:AbortSignal.timeout(70000)});let code=data?.error;if(error)try{code=(await error.context?.json())?.error}catch{}if(error||code)throw Object.assign(Error(message(code)),{code});return data};
+ const invoke=async body=>{const {data,error}=await db.functions.invoke('ask-talia',{body,signal:AbortSignal.timeout(body.action==='status'?10000:70000)});let code=data?.error;if(error)try{code=(await error.context?.json())?.error}catch{}if(error||code)throw Object.assign(Error(message(code)),{code});return data};
  const mutate=async(action,p={})=>{++version;try{await api(action,p);busy=false;nonce=null;pending='';if(action==='clear')draft='';await render();return true}catch(e){busy=false;await render();say('Update could not be confirmed. Refresh private history and retry.');return false}};
  async function render(){
+  // Do not replace the composer or invalidate the completion ticket mid-request.
+  if(busy){say('A private reply is still pending. Please wait before refreshing; do not resend.');return}
   const ticket=++version;
   try{
    const data=await api('list');if(!active||ticket!==version)return;
@@ -37,16 +39,18 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
    compose.replaceChildren();say('');
    let enabled=false;
    try{enabled=(await invoke({action:'status',scope:SCOPE})).enabled===true}catch(e){if(active&&ticket===version)say(e.message)}
-   if(!active||ticket!==version)return;if(!enabled)say('Private requests are unavailable. History and deletion remain available.');
+   if(!active||ticket!==version)return;if(!enabled){say('Private requests are unavailable. Your draft stays on this page; history and deletion remain available.');status.append(' ',btn('Check connection',render))}
    const input=el('textarea');input.rows=1;input.maxLength=2000;input.placeholder='Message Talia AI privately';input.setAttribute('aria-label','Your private AI message');input.value=draft;input.required=true;
    const send=el('button','↑','ask-send');send.type='submit';send.setAttribute('aria-label','Send privately');
    const form=el('form','','ask-composer');form.append(input,send);compose.append(form);
-   const fit=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';send.disabled=!enabled||busy||!input.value.trim();input.disabled=!enabled||busy};
+   const fit=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';send.disabled=!enabled||busy||!input.value.trim();input.disabled=busy};
    input.oninput=()=>{draft=input.value;fit()};fit();
    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
    form.onsubmit=async e=>{
     e.preventDefault();if(!active||busy||!enabled||!input.value.trim())return;
-    busy=true;draft=input.value;fit();const question=draft.trim();
+    draft=input.value;
+    if(navigator.onLine===false){say('You’re offline. Your unsent draft stays on this page. Reconnect, then send when ready.');return}
+    busy=true;fit();const question=draft.trim();
     try{
      if(!accepted){if(!await sheet('Private AI provider consent',privacy(),'Agree and send privately'))return;await api('accept',{policy:POLICY});accepted=true}
      if(!active||ticket!==version)return;
@@ -56,16 +60,19 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
      if(result?.status!=='published')throw Error(message());
      if(!active||ticket!==version)return;
      draft='';nonce=null;pending='';busy=false;await render();feed.scrollTop=feed.scrollHeight;
-    }catch(e){if(active&&ticket===version){say(e.message);if(e.code&&e.code!=='AI_DUPLICATE')nonce=null}}
+    }catch(e){if(active&&ticket===version){say(e.message);if(!e.code||e.code==='AI_DUPLICATE')status.append(' ',btn('Check private reply',render));if(e.code&&e.code!=='AI_DUPLICATE')nonce=null}}
     finally{if(active&&ticket===version){busy=false;if(input.isConnected){fit();input.focus()}}}
    };
    feed.scrollTop=feed.scrollHeight;
   }catch(e){if(active&&ticket===version){feed.replaceChildren();compose.replaceChildren(btn('Retry private chat',render),link('Public Ask Talia','ask-talia.html'));menu.replaceChildren(link('Public Ask Talia','ask-talia.html'));say(e.message)}}
  }
  function elPair(...nodes){const node=stack(...nodes);node.classList.add('ask-pair');return node}
+ const offline=()=>{if(active)say(busy?'Connection lost while waiting. A reply may still finish. Reconnect and check private history before retrying.':'You’re offline. Your unsent draft stays on this page. Nothing is sent automatically.')};
+ const online=()=>{if(active&&!busy){say('Connection restored. Check for a reply before retrying; nothing is sent automatically.');status.append(' ',btn('Check private reply',render))}};
+ window.addEventListener('offline',offline);window.addEventListener('online',online);
  const {data:{session}}=await db.auth.getSession();const owner=session?.user.id;
- db.auth.onAuthStateChange?.((event,next)=>{if(next?.user.id!==owner){active=false;++version;feed.replaceChildren();compose.replaceChildren(link('Reopen Ask Talia','ask-talia.html'));menu.replaceChildren();say('Session changed. Private chat closed.')}});
- window.addEventListener('pagehide',()=>{active=false;++version;feed.replaceChildren();compose.replaceChildren();menu.replaceChildren()},{once:true});
+ db.auth.onAuthStateChange?.((event,next)=>{if(next?.user.id!==owner){active=false;++version;draft='';nonce=null;pending='';window.removeEventListener('offline',offline);window.removeEventListener('online',online);feed.replaceChildren();compose.replaceChildren(link('Reopen Ask Talia','ask-talia.html'));menu.replaceChildren();say('Session changed. Private chat closed.')}});
+ window.addEventListener('pagehide',()=>{active=false;++version;draft='';nonce=null;pending='';window.removeEventListener('offline',offline);window.removeEventListener('online',online);feed.replaceChildren();compose.replaceChildren();menu.replaceChildren()},{once:true});
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
  await render();return {refresh:render};
 }
