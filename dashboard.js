@@ -377,7 +377,7 @@ async function home() {
   const result = stack(welcomeHero(state));
   if(state.preferences.goal){const goal=txt('Your goal · '+state.preferences.goal);goal.classList.add('home-goal');result.append(goal)}
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=talia1')).projectHome(context()); if(projects)result.append(projects); }
+    try { const projects=await (await import('./collaboration.js?v=messaging1')).projectHome(context()); if(projects)result.append(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -1550,11 +1550,11 @@ async function myProjects(){
   !joined.length&&txt('You have no joined workspaces.'),available('workspaces')&&link('Discover projects','#workspaces'));
 }
 const views = {
-  messages:()=>import('./messages.js?v=inbox-list1').then(m=>m.messages(context())),
+  messages:()=>import('./messages.js?v=polish1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=talia1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=talia1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=messaging1')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=messaging1')).feed(context()),
   home,
   explore,
   departments,
@@ -1716,7 +1716,7 @@ async function start() {
   if (!member.suspended) {
     await refresh();
     if (state.features.voice_rooms && state.features.chat) {
-      import('./lounge.js?v=direct-rooms1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
+      import('./lounge.js?v=chat-search1').then(module=>module.mountRooms(db)).catch(()=>notify('Voice menu unavailable.'));
     }
     window.addEventListener('storage',event=>{
       if (event.key==='bs-profile-change') refresh().catch(()=>notify('Refresh to see profile changes.'));

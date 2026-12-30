@@ -8,6 +8,7 @@ const boards = {...chats,project:'Projects & ideas',event:'Events',announcement:
 let focusedMember;
 let board = 'chat', limit = 30, admin = false, self, client, revision = 0, target;
 const form = $('#compose');
+let chatUI,chatTimeline,sending=false;
 function el(tag, text) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -256,7 +257,7 @@ function message(post,member) {
   const row=el('article','');
   row.className='message';
   row.dataset.own=String(post.author===self);
-  row.dataset.id=post.id;
+  row.dataset.id=post.id;row.setAttribute('aria-label',post.author===self?'Your message':'Message from '+(member?.display_name||member?.username||'Community member'));
   const content=el('div','');
   content.className='message-bubble';
   const author=el('strong',member?.display_name || (member?'@'+member.username:'Community member'));
@@ -265,8 +266,8 @@ function message(post,member) {
     author.style.color=nameColor(post.author);
   }
   const stamp=new Date(post.created_at);
-  const time=el('time',stamp.toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'}));
-  time.dateTime=stamp.toISOString();
+  const time=el('time',stamp.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}));
+  time.dateTime=stamp.toISOString();time.title=stamp.toLocaleString();
   content.append(profileControl(member,author),time);
   if(post.removed&&admin)content.append(el('small','Removed · Staff review only'));
   if(post.directed){row.dataset.selected='true';const tag=el('small','Selected audience · Moderated');tag.className='audience';content.append(tag);}
@@ -281,7 +282,7 @@ function message(post,member) {
   if(!original&&!admin&&post.author!==self)actions.append(block(post.author));
   if(admin) actions.append(button(post.removed?'Restore':'Remove',()=>moderate('bs_posts',post.id,'removed',!post.removed)));
   row.append(profileControl(member,avatar(member)),content,actions);
-  return row;
+  return chatUI?chatUI.chatNode(row,'general:'+post.id,[post,member]):row;
 }
 function postCard(post,names) {
   const row=el('article','');
@@ -332,25 +333,28 @@ async function load(mode='refresh') {
       const bottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<48;
       const anchor=[...feed.querySelectorAll('.message')].find(row=>row.getBoundingClientRect().bottom>feed.getBoundingClientRect().top);
       const offset=anchor?.getBoundingClientRect().top;
-      let day;
+      let day,previous;
       const entries=[...posts.reverse().map(post=>({created:post.created_at,post})),...aiRows.map(ai=>({created:ai.created,ai}))].sort((a,b)=>Date.parse(a.created)-Date.parse(b.created));
       for(const entry of entries){
         const post=entry.post;
         const date=new Date(entry.created).toLocaleDateString(undefined,{dateStyle:'long'});
         if(day!==date) {
           const divider=el('div',date);
-          divider.className='day';
+          divider.className='day chat-date';divider.setAttribute('role','separator');divider.setAttribute('aria-label',date);previous=null;
           cards.push(divider);
           day=date;
         }
-        cards.push(entry.ai?chatAI.render(entry.ai):message(post,names.get(post.author)));
+        const node=entry.ai?chatAI.render(entry.ai):message(post,names.get(post.author));
+        if(entry.ai&&chatUI)chatUI.chatNode(node,'general-ai:'+entry.ai.id,entry.ai);
+        node.classList.toggle('chat-grouped',Boolean(post&&previous?.post?.author===post.author&&Date.parse(entry.created)-Date.parse(previous.created)<300000));
+        cards.push(node);previous=entry;
       }
       if(!posts.length&&!aiRows.length) cards.push(el('p','Start the conversation in #'+chats[current]+'.'));
       $('#older').hidden=posts.length<limit;
-      $('#items').replaceChildren(...cards);
+      if(chatTimeline)chatTimeline.replace(cards,{force:mode==='end'});else $('#items').replaceChildren(...cards);
       recordRead(current, posts);
-      if(mode==='end'||(bottom && mode!=='older')) feed.scrollTop=feed.scrollHeight;
-      else if(anchor){
+      if(!chatTimeline&& (mode==='end'||(bottom && mode!=='older'))) feed.scrollTop=feed.scrollHeight;
+      else if(!chatTimeline&&anchor){
         const match=cards.find(row=>row.dataset.id===anchor.dataset.id);
         if(match) feed.scrollTop+=match.getBoundingClientRect().top-offset;
       }
@@ -419,6 +423,7 @@ async function openBoard(key, enter = true, memberId) {
   board=key; limit=30; status(''); form.reset();
   for(const [name,value] of Object.entries(drafts.get(key)||{})) form.elements[name].value=value;
   const chat=Object.hasOwn(chats,key);
+  form.classList.toggle('chat-composer',chat);if(chatTimeline)chatTimeline.jump.hidden=!chat;
   limited.checked=audiences.get(key)||false;targeting();
   workspace.classList.toggle('inside',enter);
   workspace.classList.toggle('chat',chat);
@@ -465,18 +470,19 @@ $('#body').onkeydown=e=>{
   }
 };
 form.onsubmit=async e=>{
-  e.preventDefault();
+  e.preventDefault();if(sending)return;
+  if(navigator.onLine===false){status('You’re offline. Your draft stays here; reconnect before sending.');return}
   const key=board, chat=Object.hasOwn(chats,key), body=form.elements.body.value.trim();
   const picture=pictures.get(key),directed=isLimited();
   if(directed&&picture){status('Remove the image before sending to selected people.');return;}
   if(!body&&!picture){status('Enter a message first.');return;}
   const post={kind:chat?'chat':key,title:chat?(key==='chat'?'':key):form.elements.title.value.trim(),body,
     starts_at:key==='event'?new Date(form.elements.date.value).toISOString():null};
-  $('#send').disabled=true;
+  sending=true;$('#send').disabled=true;$('#send').setAttribute('aria-busy','true');status('Sending…');
   try {
     if(key==='chat'&&chatAI?.handles(body)){
       if(picture||directed){status('Ask Talia accepts only your own text in General, without images or a selected audience.');return}
-      await chatAI.ask(body);return;
+      await chatAI.ask(body);status('');return;
     }
     if(picture){
       const path=crypto.randomUUID()+'.'+formats[picture.file.type];
@@ -505,7 +511,7 @@ form.onsubmit=async e=>{
     status('');
     window.memberFeedback?.(chat?'Message sent.':'Published.','success');
     await load('end');
-  }catch(error){status(error.message);}finally{$('#send').disabled=false;}
+  }catch(error){status(error.message+' Send could not be confirmed. Your draft stays here; check the conversation before retrying.');}finally{sending=false;$('#send').disabled=false;$('#send').removeAttribute('aria-busy');}
 };
 async function findPeople(p){
   if(!original)return query(client.rpc('bs_tags',{action:'find',p}));
@@ -527,6 +533,10 @@ async function start() {
   const member=await query(client.from('bs_members').select('suspended,username,display_name,avatar').eq('id',self).maybeSingle());
   if(!member){status('Confirm your email, then save your profile to join the community.');return;}
   if(member.suspended){status('Your membership is suspended. Contact the moderator to appeal.');return;}
+  chatUI=await import('./chat-view.js?v=polish1');chatTimeline=chatUI.chatView($('#feed'),{content:$('#items')});form.before(chatTimeline.jump);chatUI.compactComposer(form,$('#body'),$('#send'));
+  const offline=()=>status('You’re offline. Nothing is sent automatically. Your draft stays on this page.');
+  const online=()=>{if(Object.hasOwn(chats,board)){status('Reconnecting…');load().then(()=>status('')).catch(e=>status(e.message+' Use the channel again to refresh.'))}};window.addEventListener('offline',offline);window.addEventListener('online',online);
+  window.addEventListener('pagehide',()=>{chatTimeline.dispose();window.removeEventListener('offline',offline);window.removeEventListener('online',online)},{once:true});
   admin=await query(client.rpc('bs_is_admin'));
   if(admin){
     const result=await client.rpc('bs_is_leader');
@@ -612,7 +622,7 @@ async function start() {
       await query(client.rpc('bs_safety', {action:'mute', p:{id, hours:24, reason}}));
       window.memberFeedback?.('Moderation mute applied.', 'success');
     } : undefined;
-    import('./lounge.js?v=direct-rooms1').then(module=>module.mountRooms(client,report,moderateVoice))
+    import('./lounge.js?v=chat-search1').then(module=>module.mountRooms(client,report,moderateVoice))
       .catch(()=>status('Voice rooms are temporarily unavailable.'));
   }
   window.addEventListener('storage',async event=>{

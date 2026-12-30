@@ -652,3 +652,28 @@ private data, rewards, server writes or SW caching. Tests: python-practice-conte
 python-practice-ui.cjs (360/390/1440, original Classroom and offline downloaded
 bytes), focused existing mobile-navigation.cjs. All passed; file:// is blocked by
 managed browser, so actual Android file opening/Pydroid remains owner verification.
+
+
+### BS Polish Phase 1 — messaging only
+General, project Chat, member DMs and public/private Talia now share messaging.css
+and chat-view.js: calm bordered surfaces, distinct aligned bubbles, quieter actual
+timestamps, real-date separators/grouping, compact headers/composers and a latest
+button. Keyed DOM reuse preserves report forms/focus on unchanged polls; earlier
+reading anchors survive incoming rows. Project older rows are revalidated through
+the existing membership/block-filtered list API, not blindly retained. Entering
+project Chat reveals that section; measured viewport sizing protects its composer.
+DM list keeps current authorized search/request/unread semantics and existing
+minimum-data recipient finder; no bulk reads for previews or invented presence.
+Request/privacy/safety notices and report/block/close/delete controls remain.
+Uncertain sends retain page drafts and existing nonces; no automatic sends/retries.
+All hidden/readonly composers remain hidden. A one-line shared voice-directory
+search selector fix prevents a dashboard search-form collision on DM reconnect;
+no voice media/calling changes. Only the existing draggable Talia shortcut's DM
+appearance is compacted; its positioning/interaction logic and bottom nav remain.
+No backend, migration, roles/MFA, consent, provider, code-approval or SW changes.
+Tests/synthetic screenshots: messaging-polish.cjs, talia-reading.cjs plus existing
+messages-ui, ask-talia-ui, founder-ai-ui, mobile-reliability, mobile-viewport,
+chat-talia-ui, project-report-ui, code-approval-ui, private-tutor-ui and sw-privacy.
+See LAUNCH_CHECKLIST.md for physical-device limitations. No real chats, provider
+calls, account changes or live moderation were used. Later polish/runner/calling/
+game phases are not part of this release.

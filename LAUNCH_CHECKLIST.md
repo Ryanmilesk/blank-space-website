@@ -162,3 +162,28 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   the starter in his own Pydroid install. No physical-device/Pydroid claim is made.
 - Existing focused Home/My Projects/blank.play navigation regression passed at
   360/390. No backend, permissions, service-worker cache, provider or nav changes.
+
+
+## Messaging polish Phase 1 · 2026-12-30
+- Entry points unchanged: Community → General / Messages; My Projects → workspace
+  → Chat; Ask Talia → public / verified founder Private AI. No new navigation tab.
+- Real-data grouping/dates/timestamps, compact contexts and arrow composers; message
+  menus retain reports and permitted actions. DM thread menu contains earlier
+  history, Close and Block. Privacy/first-use and actual safety-review notices stay.
+- Refresh/new arrivals preserve earlier reading; Jump to latest resumes updates.
+  Loaded project history is reauthorized on refresh (membership/author filters).
+  Same-page report drafts survive unchanged polls. Access denial clears the thread
+  and stale preview; archived/closed/server-disabled composers stay unavailable.
+- Inbox previews use only messages already read through the authorized thread API;
+  unopened conversations are not fetched to manufacture snippets. No fake typing,
+  read ticks, presence, message counts, or persistent/offline private cache added.
+- Focused fixtures exercised 360/390/1440, light/dark/contrast, keyboard focus,
+  long code/text, nested scrolling, new-arrival/earlier history, offline reconnect,
+  pending/double clicks, same-id retry, conversation isolation, reports/requests,
+  hidden composers and private/public/project AI consent/approval regressions.
+  All writes/generation were synthetic; no real member content was read.
+- Owner smoke test still needed: real Android Chrome/custom-tab keyboard, toolbar
+  expansion, safe-area and font-size settings; one genuine two-account DM/request
+  flow and reconnect. Verify old-message reading and latest-button behavior on the
+  physical phone. Browser metrics/fixture transport are not real-device/network
+  verification. AI remains the same founder-only adult/free-screened pilot.

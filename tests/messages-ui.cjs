@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',route=>{
     const u=new URL(route.request().url());if(u.hostname!=='localhost')return route.fulfill({body:''});
-    if(u.pathname==='/fixture.html')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="vivid-site.css"><link rel="stylesheet" href="messages-layout.css"><div id="status"></div><body class="vivid-site dashboard-app"><main style="padding:16px"></main>'});
+    if(u.pathname==='/fixture.html')return route.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="vivid-site.css"><link rel="stylesheet" href="messages-layout.css"><link rel="stylesheet" href="messaging.css"><div id="status"></div><body class="vivid-site dashboard-app"><main style="padding:16px"></main>'});
     const f=path.resolve('.'+u.pathname);return fs.existsSync(f)&&f.startsWith(process.cwd()+'/')?route.fulfill({path:f}):route.fulfill({status:404,body:''});
    });
    await page.goto('http://localhost/fixture.html#messages');

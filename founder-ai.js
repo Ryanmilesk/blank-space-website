@@ -1,3 +1,4 @@
+import {chatView,chatNode,datedRows} from './chat-view.js?v=polish1';
 import {learningControls} from './private-learning.js?v=1';
 import {providerSettings,providerLabel} from './ai-provider-settings.js?v=1';
 import {navigationHelp} from './ai-help.js?v=1';
@@ -10,6 +11,7 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
  document.title='Private Talia AI · blank.space';document.querySelector('.ask-chat-title small').textContent='Private AI chat — only you';
  document.querySelector('.skip').textContent='Skip to private AI chat';feed.setAttribute('aria-label','Your private AI conversation');compose.setAttribute('aria-label','Write a private AI message');
  const back=document.querySelector('#ask-back');back.href='ask-talia.html';back.onclick=null;back.textContent='← Public';back.setAttribute('aria-label','Back to public Ask Talia');
+ const timeline=chatView(feed);document.querySelector('#main').append(timeline.jump);
  let active=true,version=0,busy=false,draft='',nonce=null,pending='';
  const say=text=>{status.textContent=text;status.hidden=!text};
  const api=async(action,p={})=>{const {data,error}=await db.rpc('bs_founder_ai',{action,p});if(error?.message?.includes('MEMORY_CONFLICT'))throw Error('Learning settings changed in another tab. Your edits were not saved. Refresh before retrying.');if(error)throw Error('Private AI is available only to the verified adult founder. Check your session and retry.');return data};
@@ -29,9 +31,9 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
     const actions=details('⋯',btn('Delete private exchange',async()=>{if(confirm('Delete this exchange and start fresh future context? Any pending reply is cancelled. Saved notes stay stored but are disabled until you review and re-enable them.'))await mutate('delete',{id:p.id})}));actions.classList.add('ask-message-actions');actions.firstChild.setAttribute('aria-label','Private exchange actions');
     const stamp=el('time',new Date(p.created).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}));stamp.dateTime=p.created;stamp.title=when(p.created);
     const q=card(line(label('You · private'),stamp,actions),el('p',p.question,'ask-message-text'));q.classList.add('ask-question');q.setAttribute('aria-label','Your private message');
-    const a=card(label('Talia · AI · private'),providerLabel(p.providers),formatAnswer(p.answer));a.classList.add('ask-reply');a.setAttribute('aria-label','Private AI reply');return elPair(q,a);
+    const a=card(label('Talia · AI · private'),providerLabel(p.providers),formatAnswer(p.answer));a.classList.add('ask-reply');a.setAttribute('aria-label','Private AI reply');return chatNode(elPair(q,a),'private-ai:'+p.id,p);
    };
-   feed.replaceChildren(...data.posts.map(pair),...(!data.posts.length?[txt('Your private conversation starts here. Nothing is imported from public or project chats.')]:[]));
+   timeline.replace(data.posts.length?datedRows(data.posts.map(p=>({stamp:p.created,node:pair(p)}))):[txt('Your private conversation starts here. Nothing is imported from public or project chats.')]);
    const info=details('Private AI privacy & consent',privacy());
    if(accepted)info.append(btn('Revoke private AI consent',async()=>{if(await mutate('revoke',{policy:POLICY}))notify('Private AI consent revoked. Existing history remains until deleted.')}));
    menu.replaceChildren(link('Public Ask Talia','ask-talia.html'),info,btn('Refresh private history',render),btn('Clear private chat',async()=>{if(confirm('Delete all private exchanges and cancel pending replies? Saved profile/recap text stays stored but disabled; delete those separately in continuity settings. Public/project chats are unchanged.')){if(await mutate('clear'))notify('Private chat cleared')}}));
@@ -59,11 +61,10 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
      const result=await invoke({action:'submit',scope:SCOPE,id:nonce,question,consent:POLICY});
      if(result?.status!=='published')throw Error(message());
      if(!active||ticket!==version)return;
-     draft='';nonce=null;pending='';busy=false;await render();feed.scrollTop=feed.scrollHeight;
+     draft='';nonce=null;pending='';busy=false;await render();timeline.bottom();
     }catch(e){if(active&&ticket===version){say(e.message);if(!e.code||e.code==='AI_DUPLICATE')status.append(' ',btn('Check private reply',render));if(e.code&&e.code!=='AI_DUPLICATE')nonce=null}}
     finally{if(active&&ticket===version){busy=false;if(input.isConnected){fit();input.focus()}}}
    };
-   feed.scrollTop=feed.scrollHeight;
   }catch(e){if(active&&ticket===version){feed.replaceChildren();compose.replaceChildren(btn('Retry private chat',render),link('Public Ask Talia','ask-talia.html'));menu.replaceChildren(link('Public Ask Talia','ask-talia.html'));say(e.message)}}
  }
  function elPair(...nodes){const node=stack(...nodes);node.classList.add('ask-pair');return node}
@@ -71,8 +72,8 @@ export async function mountFounderAI(db,{formatAnswer,sheet}){
  const online=()=>{if(active&&!busy){say('Connection restored. Check for a reply before retrying; nothing is sent automatically.');status.append(' ',btn('Check private reply',render))}};
  window.addEventListener('offline',offline);window.addEventListener('online',online);
  const {data:{session}}=await db.auth.getSession();const owner=session?.user.id;
- db.auth.onAuthStateChange?.((event,next)=>{if(next?.user.id!==owner){active=false;++version;draft='';nonce=null;pending='';window.removeEventListener('offline',offline);window.removeEventListener('online',online);feed.replaceChildren();compose.replaceChildren(link('Reopen Ask Talia','ask-talia.html'));menu.replaceChildren();say('Session changed. Private chat closed.')}});
- window.addEventListener('pagehide',()=>{active=false;++version;draft='';nonce=null;pending='';window.removeEventListener('offline',offline);window.removeEventListener('online',online);feed.replaceChildren();compose.replaceChildren();menu.replaceChildren()},{once:true});
+ db.auth.onAuthStateChange?.((event,next)=>{if(next?.user.id!==owner){timeline.dispose();active=false;++version;draft='';nonce=null;pending='';window.removeEventListener('offline',offline);window.removeEventListener('online',online);feed.replaceChildren();compose.replaceChildren(link('Reopen Ask Talia','ask-talia.html'));menu.replaceChildren();say('Session changed. Private chat closed.')}});
+ window.addEventListener('pagehide',()=>{timeline.dispose();active=false;++version;draft='';nonce=null;pending='';window.removeEventListener('offline',offline);window.removeEventListener('online',online);feed.replaceChildren();compose.replaceChildren();menu.replaceChildren()},{once:true});
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
  await render();return {refresh:render};
 }

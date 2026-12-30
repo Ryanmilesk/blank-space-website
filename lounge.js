@@ -820,7 +820,7 @@ export async function mountRooms(db, report, moderate) {
   }
   const collapsedRooms = new Set();
   function renderDirectory(container, list) {
-    const search = container === rooms ? document.querySelector('#search')?.value.trim().toLowerCase() || '' : '';
+    const search = container === rooms ? document.querySelector('.community input#search')?.value.trim().toLowerCase() || '' : '';
     const focus = container.contains(document.activeElement) ? document.activeElement.dataset.focusRoom : null;
     const entries = list.filter(room => room.title.toLowerCase().includes(search)).map(room => {
       const here = active?.room === room.id;
