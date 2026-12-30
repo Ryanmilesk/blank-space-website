@@ -918,3 +918,34 @@ real-account posting/moderation and clipboard/keyboard remain owner checks.
 Entry: `community.html#showcase`; no guest submissions, Python/runtime changes,
 AI calls, rewards or automatic judging. Reports: Community→Moderation; Control
 Center category/counters intentionally not added.
+
+## Phase 5 games — bounded local-play tranche
+
+Coverage audit: GAME_COVERAGE.md (every current library/party catalogue entry,
+including disabled/unimplemented concepts). Six new local modes: Word Relay,
+Three in a Row practice, Fourline, Number Signal, Colour Chaos, Emoji Mystery.
+Pure seeded rules / own-information bots, no Talia/provider/rewards/API writes.
+Existing multiplayer, chess/Knockout bots and puzzle/reward paths preserved.
+Word list lazy ~52 KB; existing ENABLE1 subset, finite dictionary. Scoped game
+CSS, no app fixed-header inheritance, no floating shortcut over local controls;
+normal More/library entry remains. Restart/dispose cancels pending bot timers.
+No backend/migration, runtime, service-worker or account changes. Publish through
+existing main Pages flow after focused checks; exact commit/run in release reply.
+Precise unimplemented formats are in coverage doc.
+
+Validation passed: `node tests/solo-games.mjs` (exhaustive careful Three,
+150 seeded Fourline games, all 121 curated word answers, signal/ties, all card
+special effects and 300 complete seeded matches); `node tests/solo-games-ui.cjs`
+(actual Home→blank.play at 360 dark/390 light/1440 dark, six modes, Word win/loss,
+full card/signal rounds, hint/reveal, restart/cancel, keyboard/turn locks, detached
+pending timer cancellation, local filters and existing chess/Knockout; focused
+Sudoku/Merge/Stack/Pairs entrances at 360). Local game/reward/provider calls stay
+zero; normal dashboard housekeeping remains unchanged. Network blocked after
+asset load still permits Word/Signal play. `solo-recovery.cjs` checks real module
+load failure and bounded distinct-URL explicit retry, late result after exit,
+ordinary-member path, light/contrast/lite text contrast and short 360→390 viewport.
+SW privacy, JavaScript syntax and diff checks passed. Rendered evidence in
+`/workspace/solo-review` inspected; inherited fixed headers and light/contrast
+card-label contrast were corrected. Existing broad `tests/browser.cjs` depends
+on missing `tests/platform.mjs`, so it was not claimed as executed; targeted real
+route fixtures cover the affected paths instead. No live accounts/provider calls.

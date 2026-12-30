@@ -1,3 +1,4 @@
+import { soloGame } from './solo-games.js?v=solo1';
 import { activities, soloKnockout } from './activities.js?v=knockout-solo1';
 import { mergeGrid, sudoku } from './puzzle-games.js';
 import { concernButton } from './concerns.js';
@@ -46,6 +47,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
     try { message = (await error.context.json()).error; } catch {}
     throw Object.assign(new Error('Online chess move failed'), {publicMessage:message || 'Chess could not save that move. The board will refresh.'});
   }
+  const solo = mode => { const game = soloGame(mode,back); local(game.page,game.dispose); };
   const online = mode => gameRoom(mode, call, local, back, db?.functions ? submitChess : null);
   async function ranked() {
     let game = await rpc('game');
@@ -283,6 +285,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
     };
   }
   const stats = txt('');
+  stats.classList.add('play-ranked-stats');
   function update() {
     const g = current;
     stats.textContent =
@@ -305,6 +308,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
         h('Three in a row'),
         txt('Place three Xs in a line. First verified win each UTC day earns ' + rewards.game + ' Bits.'),
         btn('Play computer', ranked, 'primary'),
+        btn('Practice locally · no rewards', () => solo('three')),
         concernButton(call, 'game', 'three', 'Three in a row'),
       ),
     );
@@ -321,7 +325,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
       btn('Play Merge Grid', () => mergeGrid(show, back))),
     card(
       custom('chess', 100),
-      label(!localOnly && state.features.game_rooms && state.features.online_chess ? 'Online or local · Two players' : 'Local · Two players'),
+      label(!localOnly && state.features.game_rooms && state.features.online_chess ? 'Online or local · Solo / Two players' : 'Local · Solo / Two players'),
       h('Chess'),
       txt('Play against the computer as White, or share a device with a friend.'),
       btn('Play chess bot', () => chess(true), 'primary'),
@@ -364,21 +368,28 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
       !localOnly && concernButton(call, 'game', 'pairs', 'Pairs'),
     ),
   );
-  if (!localOnly && state.features.game_rooms)
-    menu.prepend(
-      card(label('Online · Two players'), h('Word Relay'),
-        txt('Race a friend to guess the same five-letter word. Share a room code to get started.'),
-        btn('Open Word Relay', () => online('words'), 'primary')),
-      card(label('Online · Two players'), h('Three in a Row · Online'),
-        txt('Play X or O against a friend in a private room.'),
-        btn('Open online match', () => online('three'))),
-      card(label('Online · 3–4 players'), h('Fourline'),
-        txt('Claim four tiles in a row, column or diagonal.'),
-        btn('Open Fourline', () => online('tiles'))),
-      card(label('Online · 3–4 players'), h('Number Signal'),
-        txt('Pick a secret number. The guess nearest the hidden signal wins.'),
-        btn('Open Number Signal', () => online('signal'))),
-    );
+  const rooms = !localOnly && state.features.game_rooms;
+  menu.prepend(
+    card(label(rooms ? 'Online or local · Solo / Two players' : 'Local · Solo'), h('Word Relay'),
+      txt('Solve a real five-letter word in six guesses. Race a local computer or a friend online.'),
+      btn('Play Word Relay locally', () => solo('words'), 'primary'),
+      rooms && btn('Open Word Relay', () => online('words'))),
+    card(label(rooms ? 'Online or local · Solo / 3–4 players' : 'Local · Solo'), h('Fourline'),
+      txt('Claim four tiles in a line. Practice against two local computers.'),
+      btn('Play Fourline locally', () => solo('tiles'), 'primary'),
+      rooms && btn('Open Fourline', () => online('tiles'))),
+    card(label(rooms ? 'Online or local · Solo / 3–4 players' : 'Local · Solo'), h('Number Signal'),
+      txt('Five chance rounds: choose a number and see who is closest to the signal.'),
+      btn('Play Number Signal locally', () => solo('signal'), 'primary'),
+      rooms && btn('Open Number Signal', () => online('signal'))),
+  );
+  if (rooms) menu.append(card(label('Online · Two players'), h('Three in a Row · Online'),
+    txt('Play X or O against a friend in a private room.'), btn('Open online match', () => online('three'))));
+  if (localOnly) menu.append(card(label('Local · Solo'),h('Three in a Row'),txt('Play X against a local computer. No rewards.'),btn('Practice locally · no rewards',()=>solo('three'))));
+  menu.append(
+    card(label('Local · Solo'),h('Colour Chaos'),txt('Match colours and symbols against two rule-based computers. Original action cards; no rewards.'),btn('Play Colour Chaos locally',()=>solo('colour'),'primary')),
+    card(label('Local · Solo'),h('Emoji Mystery'),txt('Six emoji puzzles, optional hints and answers. A small original practice set.'),btn('Play Emoji Mystery locally',()=>solo('emoji'),'primary')),
+  );
   if (!localOnly && state.features.learning)
     menu.append(
       card(
@@ -389,7 +400,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
     );
   const covers = {
     'Chess':'chess','Word Relay':'words','Three in a Row · Online':'three','Three in a row':'three',
-    'Fourline':'tiles','Number Signal':'signal','Stack':'stack','Sudoku':'sudoku',
+    'Three in a Row':'three','Colour Chaos':'activity-colour','Emoji Mystery':'activity-emoji','Fourline':'tiles','Number Signal':'signal','Stack':'stack','Sudoku':'sudoku',
     'Merge Grid':'merge','Knockout':'activity-knockout','Pairs':'pairs','Switchboard':'switchboard','Code practice':'code',
   };
   const search = el('input');
@@ -404,6 +415,7 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
     const name = entry.querySelector('h2')?.textContent || '';
     const mode = entry.querySelector('.label')?.textContent || '';
     const availableModes = mode.startsWith('Online or local') ? ['online','local'] : mode.startsWith('Online') ? ['online'] : mode.startsWith('Ranked') ? ['ranked'] : ['local'];
+    if (name === 'Three in a row') availableModes.push('local');
     if (name === 'Chess' && !localOnly && state.features.game_rooms && state.features.online_chess) availableModes.push('online');
     entry.dataset.modes = availableModes.join(' ');
     entry.dataset.search = [name,mode,entry.querySelector('p')?.textContent].join(' ').toLowerCase();
@@ -416,10 +428,10 @@ export function play({ state, custom, rpc, refresh, dispose, call, db, localOnly
       cover.append(existing);
     } else {
       cover.setAttribute('aria-hidden','true');
-      if (cover.dataset.cover === 'activity-knockout') {
+      if (cover.dataset.cover.startsWith('activity-')) {
         cover.classList.add('party-cover');
-        cover.dataset.game = 'knockout';
-        cover.append(el('span','✶'));
+        cover.dataset.game = cover.dataset.cover.slice(9);
+        cover.append(el('span', {'knockout':'✶','colour':'▱','emoji':'◈'}[cover.dataset.game] || '✧'));
       }
       if (cover.dataset.cover === 'switchboard' || cover.dataset.cover === 'code') {
         cover.append(el('span', cover.dataset.cover === 'code' ? '</>' : '0 1 0 1'));

@@ -284,3 +284,14 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   Control Center counters. Operator scopes/MFA are unchanged.
 - Real-account/phone clipboard and moderator flow remain owner checks. No public
   guest code, AI judging, votes/rewards, project import or Python runtime changes.
+
+### Phase 5 local games
+
+- Entry: blank.play → local buttons on Word Relay/Fourline/Number Signal,
+  Three in a Row → Practice locally · no rewards, Colour Chaos / Emoji Mystery.
+- Local computers are rule-based, not Talia AI or online people. No ranked/Bits
+  results. See GAME_COVERAGE.md for all modes and explicitly unimplemented games.
+- Owner check: actual phone keyboard/touch/scroll, return to library and navigation
+  while on voice; existing multiplayer still needs real independent sessions.
+- No offline installation promise: first load/static dictionary may need network.
+  Python Workspace and all provider/role/reward/backend configuration unchanged.

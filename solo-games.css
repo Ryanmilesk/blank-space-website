@@ -1,0 +1,52 @@
+/* Scoped, lightweight local-play surfaces. Existing themes/nav remain authoritative. */
+.solo-game {max-width:58rem;margin-inline:auto;min-width:0;display:grid;gap:1rem}
+.solo-game>.solo-header {display:grid;gap:.65rem;border-bottom:1px solid var(--border,#343847);padding-bottom:1rem}
+.solo-game>.solo-header h2 {margin:0;letter-spacing:-.035em}
+.solo-game>.solo-header p {color:var(--dim,#b5b8c6);font-size:.85rem;margin:0}
+.solo-game>.solo-header>button {justify-self:start}
+.solo-body {display:grid;gap:1rem;min-width:0}
+.solo-game [role=status] {margin:0;line-height:1.5}
+.solo-game .solo-board {width:min(100%,25rem);gap:7px}
+.solo-game .solo-board button {border-radius:14px;border:1px solid var(--border,#40455a);background:var(--panel,#151923);color:var(--text,#f1f5ff);min-height:44px;font-weight:750}
+.solo-game .solo-board button[data-seat="1"] {background:#153d69;color:#c4efff;border-color:#498dd0;opacity:1}
+.solo-game .solo-board button[data-seat="2"] {background:#533267;color:#f3d4ff;border-color:#a073ba;opacity:1}
+.solo-game .solo-board button[data-seat="3"] {background:#67481b;color:#fff0bc;border-color:#b18a43;opacity:1}
+.solo-game .solo-board button:focus-visible {outline:3px solid var(--accent,#6ed4ff);outline-offset:3px}
+.solo-game .word-keyboard {max-width:29rem;width:100%;margin-inline:auto}
+.solo-game .word-keyboard>div {display:flex;justify-content:center;gap:3px;margin-block:4px}
+.solo-game .word-keyboard button {padding:0;min-width:0;min-height:44px;flex:1;max-width:44px;font-size:.9rem}
+.solo-game .word-input {width:min(100%,29rem);margin-inline:auto}
+.solo-computer-words {font-family:ui-monospace,monospace;font-size:.85rem;overflow-wrap:anywhere}
+.solo-computer-words p {margin:.3rem 0}
+.solo-results {display:grid;gap:.7rem}
+.solo-results article {padding:.8rem;border:1px solid var(--border,#383c4b);border-radius:14px}
+.solo-results h3,.solo-results p {margin:.2rem 0}
+.solo-colour-table {display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.solo-colour-table p {flex:1 1 9rem}
+.solo-game .party-hand {padding:.3rem 0;gap:.5rem}
+.solo-game .party-card {min-height:104px;min-width:72px;max-width:90px;display:grid;justify-items:center;padding:.6rem;border-radius:14px;border:1px solid #ffffff55;color:#fff}
+.solo-game .party-card strong {font-size:1.65rem}
+.solo-game .party-card small {font-size:.75rem}
+.solo-game .party-card[data-colour=coral] {background:#87354d}
+.solo-game .party-card[data-colour=mint] {background:#205e4d}
+.solo-game .party-card[data-colour=violet] {background:#60418c}
+.solo-game .party-card[data-colour=gold] {background:#75501c}
+.solo-game .party-card[data-colour=wild] {background:linear-gradient(135deg,#623b89,#175a66)}
+.solo-game .party-card:disabled {opacity:.65}
+.solo-emoji {font-size:clamp(2.5rem,11vw,4rem);padding:1.4rem .5rem;text-align:center;border-radius:20px;background:linear-gradient(135deg,#183950,#4c255f);color:#fff}
+.solo-game details {border:1px solid var(--border,#383c4b);border-radius:14px;padding:.8rem}
+.solo-game summary {cursor:pointer;font-weight:650;min-height:28px}
+.solo-game details p {line-height:1.6;max-width:65ch}
+@media (forced-colors:active) {.solo-game .solo-board button,.solo-game .party-card {border:2px solid ButtonText}.solo-game button:focus-visible {outline:3px solid Highlight}}
+
+/* No floating shortcut over game controls; the normal More entry remains available. */
+body:has(.solo-game) #talia-launch.talia-floating {visibility:hidden}
+
+/* In-game hierarchy: keep the app navigation, drop duplicated library headings/stats. */
+main[data-view=play]:has(.solo-game)>.label,
+main[data-view=play]:has(.solo-game)>.section-tabs,
+main[data-view=play]:has(.solo-game) .play-ranked-stats {display:none}
+main[data-view=play]:has(.solo-game)>h1 {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.solo-game .party-card :is(strong,span,small) {color:inherit}
+html.contrast .solo-game .party-card :is(strong,span,small) {color:inherit}
