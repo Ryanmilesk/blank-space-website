@@ -832,3 +832,17 @@ clutter needs its own screenshot-led visual pass. Do not claim it shipped here.
 Python Workspace and its lightweight runtime are untouched; no compatibility
 upgrade. Community Code Showcase/daily featured code and games are separate queued
 work. Preserve current AI/approvals/role boundaries. Deployment receipt below.
+
+Phase 4 deployment receipt: runtime commit
+`9dfad29f4e5495156d5612fe3202c9576b94ebee`. GitHub Pages run
+https://github.com/Ryanmilesk/blank-space-website/actions/runs/52827072481
+completed successfully for that exact commit. Twenty live files byte-matched the
+tested release, including unchanged Python Workspace/runner/runtime manifest,
+Talia facts, approval review and navigation. Live Pages 390px actual Community
+join/minimize/reopen/leave also passed with synthetic identity/media/membership
+and all backend traffic blocked. No real call or microphone/device access used.
+No migrations, Edge/backend/provider changes or keys were involved. Working tree
+contains no Python/runtime compatibility changes. Real Android/iOS browser chrome,
+background suspension, output/autoplay behavior and cross-network audio remain
+unverified; existing direct-room network limitations remain. Broad clutter and
+queued Showcase/games are not part of this release.

@@ -10,7 +10,7 @@ After applying 202612190004_voice_workspace_assets.sql, open **My Bits → Artwo
 
 **Call sounds** are enabled by default after a member interacts with a call. Members can change the setting in the room’s **Audio settings** or **Dashboard → Settings**. **Sound volume** applies to both interface and call cues. These cues are synthesized locally.
 
-Dashboard routes keep the same connection when a call is minimized. Links to other blank.space documents open a separate tab so the call remains in its original tab. Closing that tab or browser or OS background suspension can end audio. The existing adult-only pilot, direct peer disclosure and room capacity limits still apply.
+Dashboard routes keep the same connection when a call is minimized. Supported Community, dashboard, profile and artwork links reuse the existing voice host while the destination opens in the site navigation view. Closing the host tab or browser, or OS background suspension, can end audio. The existing adult-only pilot, direct peer disclosure and room capacity limits still apply.
 
 ## Voice and profile update · local candidate
 
