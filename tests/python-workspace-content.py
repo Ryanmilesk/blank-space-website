@@ -24,6 +24,8 @@ assert source.count(' disabled aria-describedby="runner-state runtime-info"') ==
 assert 'Browser execution is not enabled' in Path('learning.js').read_text()
 assert "'Open Python Workspace','python-workspace.html'" in Path('learning.js').read_text()
 assert 'href="python-workspace.html"' in Path('python-practice.html').read_text()
+for route in ['python-practice.html', 'dashboard.html#learning']:
+    assert 'href="https://ryanmilesk.github.io/blank-space-website/' + route + '"' in source, 'Downloaded HTML needs absolute online learning links'
 assert 'python-workspace' not in Path('sw.js').read_text(), 'No service-worker code caching'
 # Parse only the committed, fixed task definitions in a Node VM, not learner text.
 task_source = script.split('const $=')[0]
