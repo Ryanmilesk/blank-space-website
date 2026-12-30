@@ -1,3 +1,10 @@
+## GUI polish Phase 2 — verified visual release
+- Consolidated the shared craft/material styles (system type, readable tokens, calm surfaces, purposeful primary actions) rather than adding another global override sheet.
+- Landing/Home, Community, Create/Board, Classroom/Practice Lab, blank.play, Shop, public/private Talia and Control Center retain existing workflows with refined hierarchy, cards, spacing, accents and focus. Bottom navigation and all backend/AI files are unchanged.
+- Profile showpiece: full cover, overlapping cosmetic avatar, identity/bio/badges, interests/skills, owner Edit shortcut; own joined workspaces use the existing membership-filtered bs_my_projects read. Public cards use only existing bs_member_card fields and unchanged Message eligibility. No public workspace enumeration.
+- Synthetic rendered evidence: /workspace/gui-polish-before and /workspace/gui-polish-after. Narrow 360/390 and desktop 1440, light/dark plus existing custom/AMOLED/contrast/lite modes; owner/visitor/denied-card fixtures. Relevant profile save/cosmetics, Phase 1 messaging, viewport, exact code approval, Control Center and offline practice regressions passed. No live data/provider calls.
+- Real Android/iOS keyboard/toolbar, installed-PWA and subjective screen/color checks still require Ryan's device. No migration, API/provider, role, account or user-data changes.
+
 ## Ask Talia automatic public screening · disabled release
 Implemented: local PII/secret screen, strict production GPT-OSS-20B input/output
 checks with fail-closed publication, 3/4-call reservations and actual counters,

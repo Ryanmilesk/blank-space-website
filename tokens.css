@@ -1,32 +1,39 @@
 :root {
   color-scheme: dark;
-  --bg: #0b0c0e;
-  --rail: #101113;
-  --panel: #141518;
-  --hover: #202226;
-  --text: #f4f5f7;
-  --dim: #a3a6af;
-  --line: #2a2c31;
+  --bg: #08090c;
+  --rail: #0e1015;
+  --panel: #13161d;
+  --hover: #202632;
+  --text: #f6f7fb;
+  --dim: #b1bacb;
+  --line: #343d4d;
   --accent: #e6e8ee;
   --ink: #101114;
-  --radius: 17px;
+  --radius: 20px;
+  /* Shared craft tokens. Components own layout; these own rhythm and material. */
+  --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ui-space-1: .25rem; --ui-space-2: .5rem; --ui-space-3: .75rem;
+  --ui-space-4: 1rem; --ui-space-5: 1.5rem; --ui-space-6: 2rem; --ui-space-7: 3rem;
+  --ui-radius-sm: 11px; --ui-radius-md: 17px; --ui-radius-lg: 26px; --ui-radius-hero: 32px;
+  --ui-shadow: 0 12px 32px #00000020, inset 0 1px 0 #ffffff08;
+  --ui-duration: 140ms; --ui-ease: cubic-bezier(.2,.7,.2,1);
 }
 [data-mode='light'] {
   color-scheme: light;
-  --bg: #f6f6f7;
+  --bg: #f4f6fb;
   --rail: #fff;
   --panel: #fff;
   --hover: #ecedf0;
   --text: #111318;
-  --dim: #555962;
-  --line: #dadce1;
+  --dim: #536075;
+  --line: #c4ccda;
   --accent: #1b1e24;
   --ink: #fff;
 }
 [data-mode='amoled'] {
   --bg: #000;
   --rail: #000;
-  --panel: #050505;
+  --panel: #06080b;
 }
 [data-mode='code'],
 [data-mode='orchid'] {

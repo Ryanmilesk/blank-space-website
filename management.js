@@ -1,6 +1,6 @@
 import { cultureAdmin } from './culture-shop.js';
 import { concernsQueue } from './concerns.js';
-import { studioTools } from './learning.js?v=teams1';
+import { studioTools } from './learning.js?v=craft2';
 import { beatsAdmin } from './beats-admin.js?v=guest1';
 import { reviewMedia } from './media.js';
 import {

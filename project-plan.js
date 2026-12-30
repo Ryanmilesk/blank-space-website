@@ -3,6 +3,7 @@ const pick=(...args)=>{const f=field(...args);f.lastChild.setAttribute('aria-lab
 const action=(ctx,project)=>async(a,p)=>{await ctx.call('project_plan',a,{project,...p});notify('Project updated');await ctx.render()};
 export function roadmap(ctx,project,plan,tasks,entry){
  const save=action(ctx,project),root=stack(),list=stack();
+ root.classList.add('project-roadmap');
  const filter=pick('scope','Tasks',['All tasks','My assignments & unassigned']);
  function draw(){
   const phases=plan.phases;
@@ -12,6 +13,7 @@ export function roadmap(ctx,project,plan,tasks,entry){
    const visible=all.filter(t=>filter.lastChild.value==='All tasks'||!t.assigned||t.assigned===ctx.state.member.id);
    const phase=details(p.name+' · '+done+'/'+all.length+' completed',all.length&&progress(done,all.length,p.name+' completed tasks'),
     ...visible.map(entry),!visible.length&&txt(all.length?'No matching assignments.':'No tasks in this phase yet.'));
+   phase.classList.add('project-phase');phase.dataset.current=String(p.number===current.number);
    phase.open=p.number===current.number||all.some(t=>t.id===location.hash.split('/')[3]);
    if(plan.can_manage)phase.append(details('Manage '+p.name,form([
     field('name','Phase name','text',p.name),field('position','Phase order','number',p.position)

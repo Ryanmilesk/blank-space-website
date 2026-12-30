@@ -32,7 +32,7 @@ import {
   icon,
 } from './ui.js';
 import { loadMedia, submitMedia, myMedia } from './media.js';
-import { classroom, chooseSubject } from './learning.js?v=practice1';
+import { classroom, chooseSubject } from './learning.js?v=craft2';
 const { appearance } = window;
 const pages = {
   home: 'Home',
@@ -377,7 +377,7 @@ async function home() {
   const result = stack(welcomeHero(state));
   if(state.preferences.goal){const goal=txt('Your goal · '+state.preferences.goal);goal.classList.add('home-goal');result.append(goal)}
   if (available('workspaces')) {
-    try { const projects=await (await import('./collaboration.js?v=messaging1')).projectHome(context()); if(projects)result.append(projects); }
+    try { const projects=await (await import('./collaboration.js?v=craft2')).projectHome(context()); if(projects)result.append(projects); }
     catch { result.append(link('View project teams','#workspaces')); }
   }
   if (state.preferences.tutorial < 5) {
@@ -887,6 +887,7 @@ async function catalogue() {
           }),
         );
       }
+      c.classList.add('shop-display');
       c.append(concernButton(call, 'item', i.id, i.label));
       list.append(c);
       previews.push(c.firstElementChild);
@@ -1413,7 +1414,7 @@ async function safety() {
   );
 }
 async function memberProfile(subject) {
-  const {openProfile}=await import('./profile-card.js?v=dm1');
+  const {openProfile}=await import('./profile-card.js?v=craft2');
   return openProfile({db,rpc,call,state,user,voice,report,change,context,hues,achievements},subject);
 }
 async function results() {
@@ -1553,8 +1554,8 @@ const views = {
   messages:()=>import('./messages.js?v=polish1').then(m=>m.messages(context())),
   my_projects:myProjects,
   create:createHub,community_hub:communityHub,
-  workspaces: async () => (await import('./collaboration.js?v=messaging1')).directory(context(),location.hash.split('/')[1]),
-  activity_feed: async () => (await import('./collaboration.js?v=messaging1')).feed(context()),
+  workspaces: async () => (await import('./collaboration.js?v=craft2')).directory(context(),location.hash.split('/')[1]),
+  activity_feed: async () => (await import('./collaboration.js?v=craft2')).feed(context()),
   home,
   explore,
   departments,

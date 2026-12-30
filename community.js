@@ -105,7 +105,7 @@ function avatar(member) {
 }
 async function openMember(member){
  if(original||!member?.discoverable)return;
- const {openProfile}=await import('./profile-card.js?v=dm1');
+ const {openProfile}=await import('./profile-card.js?v=craft2');
  const rpc=(name,args={})=>query(client.rpc('bs_'+name,args));
  const call=(name,action,p={})=>rpc(name,{action,p});
  const context=()=>({call});

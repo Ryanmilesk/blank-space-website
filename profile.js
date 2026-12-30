@@ -76,6 +76,8 @@ function renderChoices(items, container, name, selected, onSelect) {
 let wearable={};
 let approvedPhotos={};
 function updatePreview() {
+  const interests=document.querySelector('#profile-interests'),panel=document.querySelector('#profile-interests-panel');
+  if(interests&&panel){const values=[...new Set(document.querySelector('#topics').value.split(',').map(v=>v.trim()).filter(Boolean))].slice(0,8);interests.replaceChildren(...values.map(v=>{const chip=document.createElement('span');chip.textContent=v;return chip}));panel.hidden=!values.length&&document.querySelector('#profile-skills').hidden;}
   document.querySelector('#profile-preview-name').textContent = profileName.value.trim() || 'Your name';
   document.querySelector('#profile-preview-bio').textContent = profileBio.value.trim() || 'A little about you will appear here.';
   document.querySelector('#profile-preview-space').textContent = profileSpace.value || 'Choose a Space';
@@ -111,7 +113,7 @@ function showChoices() {
   updatePreview();
 }
 
-[profileName, profileBio, profileSpace].forEach(field => field.addEventListener('input', updatePreview));
+[profileName, profileBio, profileSpace, document.querySelector('#topics')].forEach(field => field.addEventListener('input', updatePreview));
 showChoices();
 
 if (!config?.url || !config.publishableKey || !window.supabase) {
@@ -249,8 +251,19 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     save.textContent=member?'Saved':'Save profile';
     document.querySelector('#profile-email').textContent=user.email;
     profileForm.hidden=false;
-    document.querySelector('#profile-summary').hidden=false;
+    document.querySelector('#profile-summary').hidden=false;document.querySelector('#profile-edit-shortcut').hidden=!member;
+    const skills=document.querySelector('#profile-skills');skills.textContent=typeof member?.skills==='string'?member.skills:'';skills.hidden=!skills.textContent;
+    if(member)loadOwnerProjects(user);updatePreview();
     profileStatus.textContent=member?'':(user.email_confirmed_at?'Email confirmed. ':'')+'Choose a unique username and save your profile to enter the community.';
+  }
+  document.querySelector('#profile-edit-shortcut').onclick=()=>{if(profileForm.hidden||!loadedUser)return;const panel=document.querySelector('#profile-edit');panel.open=true;panel.scrollIntoView({block:'nearest'});profileName.focus({preventScroll:true})};
+  async function loadOwnerProjects(user){
+    const area=document.querySelector('#profile-projects');area.hidden=true;area.replaceChildren();
+    try{const {data,error}=await client.rpc('bs_my_projects');if(error||loadedUser!==user.id||!Array.isArray(data)||!data.length)return;
+      const title=document.createElement('h2');title.textContent='Your projects';const note=document.createElement('small');note.textContent='Your joined workspaces · visible only to you here';const list=document.createElement('div');list.className='profile-project-links';
+      for(const p of data.slice(0,3)){if(typeof p.id!=='string'||typeof p.name!=='string')continue;const a=document.createElement('a');a.textContent=p.name;a.href='dashboard.html#workspaces/'+encodeURIComponent(p.id)+'/board';list.append(a)}
+      if(!list.childElementCount)return;area.replaceChildren(title,note,list);area.hidden=false;
+    }catch{ /* Keep profile editing available if joined-workspace metadata is unavailable. */ }
   }
   function applyMember(member,legacy={}) {
     document.querySelector('#handle').value=member?.username||'';
@@ -269,11 +282,11 @@ if (!config?.url || !config.publishableKey || !window.supabase) {
     const user=session?.user;
     signedOut.hidden=Boolean(user);
     if (!user) {
-      loadedUser=null; profileForm.hidden=true; document.querySelector('#profile-summary').hidden=true;
+      loadedUser=null;document.querySelector('#profile-edit-shortcut').hidden=true;document.querySelector('#profile-projects').replaceChildren();document.querySelector('#profile-projects').hidden=true;document.querySelector('#profile-interests-panel').hidden=true; profileForm.hidden=true; document.querySelector('#profile-summary').hidden=true;
       profileStatus.textContent=''; return;
     }
     if(loadedUser===user.id) return;
-    baseline=undefined; wearable={}; loadedUser=user.id;
+    baseline=undefined;wearable={};document.querySelector('#profile-summary').hidden=true;profileForm.hidden=true;document.querySelector('#profile-edit-shortcut').hidden=true;document.querySelector('#profile-projects').replaceChildren();document.querySelector('#profile-projects').hidden=true;loadedUser=user.id;
     setTimeout(()=>loadProfile(user).catch(error=>{profileStatus.textContent='Profile unavailable. '+error.message;}),0);
   });
   const handle = document.querySelector('#handle');

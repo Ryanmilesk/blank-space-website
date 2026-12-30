@@ -187,3 +187,23 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   flow and reconnect. Verify old-message reading and latest-button behavior on the
   physical phone. Browser metrics/fixture transport are not real-device/network
   verification. AI remains the same founder-only adult/free-screened pilot.
+
+## GUI polish Phase 2
+- Review Home, Community, Create → joined Board, Classroom → Practice Lab,
+  blank.play, Bits Shop, Ask Talia, Profile and Control Center. Shared materials
+  and primary/secondary actions are coherent; original branding/assets remain.
+- Profile owner: **Edit profile** opens the existing guarded editor; **Your
+  projects** contains only that session's joined workspaces. Other-member cards
+  retain the existing discoverability/block/age/DM-request checks and authorized
+  showcase. Equipped banner/avatar/decorations remain authoritative.
+- Focused synthetic UI regressions passed for profile save/readback/unsaved edits,
+  local/global sign-out, cosmetics, member-card eligibility, messaging anchoring/
+  reconnect/no duplicate sends, keyboard/navigation/safe areas, code approvals,
+  operator MFA gates and Practice Lab offline downloaded bytes. Theme text-token
+  contrast tested at least 4.5:1. This is not a full accessibility certification.
+- Before/after screenshots are local release artifacts; no real conversations,
+  purchases, moderation, uploads, provider calls or private content used.
+- Owner phone check: scroll down/up with browser toolbar; open a keyboard in
+  General/DM/Talia; view a purchased profile banner/frame; open/edit/cancel profile;
+  inspect light/AMOLED/high contrast on the actual screen. Managed browser blocks
+  file:// opening; Practice Lab downloaded bytes were tested offline instead.

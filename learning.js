@@ -150,10 +150,10 @@ export async function classroom(ctx) {
       ),
     ),
   );
+  const practice=card(label('Code Space / self-paced'),h('Python Practice Lab'),
+    txt('12 short exercises, optional hints and a receipt challenge. Public, low-data and downloadable for offline practice. Progress stays on your device; no Bits or account changes.'),link('Open Python Practice Lab','python-practice.html','btn'));practice.classList.add('practice-feature');
   return stack(
-    card(label('Code Space / self-paced'), h('Python Practice Lab'),
-      txt('12 short exercises, optional hints and a receipt challenge. Public, low-data and downloadable for offline practice. Progress stays on your device; no Bits or account changes.'),
-      link('Open Python Practice Lab', 'python-practice.html', 'btn')),
+    practice,
     controls,
     details('Daily coding challenge · ' + state.rewards.practice + ' Bits', await challenge(ctx, 'practice')),
     contribute,
