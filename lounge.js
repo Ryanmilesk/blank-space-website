@@ -1,7 +1,7 @@
 import { activities } from './activities.js?v=duel1';
 import { musicPlayer } from './beats.js?v=beats1';
 import { face, voiceCue, claimVoice, releaseVoice, voiceIcon, voiceButton, labelVoiceControl, participantAppearance, voiceArtwork, isVoiceView } from './voice-ui.js?v=call-recovery1';
-import { directDescription, gathered } from './voice.js?v=call-recovery1';
+import { directDescription, gathered } from './voice.js?v=call4';
 import { btn, el, txt } from './ui.js';
 
 function connectPair(db, local, person, report, moderate) {
@@ -563,7 +563,7 @@ export async function mountRooms(db, report, moderate) {
       });
     }
     current.activityVoice = [muteControls[0],deafenControls[0]];
-    toolbar.replaceChildren(muteControls[0], deafenControls[0], playbackControl(), settingsButton, activityButton(), leaveButton());
+    toolbar.replaceChildren(muteControls[0], deafenControls[0], settingsButton, activityButton(), leaveButton());
     const opener = btn('', () => showStage(true));
     opener.setAttribute('aria-label', 'Expand');
     opener.append(voiceIcon('sound'), stripTitle, stripStatus);
@@ -628,7 +628,7 @@ export async function mountRooms(db, report, moderate) {
       if (cueToggle.checked) voiceCue('join');
     };
     cues.prepend(cueToggle);
-    settings.replaceChildren(el('h3', 'Audio settings'), cues, pushLabel, hold, sensitivity);
+    settings.replaceChildren(el('h3', 'Audio settings'), playbackControl(), cues, pushLabel, hold, sensitivity);
     if (Audio) {
       settings.append(el('small', 'Input level while your microphone is on'), meter);
       try { monitor(); } catch { meter.hidden = true; }

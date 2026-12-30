@@ -263,3 +263,14 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
   to refresh. Failed/unknown is not zero. Richer live model context is not enabled.
 - Physical Android clock/keyboard/source-return and real-founder consent remain
   owner checks; never use production messages/provider calls as test fixtures.
+
+### Phase 4 calls UI
+- Community → Voice rooms → select room → review disclosure → join muted.
+- Primary mic/deafen/leave; Audio settings holds global room playback recovery;
+  per-person Play audio and retry/report/block stay available.
+- Minimize/reopen preserves seat; failed leave still stops local tracks and retries
+  authoritative cleanup. Private toggle focus/autoplay recovery and expanded dock
+  placement have synthetic regression coverage.
+- Owner checks pending: actual Android/iOS autoplay/output permissions, background
+  suspension, safe areas/browser chrome and independent cross-network audio.
+- Broader site clutter, Showcase and games deferred. Python Workspace unchanged.

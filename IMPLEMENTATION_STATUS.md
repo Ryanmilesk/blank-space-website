@@ -794,3 +794,41 @@ Live 390px Pages entry smoke passed actual public composer → timestamp/source 
 with an isolated synthetic session/count and all backend traffic blocked. No real
 member messages, project data, approvals or provider calls were used. Physical phone
 keyboard/clock and real-founder consent/lookup still need Ryan's account test.
+
+## Phase 4 call surface · resumed 2026-12-30
+Preserved working tree resumed from deployed cf6d9be, not rebuilt. Bounded calls
+milestone only: voice-scoped rules in tokens.css replace heavy participant cards
+with larger real portraits and restrained identity-colour halos, black stage,
+compact room rows and a stronger mic/deafen/leave dock. Current-room border no
+longer uses a thick left accent. Room artwork, equipped portrait/frame source and
+real signal-derived speaking logic remain unchanged. Incoming/connecting/error
+copy, direct-peer disclosure and participant report/block menus remain available.
+Room playback recovery moved from the primary dock to Audio settings; per-person
+Play audio/Retry audio stays available. Private playback recovery appears only when
+needed (or compact controls), rerenders on actual autoplay failure/recovery and
+returns focus safely. Fixed label-toggle focus loss for private mic/deafen and
+CSS specificity that made expanded private call controls sit above the bottom.
+The rendered-page audit also fixed the reduced-motion entrance selector losing
+specificity to the open-dialog rule; the actual entry now asserts no animation.
+No signaling/membership/policy/permission/backend/AI changes or paid dependencies.
+
+Executed actual controller fixtures at 360/390/1440: zero capture before action,
+restricted/full rooms, muted explicit join, one/four participants, mic/deafen,
+settings, minimize/reopen, failed-leave cleanup/retry, denied mic, pending/cancel,
+failed admission, music-only listening without capture, incoming/accepted private
+call without automatic capture, explicit connect, connection interruption/failure,
+autoplay recovery, focus, reduced-motion/lite/contrast and 600px short viewport.
+Existing Community navigation fixtures passed 360/390/1440. Actual Community join
+entry fixtures passed 360/390/1440: dock visible, minimize retains fixture seat,
+leave stops tracks/releases fixture seat, five tabs and no horizontal overflow.
+Focused existing messaging regression passed DM/General at 360/1440 (dark),
+including keyboard/nav/drafts/reconnect. Screenshots inspected before/after, narrow
+four-person and actual entry evidence retained under /workspace/call-polish-*.
+All session/media/signaling/backend transports synthetic; no production call,
+messages, moderation, mic/camera permission, real device or cross-network audio test.
+
+Remaining scoped continuation: broader Home/Community/Projects/DM/Talia/Profile
+clutter needs its own screenshot-led visual pass. Do not claim it shipped here.
+Python Workspace and its lightweight runtime are untouched; no compatibility
+upgrade. Community Code Showcase/daily featured code and games are separate queued
+work. Preserve current AI/approvals/role boundaries. Deployment receipt below.

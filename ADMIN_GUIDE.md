@@ -497,3 +497,17 @@ do not enrich arbitrary model answers with live data. No project titles, private
 text, member lists, chats/DMs, code files, moderation records or global private
 project totals are fetched. Any future model-bound private summaries need separate
 explicit context preview and rechecked publication authorization; not implemented.
+
+### Call controls · Phase 4
+Open **Community → Voice rooms**, select an eligible room, review its existing
+privacy/microphone notice and join. The room microphone still starts muted.
+Mic/deafen/leave are the primary dock controls. **Audio settings → Enable incoming
+audio** is the global room playback recovery; a blocked participant also keeps
+its own **Play audio/Retry audio** control. Private-call recovery appears when
+browser autoplay needs a tap; audio settings retain the normal playback action.
+Minimize/Escape preserves the connection; Leave/End performs the existing cleanup.
+Participant ⋯ retains volume, allowed profile, report/block and authorized actions.
+Speaking rings come only from existing audio signal measurements, never animation.
+No voice permissions, routing, recording, paid relay or backend configuration changed.
+Community audio still uses the existing direct WebRTC/STUN path; restrictive
+networks can fail. Real Android/iOS cross-network audio remains an owner/device test.

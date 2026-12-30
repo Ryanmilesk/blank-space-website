@@ -67,13 +67,17 @@ export function voiceController({ db, call, root, direct = false }) {
     try {
       await media.play();
       if (source !== media.srcObject) return false;
+      const wasBlocked = playbackBlocked;
       playbackBlocked = false;
       status.textContent = lastStatus;
+      if (wasBlocked) renderPane();
       return true;
     } catch {
       if (source === media.srcObject) {
+        const newlyBlocked = !playbackBlocked;
         playbackBlocked = true;
         status.textContent = 'Tap Enable incoming audio to hear the call.';
+        if (newlyBlocked) renderPane();
       }
       return false;
     }
@@ -197,7 +201,7 @@ export function voiceController({ db, call, root, direct = false }) {
     const contents = [];
     if (active) {
       const label = active.handle ? '@'+active.handle : 'Voice call';
-      const title = h(active.status === 'ringing' ? (active.outgoing ? 'Calling ' + label : 'Incoming call from ' + label) : 'Voice · ' + label);
+      const title = h(active.status === 'ringing' ? (active.outgoing ? 'Calling ' + label : 'Incoming call from ' + label) : label);
       if (inStage) {
         const heading = el('header', '', 'voice-stage-head');
         const titleGroup = el('div');
@@ -212,7 +216,7 @@ export function voiceController({ db, call, root, direct = false }) {
         ));
       } else {
         const minutes = Math.max(0, Math.floor((Date.now()-Date.parse(active.accepted_at))/1000));
-        const duration=txt(phase==='connected' ? 'Connected · '+Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0') : 'Call accepted');
+        const duration=txt(phase==='connected' ? 'Connected · '+Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0') : '');
         duration.dataset.voiceDuration='';
         contents.push(duration);
         if (expanded && stream) {
@@ -284,11 +288,12 @@ export function voiceController({ db, call, root, direct = false }) {
             audioSettings.setAttribute('aria-expanded', String(settingsOpen));
             dock.append(audioSettings);
           } else dock.append(voiceButton('expand', 'Expand controls', () => { expanded = true; renderPane(); }));
-          dock.append(voiceButton('sound','Enable incoming audio',async () => {
+          if (!inStage || playbackBlocked) dock.append(voiceButton('sound','Enable incoming audio',async () => {
             if (deafened) return setStatus('Turn off deafen to hear incoming audio.');
             if (!media.srcObject) return setStatus('Waiting for audio from the other caller.');
             await playIncoming();
-          }), end);
+          }));
+          dock.append(end);
           if (playbackBlocked) status.textContent = 'Tap Enable incoming audio to hear the call.';
           contents.push(dock);
           if (inStage && settingsOpen) {
@@ -303,7 +308,9 @@ export function voiceController({ db, call, root, direct = false }) {
     const focusLabel = pane.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
     pane.replaceChildren(...contents, status);
     if (focusLabel) {
-      [...pane.querySelectorAll('button')].find(button => button.getAttribute('aria-label') === focusLabel)?.focus({preventScroll:true});
+      const buttons=[...pane.querySelectorAll('button')];
+      const alternate={Mute:'Unmute',Unmute:'Mute',Deafen:'Undeafen',Undeafen:'Deafen','Enable incoming audio':'Audio settings'};
+      (buttons.find(button=>button.getAttribute('aria-label')===focusLabel)||buttons.find(button=>button.getAttribute('aria-label')===alternate[focusLabel]))?.focus({preventScroll:true});
     }
   }
   function controls() {
