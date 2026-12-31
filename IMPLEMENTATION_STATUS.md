@@ -1026,3 +1026,29 @@ clear/delete/revoke/no context resurrection, scope/provider epoch isolation.
 Public-only source snapshots under /workspace/openrouter-recheck; no private data.
 ADMIN_GUIDE and LAUNCH_CHECKLIST record precise blockers, future secure steps and
 unverified live capacity. No further model/provider work in this bounded recheck.
+
+## Community drawer theme alignment — scoped frontend
+
+Community index rules in visual-trio.css and community.html's cache versions
+changed. Icons request text presentation; the AI mark uses an original monochrome star
+to preserve its violet Space accent instead of a native green emoji. No controller/backend change. Drawer uses
+shared --bg/--panel/--text/--dim/--line and vivid Space tokens, flat compact title
+(no duplicate blue brand eyebrow/gradient), 44px rows, small accent icons, subtle
+selected fill instead of thick left shadow, themed genuine counters/locks and
+readable participant labels. Flat account strip cancels generic details margins;
+profile/voice controls keep 44px targets and the existing uploaded avatar/art.
+Search remains outside the independently scrolling list; no sticky/scroll bug
+was inferred from Ryan's screenshot. Existing footer popover/call surfaces and
+chat profile-link reset preserved. Public landing Spaces options untouched.
+
+Synthetic actual Dashboard→Community→Voice rooms / General→Back fixtures at
+360/390/1440: dark/AMOLED/light/custom ice (lite)/high contrast; short510px viewport,
+23 room fixtures/long titles, exact occupancy4/8 capacities, locked/full denial,
+first/last entry reachability, stable search/footer while scrolling, search and
+category collapse, selected/unread, keyboard focus, text contrast>=4.5, compact
+footer<=64px, existing quick-menu open/close, zero admission/media/post calls.
+Before/after screenshots: /workspace/community-index/{before,after}. Existing
+communication-nav and focused General messaging all widths plus call-polish
+synthetic state/cleanup regressions included. No physical Android/iOS validation,
+real audio/network/session tests or real user writes; no runtime/game/Talia,
+permissions, account data or provider changes. Exact deployment in release reply.

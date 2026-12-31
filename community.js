@@ -604,14 +604,14 @@ async function start() {
   categories.text.append(el('summary', 'Text channels'));
   categories.boards.append(el('summary', 'Boards & members'));
   $('.channels').prepend(categories.text, categories.boards);
-  const icons = {chat:'◈', code:'⌘', gaming:'▣', robotics:'⬡', ai:'✳'};
+  const icons = {chat:'◈', code:'⌘', gaming:'▣', robotics:'⬡', ai:'✧'};
   for (const [key, label] of Object.entries(boards)) {
     if (!available.includes(key)) continue;
     const text = Object.hasOwn(chats, key);
     const node = button((text ? '#  ' : '') + label, () => openBoard(key));
     node.dataset.key = key;
     node.setAttribute('aria-label',(text ? '#  ' : '') + label);
-    const mark=el('span',icons[key]|| (text?'#':'◇'));mark.className='channel-mark';mark.setAttribute('aria-hidden','true');
+    const mark=el('span',(icons[key]|| (text?'#':'◇'))+'\uFE0E');mark.className='channel-mark';mark.setAttribute('aria-hidden','true');
     const name=el('span',label);name.className='channel-name';node.replaceChildren(mark,name);
     categories[text ? 'text' : 'boards'].append(node);
     if (text) {

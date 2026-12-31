@@ -365,3 +365,12 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
 - Secure future key path only if needed: Supabase → Blank-Space → Edge Functions →
   Secrets → `ASK_TALIA_OPENROUTER_API_KEY`. Never paste it in chat. Do not buy credits,
   change primary model or enable generic/random routing to make a green status.
+
+### Community drawer alignment
+- Community → Voice rooms, or General → Back: shared black/vivid index styling,
+  compact account/volume strip, subtle selected fill; original sticky search and
+  independent scroll unchanged. Every channel/room/permission remains server-owned.
+- Owner phone check: actual Chrome scrolling/toolbar and keyboard, first/last row,
+  long names, custom artwork/appearance and voice-menu position. Synthetic tests
+  cover 360/390/1440, short viewport and five theme variants; no physical-device
+  reproduction or real multi-account/audio claim. Public landing Spaces untouched.
