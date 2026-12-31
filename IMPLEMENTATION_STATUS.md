@@ -1000,3 +1000,29 @@ Community→General and options checks passed ordinary/founder at 360/390/1440 w
 all real backend/provider traffic blocked. The regression helper explicitly waits
 for SPA shortcuts to mount before counting; no application change was needed for
 that live-network timing difference. No real data/approval/session actions.
+
+## OpenRouter final feasibility recheck — docs-only, 2026-12-31 UTC
+
+All six requested official policy pages readable (HTTP 200). Public models API:
+491 total /14 fixed :free; pinned openai/gpt-oss-20b:free absent/endpoints404.
+Five fixed free structured-schema candidates' endpoints200, all lack privacy
+policy fields; listing != inference/capacity/safe classifier proof. Free pricing
+lists policy routing unavailable; current ZDR inherits Safety Retention choices.
+Terms/privacy18+ verified, not provider-specific clearance. No route qualifies.
+Current prepared policy also lacks exact provider.only; future review must address
+that, endpoint availability and material consent rather than flip an enable flag.
+
+Read-only production flags enabled/moderation/automatic/founder-only alltrue; Edge
+ask-talia ACTIVE v19/JWT with all5 source files exact-match. No secret access or
+flag changes, no user/consent/history reads, no inference or live provider tests,
+no Edge/DDL deploy. Current disabled fallback left unchanged; secret env flags and
+key presence intentionally not independently inspected. Exact allowlist fails
+current live snapshot. No owner key action needed while these blockers persist.
+
+Passed node tests/ask-talia-auto.mjs and local executable tutor-continuity-postgres
+fixtures (required normal local-socket access outside network sandbox). Covers
+429/503/malformed/unsafe/auth/paid route denial, bounded same context, owner/age/RLS,
+clear/delete/revoke/no context resurrection, scope/provider epoch isolation.
+Public-only source snapshots under /workspace/openrouter-recheck; no private data.
+ADMIN_GUIDE and LAUNCH_CHECKLIST record precise blockers, future secure steps and
+unverified live capacity. No further model/provider work in this bounded recheck.

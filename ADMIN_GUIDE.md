@@ -443,10 +443,11 @@ existing consent, membership, MFA and exact merge-approval requirements.
 The new path can retry a Groq 429/503 once at each of input screening, generation
 and output screening (≤6 counted provider calls). It never retries a safety denial,
 malformed classifier, refusal or auth error. OpenRouter must be the exact pinned
-`openai/gpt-oss-20b:free`, currently absent from the public catalogue (endpoint 404
-on this review). Current structured/routing documentation was readable, but current
-terms/privacy access was blocked; no claim of terms approval is made. Other free
-models were not substituted or vetted by inference. **Do not enable fallback now.**
+`openai/gpt-oss-20b:free`, still absent from the public catalogue; its exact
+endpoint returned 404 in the **2026-12-31 UTC recheck**. Current terms/privacy were
+readable this time. That resolves the earlier document-access problem, not the
+missing model, privacy-route or screening-capability blockers below.
+**Do not enable fallback or change models/keys now.**
 
 Before any future activation, verify a production-capable pinned model is actually
 listed, strict schema support, zero values for every price, explicit no-collection/
@@ -541,3 +542,84 @@ rules and undiscoverable-profile fallback apply; no hidden profile/contact field
 are exposed. This first release does not add Code Showcase cases to Control Center
 or its notification counters; that integration needs the existing scoped MFA/review
 contract in a separate pass. Other reporting/moderation flows remain unchanged.
+
+### OpenRouter final bounded recheck — 2026-12-31 UTC
+
+**Outcome: no activation, no model substitution, no key/flag changes, no Edge or
+SQL deployment.** Groq remains the primary path. Tutor history/profile/recap and
+all scope consent, owner/adult/MFA/approval boundaries are unchanged.
+
+Read-only production metadata: `ask-talia` ACTIVE v19 with JWT verification;
+all five deployed source files exactly match checked-in source. The four database
+AI enabled/moderation/automatic/founder-only booleans remain true. No member rows,
+chat/history, consent records, secrets or secret-name inventory were queried.
+Secret-based fallback flags/key presence were intentionally **not inspected**;
+this is not an independent attestation of their current values. Existing exact
+allowlist would reject the current missing model before OpenRouter inference.
+
+Live unauthenticated catalogue: HTTP 200, 491 models, 14 fixed `:free` entries at
+review time. Exact pinned `openai/gpt-oss-20b:free` absent; its endpoint HTTP 404.
+Five non-alias free candidates advertise both `response_format` and
+`structured_outputs`, zero prompt/completion prices and endpoint HTTP 200:
+
+| Model | Public endpoint provider | Strict privacy proof |
+| --- | --- | --- |
+| `prime-intellect/intellect-4:free` | PrimeIntellect | Not supplied |
+| `liquid/lfm-3-1.7b:free` | Liquid | Not supplied |
+| `particle-ai/particle-1:free` | Particle AI | Not supplied |
+| `nvidia/nemotron-3.5-super-vl:free` | Nvidia | Not supplied |
+| `z-ai/glm-5.3:free` | Decart | Not supplied |
+
+Their full endpoint responses contain no ZDR/retention/training/data-collection
+policy fields, including nested objects. HTTP 200 is a **listing**, not a working
+inference/capacity test. Schema support is not proof that a model reliably performs
+13+ safety classification. No alternative was vetted, added or tried. The dynamic
+`~z-ai/glm-latest:free` alias was excluded; no random/free router was substituted.
+
+Current official policy findings (all six requested pages returned HTTP 200):
+- [Free variant](https://openrouter.ai/docs/guides/routing/model-variants/free):
+  only listed free variants/free endpoints are free. Paid endpoints/fallbacks or
+  paid add-ons can incur charges; no search/moderation plugins are enabled here.
+- [Provider logging](https://openrouter.ai/docs/guides/privacy/provider-logging)
+  and [ZDR](https://openrouter.ai/docs/guides/features/zdr): training and retention
+  are separate. `zdr:true` inherits account/guardrail Safety Retention choices;
+  unconfigured self-serve accounts allow Safety Retention. It is not by itself a
+  strict no-retention guarantee. ZDR also has legal/CSAM safety exceptions.
+- [Pricing](https://openrouter.ai/pricing): Free lists 50 requests/day and **No**
+  Data Policy-Based Routing. We did not prove that a no-spend Free account can
+  enforce this pilot's required privacy controls. Do not buy credits/upgrade to
+  bypass the blocker. A fallback turn can use three OpenRouter requests (input
+  check, generation, output check), not one; provider caps are not founder-exempt.
+- [Terms](https://openrouter.ai/terms/) and [Privacy](https://openrouter.ai/privacy):
+  minimum age is 18, consistent with the existing requester gate. Customers must
+  review applicable model/provider terms. OpenRouter says it does not train on
+  Inputs/Outputs; selected providers have their own practices. This is not a
+  provider-by-provider legal/safety approval or absolute zero-retention promise.
+
+**Concrete next steps, only if genuine free availability/privacy proof changes:**
+1. Obtain a fixed production-capable free model + exact provider whose endpoint,
+   current terms, structured schema, zero prices and no-training/no-routine-retention
+   routing are verifiable on the no-spend plan. Review any safety/legal exceptions.
+2. A reviewed server change must pin **both model and provider** (`provider.only`),
+   fail closed on unavailable/unhealthy/privacy-unknown endpoints and preserve all
+   price/schema/screening/rate guards. The prepared `routerPolicy()` currently has
+   zero prices/ZDR/deny/no fallback, but no exact provider allowlist; do not enable
+   it merely because the old model reappears. Update material scope consent before
+   sending to a newly reviewed route; don't assume old optional consent suffices.
+3. Keep mocks and fixture isolation tests passing, then arrange an expressly
+   authorized synthetic test through existing authenticated server controls—no
+   private chat or key export, no bypass/test production DDL. Only after that may
+   the owner explicitly approve activation. No live inference was attempted here.
+4. No secure input is needed **now**. If all blockers are resolved and a key is
+   actually required, Ryan enters `ASK_TALIA_OPENROUTER_API_KEY` only in **Supabase →
+   Blank-Space → Edge Functions → Secrets**. Never chat/GitHub/browser storage.
+   Do not set `ASK_TALIA_OPENROUTER_FALLBACK`, `_MODEL`, `_PROVIDER_REVIEWED` or
+   `_FREE_PLAN_CONFIRMED` as a workaround. Groq settings stay unchanged.
+
+Verification: existing Edge mocks pass 429/503, bounded identical cross-provider
+context, strict malformed/safety/auth rejection, no paid/add-on requests and
+revoked consent. Executable local SQL fixtures pass owner/age/RLS, optimistic
+learning notes, three bounded same-chat exchanges, delete/clear/revoke preventing
+old context, export limits and scope/provenance isolation. Actual public snapshot
+is rejected by `eligibleFree`. These tests do not prove a live model's safety or
+capacity; no completion, billing, real user data or provider authentication used.

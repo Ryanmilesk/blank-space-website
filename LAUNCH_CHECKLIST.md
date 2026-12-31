@@ -343,3 +343,25 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
    limits, moderation operations and owner policy review) remain in earlier sections.
    No promise of 100% launch readiness. OpenRouter feasibility is separate and was
    not checked or activated; Python Workspace/runtime remains unchanged.
+
+## OpenRouter free-only final recheck — 2026-12-31 UTC
+
+- **Blocked / not activated.** Exact `openai/gpt-oss-20b:free` absent from live
+  catalogue and endpoints 404. Five fixed zero-price structured-output alternatives
+  were listed, but endpoint privacy metadata was absent and classifier suitability
+  unproved; none substituted. See ADMIN_GUIDE final recheck for exact models/URLs.
+- Current Free pricing lists no policy-based routing. `zdr:true` can inherit Safety
+  Retention defaults; it alone cannot prove strict privacy on the free plan.
+  Terms/privacy now readable, 18+ requester age matches; provider terms still need
+  route-specific review. No payment, new key or activation is requested now.
+- Edge v19 source matches repo; production nonsecret AI/founder flags unchanged.
+  No secret values/presence/flags or real chat/consent rows inspected. No inference,
+  live synthetic provider test, billing, migration or Edge configuration change.
+- Existing mock fallback + executable local tutor continuity/privacy SQL tests pass.
+  Same-chat history/notes remain on current Groq path; no import/deletion/retention
+  change. If later genuinely supportable: pin provider AND fixed free model, verify
+  strict privacy/terms/capability, refresh material consent, run authorized synthetic
+  server tests without key export, then obtain explicit owner activation approval.
+- Secure future key path only if needed: Supabase → Blank-Space → Edge Functions →
+  Secrets → `ASK_TALIA_OPENROUTER_API_KEY`. Never paste it in chat. Do not buy credits,
+  change primary model or enable generic/random routing to make a green status.
