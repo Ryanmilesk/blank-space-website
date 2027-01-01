@@ -1,3 +1,9 @@
+## Jan 1 launch polish — bounded frontend tranche
+- Public Spaces launcher/directory and one shared guest/signed-in action; existing catalogue/brand previews preserved. Single actionable public-preview Retry/Reload/offline state, duplicate retry prevention; truthful game descriptions. No backend, role, provider, Python/runtime or private-data changes.
+- Files: index.html, landing.css, landing-spaces.js, script.js, account.js, guest.js; new landing-launch/access fixtures and narrow reliability-routes fixture update. Tests and owner follow-up in LAUNCH_CHECKLIST.md.
+- Before/after synthetic screenshots at /workspace/jan1-launch/{before,after}; logs /workspace/jan1-{launch-final,access,routes,account-regression,sw,evidence}.log. 360/390/1024/1440 dark/light/contrast launcher+access checks and targeted member/operator/SW regressions passed. Mobile Spaces section ~63–64% shorter; desktop ~35% shorter.
+- Release: publish this reviewed frontend commit through existing main/Pages flow, verify exact commit and live static bytes; no migration required. Physical-phone/account/email/audio behavior remains owner testing, not claimed verified.
+
 ## Python Workspace continuation — real local runner
 - Home, My Projects and Create expose compact Python Workspace / Practice Lab links near the top, even with empty courses/projects. Learning-off hides them; no new bottom tab or role changes. Shortcut-only release f4c0b8b is already Pages verified.
 - Genuine pinned MicroPython 1.27.0 compiled with Emscripten 4.0.18: opaque allow-scripts-only frame + disposable worker, no JS/host/file/network modules; SHA-256 lazy assets ~402 KiB including controller. Fixed compiled WASM min/max 8 MiB, 2 MiB Python heap, 2.5s deadline, raw-byte 16 KiB output cap, Stop/fresh restart/hidden-tab cleanup. No main-origin Python/runtime evaluation, server or provider calls.

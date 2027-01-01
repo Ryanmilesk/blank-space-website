@@ -19,16 +19,9 @@ if (config?.url && config.publishableKey && window.supabase) {
   const departments=client.rpc('bs_spaces').then(({data})=>{
     if(!Array.isArray(data))return;
     for(const d of data){
-      const cards=document.querySelector('#spaces .cards');
-      let item=[...cards.children].find(c=>c.querySelector('h3')?.textContent===d.name);
-      if(!item){
-        favouriteSpace.add(new Option(d.name,d.name));
-        item=document.createElement('article');item.className='space-card';
-        const title=document.createElement('h3'),choose=document.createElement('a');
-        title.textContent=d.name;choose.href='#join';choose.dataset.guestAction='choose your Spaces';choose.textContent='Choose my Spaces';choose.className='card-status';
-        item.append(title,document.createElement('p'),choose);cards.append(item);
-      }
-      item.style.setProperty('--accent',d.accent);item.querySelector('p').textContent=d.intro;
+      if(typeof d.name!=='string'||!d.name.trim())continue;
+      if(![...favouriteSpace.options].some(option=>option.value===d.name))favouriteSpace.add(new Option(d.name,d.name));
+      window.blankSpaceSpaces?.upsert(d);
     }
     return true;
   });
@@ -114,6 +107,7 @@ if (config?.url && config.publishableKey && window.supabase) {
     const entry=document.querySelector('#hero-join');
     entry.href=session?'dashboard.html':'#join';
     entry.firstChild.textContent=session?'Open dashboard ':'Join blank.space ';
+    window.blankSpaceSpaces?.session(Boolean(session));
     if (session) accountPassword.value = '';
 
   }

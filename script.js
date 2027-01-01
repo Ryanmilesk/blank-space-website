@@ -154,7 +154,7 @@ function selectDepartment(department, name) {
 }
 
 departmentButtons.forEach(button => {
-  const name = button.closest('.space-card')?.querySelector('h3').textContent ?? 'Blank Space';
+  const name = button.dataset.spaceLabel || button.closest('.space-card')?.querySelector('h3')?.textContent || 'Blank Space';
   button.addEventListener('click', () => selectDepartment(button.dataset.space, name));
   button.hidden = false;
 });

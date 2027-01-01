@@ -1,3 +1,36 @@
+## Jan 1 launch polish — public Spaces and recovery
+
+- Entry: `index.html#spaces`. Eight original Spaces now use a two-column phone
+  launcher / flat wider-screen directory, original vector icons, short descriptions
+  and one shared action. Optional logo morph previews remain under Details. Hero,
+  cube/slogan, account form, age/consent fields and guest registration prompt unchanged.
+- Selection only prefills the existing favourite-Space signup field in this page;
+  it does not join/save a Space or accept consent. Signed-in visitors continue to
+  `dashboard.html#departments`, retaining existing operator routing/authorization.
+- Public previews now have one actionable failure/offline state and explicit Retry;
+  pending retries are single-flight, reconnect never auto-sends, missing SDK offers
+  Reload. Corrected Fourline/Number Signal preview descriptions to their actual rules.
+- Passed real rendered synthetic fixtures: 360/390/1024/1440 dark/light/contrast;
+  radio/keyboard, touch-size controls, text contrast, links, catalogue metadata
+  escaping, offline/failure/retry/loading/recovery, no overflow or auth writes.
+  Existing route regression passed guest/install/Home/Community/General/My Projects/
+  blank.play at 360/390/1440; founder/operator/ordinary Account entry boundaries and
+  sign-out failures passed; service-worker privacy fixtures passed unchanged.
+- Same-fixture Spaces section: 360px 3096→1104px, 390px 3014→1101px,
+  desktop 1440px 1343→873px. Before/after evidence: `/workspace/jan1-launch/`;
+  focused tests: `tests/landing-launch.cjs`, `tests/landing-access.cjs`,
+  `tests/reliability-routes.cjs`, `tests/control-entry.cjs`, `tests/sw-privacy.cjs`.
+- **Next owner launch check:** verify a non-team signup confirmation and account
+  recovery email end-to-end before inviting broadly; current pilot delivery notice
+  remains. Delivery/service configuration was not inspected or changed here.
+- Still requires actual Android/DeX/iOS toolbar/keyboard/install and account-delivery
+  checks. No physical device, real sessions/messages, multiplayer/audio or provider
+  tests claimed. Existing game/free-provider/Showcase moderation limitations remain.
+- No backend/migration, roles, data, provider, Python/runtime, bottom-nav, theme-wide
+  or service-worker changes. Existing release workflow: reviewed commit → push main
+  → exact successful Pages commit and deployed asset byte verification; rollback by
+  reverting this frontend commit and redeploying through the same workflow.
+
 # Founder maintenance / launch checklist
 
 This is a bounded readiness record, not a certification of every feature. Older

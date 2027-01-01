@@ -22,16 +22,16 @@ const gameDescriptions = {
 };
 const localGames = [
   ['Chess','Play the chess bot or share a board with a friend.'],
-  ['Three in a row','Get three marks in a line on a shared board.'],
+  ['Three in a row','Play a local computer, a ranked round or a friend.'],
   ['Stack','Rotate falling shapes to fill complete rows.'],
   ['Sudoku','Solve a nine-by-nine number puzzle.'],
   ['Merge Grid','Combine matching tiles and reach a target in 30 moves.'],
   ['Pairs','Turn over cards to find matching symbols.'],
 ];
 const onlineGames = [
-  ['Word Relay','Solve the same five-letter puzzle with friends.'],
-  ['Fourline','Drop pieces and line up four before your opponents.'],
-  ['Number Signal','Use clues to narrow down a hidden number.'],
+  ['Word Relay','Guess a five-letter word against a local computer or a friend.'],
+  ['Fourline','Place tiles on a four-by-four board. Line up four against computers or friends.'],
+  ['Number Signal','Choose 1–99. The number closest to the hidden signal wins this chance game.'],
 ];
 const config = window.blankSpaceSupabase;
 const client = config?.url && config.publishableKey && window.supabase?.createClient(config.url,config.publishableKey,{
@@ -197,8 +197,14 @@ async function launches(){
     if(location.hash==='#launch-gallery')gallery.scrollIntoView();
   }catch{ /* Older installations still use the original guest catalogue. */ }
 }
+const loadStatus=document.querySelector('#guest-load-status'),retry=document.querySelector('#guest-retry');
+let loading=false;
 async function load() {
+  if(loading)return;
+  loading=true;if(retry){retry.disabled=true;retry.textContent='Loading public previews…';}
+  if(loadStatus)loadStatus.textContent='Loading public previews…';
   try {
+    if(navigator.onLine===false)throw new Error('Offline');
     const result = await client?.rpc('bs_guest_catalogue');
     if (!result?.data || result.error) {
       const {data} = await client?.rpc('bs_showcase') || {};
@@ -212,10 +218,16 @@ async function load() {
     drawPosts(data.posts);
     drawMusic(data.music);
     drawRanks(data.ranks);
+    if(loadStatus)loadStatus.textContent='';if(retry)retry.hidden=true;
   } catch {
     for (const node of Object.values(groups)) {
-      if (node.textContent.startsWith('Loading')) node.replaceChildren(txt('Public previews are temporarily unavailable.'));
+      if (node.textContent.startsWith('Loading')) node.replaceChildren();
     }
+    if(loadStatus)loadStatus.textContent=!client?'The public preview service could not start. Reload the page to try again.':navigator.onLine===false?'You’re offline. Reconnect, then retry public previews.':'Public previews are temporarily unavailable. Check your connection and retry.';
+    if(retry)retry.hidden=false;
+  } finally {
+    loading=false;if(retry){retry.disabled=false;retry.textContent=client?'Retry public previews':'Reload page';}
   }
 }
+if(retry)retry.onclick=()=>client?load():location.reload();
 load();

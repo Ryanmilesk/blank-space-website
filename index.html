@@ -8,14 +8,15 @@
   <title>blank.space | A space for what's next</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="tokens.css?v=call4"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css?v=install2">
+  <link rel="stylesheet" href="tokens.css?v=call4"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="landing.css?v=launch1">
   <script defer src="preferences.js"></script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=launch1" defer></script>
+  <script src="landing-spaces.js?v=1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="account.js?v=operator-entry1" defer></script>
+  <script src="account.js?v=launch1" defer></script>
   <script src="artwork.js" defer></script>
-  <script type="module" src="guest.js?v=teams1"></script>
+  <script type="module" src="guest.js?v=launch1"></script>
 <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="loading.css">
 <script src="install.js?v=account2" defer></script><link rel="stylesheet" href="vivid-site.css?v=craft2"><link rel="stylesheet" href="quick-approvals.css?v=review2"><script type="module" src="quick-approvals.js?v=review2"></script></head>
@@ -89,37 +90,30 @@
       </div>
     </section>
 
-    <section class="spaces" id="spaces">
+    <section class="spaces" id="spaces" aria-labelledby="spaces-title">
       <div class="section-inner">
-        <p class="section-label">Spaces</p>
         <div class="section-heading">
-          <h2>There's space for<br>your thing.</h2>
-          <p>Follow your curiosity. Explore the communities that feel like you.</p>
+          <h2 id="spaces-title">Explore Spaces</h2>
+          <p>Pick a starting point. There’s room for all your interests.</p>
         </div>
-
-        <div class="department-preview" hidden>
-          <svg class="cube department-mark" viewBox="0 0 160 170" aria-hidden="true">
-            <path d="M80 5 150 47 80 88 10 47Z"/>
-            <path d="M10 53 77 93 77 165 10 125Z"/>
-            <path d="M83 93 150 53 150 125 83 165Z"/>
-          </svg>
-          <div>
-            <p class="department-name" aria-live="polite">Blank Space</p>
-            <p class="department-hint">Preview a department’s logo below.</p>
+        <fieldset class="space-launcher" id="space-directory"><legend>Choose your starting Space</legend>
+          <label class="space-option" data-space-slug="code"><input type="radio" name="space-launcher" value="Code Space" aria-label="Code Space" aria-describedby="space-description-code"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22 8 32l10 10m28-20 10 10-10 10M38 14 26 50"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Code Space</strong><span class="space-description" id="space-description-code">Write code. Learn and build together.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+          <label class="space-option" data-space-slug="development"><input type="radio" name="space-launcher" value="Game Development" aria-label="Game Development" aria-describedby="space-description-development"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18h40v28H12zM20 32h12m-6-6v12m16-10h.1m4 8h.1"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Game Development</strong><span class="space-description" id="space-description-development">Make games, characters and worlds.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+          <label class="space-option" data-space-slug="gaming"><input type="radio" name="space-launcher" value="Gaming" aria-label="Gaming" aria-describedby="space-description-gaming"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22h28l10 24-10 4-8-10H26L18 50 8 46Zm0 10h12m-6-6v12m18-6h.1m6 5h.1"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Gaming</strong><span class="space-description" id="space-description-gaming">Find games and people to play with.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+          <label class="space-option" data-space-slug="anime"><input type="radio" name="space-launcher" value="Anime" aria-label="Anime" aria-describedby="space-description-anime"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m32 8 7 15 17 3-12 12 3 18-15-8-15 8 3-18L8 26l17-3Z"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Anime</strong><span class="space-description" id="space-description-anime">Talk stories, characters and fan art.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+          <label class="space-option" data-space-slug="animation"><input type="radio" name="space-launcher" value="Animation &amp; CGI" aria-label="Animation &amp; CGI" aria-describedby="space-description-animation"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18h40v32H12zM12 27h40M20 18l8 9m6-9 8 9m-14 5 12 7-12 7Z"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Animation &amp; CGI</strong><span class="space-description" id="space-description-animation">Bring drawings and 3D ideas to life.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+          <label class="space-option" data-space-slug="ai"><input type="radio" name="space-launcher" value="Artificial Intelligence" aria-label="Artificial Intelligence" aria-describedby="space-description-ai"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 53 20v24L32 56 11 44V20Zm0 0v48M11 20l42 24M53 20 11 44"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Artificial Intelligence</strong><span class="space-description" id="space-description-ai">Explore AI tools and responsible ideas.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+          <label class="space-option" data-space-slug="robotics"><input type="radio" name="space-launcher" value="Robotics" aria-label="Robotics" aria-describedby="space-description-robotics"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22h28v28H18zM32 10v12M26 33h.1m12 0h.1M25 43h14M10 30v12m44-12v12"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Robotics</strong><span class="space-description" id="space-description-robotics">Build things that sense and move.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+          <label class="space-option" data-space-slug="creative"><input type="radio" name="space-launcher" value="Creative" aria-label="Creative" aria-describedby="space-description-creative"><span class="space-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m32 9 22 23-22 23L10 32Zm0 0v46M10 32h44"/></svg></span><span class="space-option-copy"><strong class="space-option-name">Creative</strong><span class="space-description" id="space-description-creative">Share art, design and experiments.</span></span><span class="space-selected" aria-hidden="true">✓</span></label>
+        </fieldset>
+        <div class="spaces-action"><p id="space-selection" role="status">Choose a Space. You can change it later.</p><a class="button button-light" id="spaces-continue" href="#join" data-guest-action="choose your Spaces">Choose my Spaces <span aria-hidden="true">→</span></a></div>
+        <details class="space-artwork"><summary>Space logo previews</summary>
+          <div class="department-preview" hidden>
+            <svg class="cube department-mark" viewBox="0 0 160 170" aria-hidden="true"><path d="M80 5 150 47 80 88 10 47Z"/><path d="M10 53 77 93 77 165 10 125Z"/><path d="M83 93 150 53 150 125 83 165Z"/></svg>
+            <div><p class="department-name" aria-live="polite">Blank Space</p><p class="department-hint">Preview a logo, or return to the original cube.</p></div>
+            <div class="space-preview-controls"><button class="department-reset" type="button" data-space="home" aria-pressed="true" hidden>Original cube</button><button type="button" data-space="coding" data-space-label="Code Space" aria-pressed="false" hidden>Code Space logo</button><button type="button" data-space="gaming" data-space-label="Gaming" aria-pressed="false" hidden>Gaming logo</button><button type="button" data-space="ai" data-space-label="Artificial Intelligence" aria-pressed="false" hidden>AI logo</button><button type="button" data-space="robotics" data-space-label="Robotics" aria-pressed="false" hidden>Robotics logo</button></div>
           </div>
-          <button class="department-reset" type="button" data-space="home" aria-pressed="true">Original cube</button>
-        </div>
-
-        <div class="cards">
-          <article class="space-card violet"><div class="card-icon" aria-hidden="true">⌘</div><h3>Code Space</h3><p>Build, break, learn and create with code.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="coding" aria-pressed="false" hidden>Preview Code Space logo</button></article>
-          <article class="space-card orange"><div class="card-icon" aria-hidden="true">◇</div><h3>Game Development</h3><p>Dream up worlds and bring them to life.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
-          <article class="space-card mint"><div class="card-icon" aria-hidden="true">✧</div><h3>Gaming</h3><p>Find your next favorite game and your people.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="gaming" aria-pressed="false" hidden>Preview Gaming logo</button></article>
-          <article class="space-card pink"><div class="card-icon" aria-hidden="true">☼</div><h3>Anime</h3><p>Explore stories, art and everything in between.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
-          <article class="space-card blue"><div class="card-icon" aria-hidden="true">◎</div><h3>Animation &amp; CGI</h3><p>Give imagination movement and dimension.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
-          <article class="space-card yellow"><div class="card-icon" aria-hidden="true">✳</div><h3>Artificial Intelligence</h3><p>Explore intelligent tools and responsible ideas.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="ai" aria-pressed="false" hidden>Preview AI logo</button></article>
-          <article class="space-card cyan"><div class="card-icon" aria-hidden="true">⌁</div><h3>Robotics</h3><p>Make ideas move in the physical world.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a><button type="button" data-space="robotics" aria-pressed="false" hidden>Preview Robotics logo</button></article>
-          <article class="space-card magenta"><div class="card-icon" aria-hidden="true">✺</div><h3>Creative</h3><p>Make, experiment and share your perspective.</p><a class="card-status" href="#join" data-guest-action="choose your Spaces">Choose my Spaces</a></article>
-        </div>
+        </details>
       </div>
     </section>
 
@@ -146,6 +140,7 @@
           <a href="#public-projects">Projects</a><a href="#public-events">Events</a><a href="#public-exhibitions">Exhibitions</a>
           <a href="#public-music">Music</a><a href="#guest-bits">Bits and ranks</a>
         </nav>
+        <div class="guest-feedback"><p id="guest-load-status" role="status" aria-live="polite"></p><button type="button" id="guest-retry" hidden>Retry public previews</button></div>
         <div class="guest-group" id="community-preview">
           <h3>Community</h3><p>Ask for feedback in Space channels, compare ideas, or meet friends in voice rooms.</p>
           <div class="guest-links"><a href="#join" data-guest-action="send messages">Open discussions</a><a href="#join" data-guest-action="join voice calls">Join a voice room</a></div>

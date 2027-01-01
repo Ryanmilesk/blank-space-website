@@ -342,3 +342,65 @@
 .guest-dialog::backdrop {background:#0009}
 
 .landing nav #install-app{font-family:Arial,Helvetica,sans-serif;line-height:1.2;border-radius:50px}
+/* Public Spaces: a small launcher on phones, a flat directory on larger screens. */
+.landing #spaces{scroll-margin-top:7rem}
+.landing #spaces .section-heading{align-items:start;gap:1.5rem;margin-bottom:1.4rem}
+.landing #spaces .section-heading h2{font-size:clamp(2rem,4vw,3.1rem);line-height:1.15;font-weight:650;letter-spacing:-.045em}
+.landing #spaces .section-heading p{max-width:28rem;margin:0;font-size:1rem;line-height:1.6;color:var(--v-muted)}
+.landing #spaces .space-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem;min-inline-size:0;margin:0;padding:0;border:0}
+.landing #spaces .space-launcher legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.landing #spaces .space-option{--space-default:var(--v-blue);--space-tone:var(--space-configured,var(--space-default));position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:center;min-width:0;min-height:108px;padding:18px 24px 18px 4px;border:0;border-bottom:1px solid var(--v-line);border-radius:0;background:none;color:var(--v-text);cursor:pointer}
+.landing #spaces [data-space-slug=development]{--space-default:var(--v-orange)}
+.landing #spaces [data-space-slug=gaming]{--space-default:var(--v-green)}
+.landing #spaces :is([data-space-slug=anime],[data-space-slug=creative]){--space-default:var(--v-pink)}
+.landing #spaces [data-space-slug=ai]{--space-default:var(--v-violet)}
+.landing #spaces [data-space-slug=robotics]{--space-default:var(--v-cyan)}
+.landing #spaces .space-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.landing #spaces .space-option:hover{background:var(--hover)}
+.landing #spaces .space-option:has(input:checked){background:color-mix(in srgb,var(--space-tone) 7%,var(--v-base))}
+.landing #spaces .space-option:has(input:focus-visible){outline:2px solid var(--space-tone);outline-offset:2px;border-radius:8px}
+.landing #spaces .space-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--space-tone) 10%,var(--v-base));color:var(--space-tone);font-size:1.6rem}
+.landing #spaces .space-icon svg{display:block;width:34px;height:34px}
+.landing #spaces .space-option-copy{display:grid;min-width:0;gap:5px}
+.landing #spaces .space-option-name{font-size:1.08rem;font-weight:650;letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere}
+.landing #spaces .space-description{color:var(--v-muted);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+.landing #spaces .space-selected{position:absolute;right:5px;top:20px;color:var(--space-tone);font-size:.85rem;opacity:0}
+.landing #spaces .space-option:has(input:checked) .space-selected{opacity:1}
+.landing #spaces .spaces-action{display:flex;justify-content:space-between;align-items:center;gap:1.25rem;margin-top:1.4rem}
+.landing #spaces #space-selection{margin:0;max-width:32rem;font-size:.9rem;line-height:1.5;color:var(--v-muted)}
+.landing #spaces #spaces-continue{flex:none;min-height:48px;max-width:100%;margin:0;font-size:.9rem;letter-spacing:0;line-height:1.4;white-space:normal;text-align:center}
+.landing #spaces .space-artwork{margin-top:1.1rem;color:var(--v-muted);font-size:.8rem}
+.landing #spaces .space-artwork summary{cursor:pointer;min-height:44px;padding:.65rem 0;max-width:max-content}
+.landing #spaces .department-preview{margin:.3rem 0 0;padding:1rem;border-radius:10px;background:var(--v-base);border-color:var(--v-line)}
+.landing #spaces .space-preview-controls{display:flex;gap:.5rem;flex-wrap:wrap;flex-basis:100%}
+.landing #spaces .department-name{color:var(--v-text)}
+.landing #spaces .department-hint{font-size:.8rem;color:var(--v-muted)}
+.guest-feedback{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.guest-feedback p:empty{display:none}
+.guest-feedback p{margin:.5rem 0;font-size:.9rem;line-height:1.5}
+.guest-feedback #guest-retry{min-height:44px;padding:.55rem .8rem;background:var(--v-panel);color:var(--v-text);border:1px solid var(--v-line);border-radius:9px;font:inherit}
+@media(max-width:700px){
+ .landing #spaces .section-heading{display:block;margin-bottom:.8rem}
+ .landing #spaces .section-heading p{max-width:32ch;margin-top:.7rem;font-size:.95rem}
+ .landing #spaces .space-launcher{column-gap:16px}
+ .landing #spaces .space-option{grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:10px;min-height:164px;padding:16px 4px}
+ .landing #spaces .space-option-name{font-size:1rem;line-height:1.35}
+ .landing #spaces .space-description{font-size:.8rem;line-height:1.5}
+ .landing #spaces .space-icon{width:38px;height:38px;border-radius:10px}
+ .landing #spaces .space-icon svg{width:29px;height:29px}
+ .landing #spaces .space-selected{top:18px;right:4px}
+ .landing #spaces .spaces-action{align-items:stretch;flex-direction:column;gap:.8rem;margin-top:1.1rem}
+ .landing #spaces #spaces-continue{align-self:stretch;justify-content:center}
+}
+html.contrast .landing #spaces .space-option{border-color:var(--v-text)}
+html.contrast .landing #spaces :is(.space-description,#space-selection,.section-heading p){color:var(--v-text)}
+@media(forced-colors:active){.landing #spaces .space-option:has(input:checked){outline:1px solid Highlight;outline-offset:-1px}.landing #spaces .space-option:has(input:focus-visible){outline:3px solid Highlight}}
+
+.landing[data-theme=light] #spaces .space-option{--space-tone:color-mix(in srgb,var(--space-configured,var(--space-default)) 55%,#000)}
+html.contrast .landing #spaces .space-option:has(input:checked){outline:1px solid var(--v-text);outline-offset:-1px}
+html.contrast .landing #spaces .space-option:has(input:focus-visible){outline:3px solid var(--v-text);outline-offset:2px}
+
+.landing #spaces #spaces-continue{background:var(--v-blue);background-image:none;color:var(--ink);box-shadow:none;border:1px solid transparent}
+.landing #spaces .space-preview-controls button{min-height:44px;padding:8px 12px;color:var(--v-text);font-size:.8rem}
+.landing #spaces .space-preview-controls button[aria-pressed=true]{background:var(--hover);color:var(--v-text);border-color:var(--v-text)}
+html.contrast .landing #spaces #spaces-continue{background:var(--text);color:var(--bg);border-color:var(--text)}

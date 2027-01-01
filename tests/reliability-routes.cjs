@@ -1,6 +1,6 @@
 // Render actual routes using the existing synthetic member transport; stub all external traffic.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const api=vm.runInNewContext(fs.readFileSync('tests/mobile-navigation.cjs','utf8').split('(async()=>')[0]+';api',{require});
+const api=vm.runInNewContext(fs.readFileSync('tests/mobile-navigation.cjs','utf8').split('(async()=>')[0]+';api',{require}).replace('"workspaces":true','"play":true,"workspaces":true').replace('"role":"founder"','"role":null').replace('assigned:false,founder:true','assigned:false,founder:false');
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium'});try{
  for(const width of [360,390,1440]){
   const p=await browser.newPage({viewport:{width,height:844},hasTouch:width<861,reducedMotion:'reduce'});p.setDefaultTimeout(8000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -14,7 +14,7 @@ const api=vm.runInNewContext(fs.readFileSync('tests/mobile-navigation.cjs','utf8
    assert(!(await p.evaluate(()=>fixtureCalls)).some(([n,a])=>n==='ask-talia'&&a.body?.action==='submit'||n==='bs_lounge'&&a.action!=='list'));
   }
   // Public catalogue fails safely on an unavailable synthetic backend, with no private rows.
-  await p.goto('http://localhost/index.html#guest');await p.getByRole('link',{name:'Explore as Guest',exact:false}).waitFor();await p.locator('[data-guest]').first().filter({hasText:'temporarily unavailable'}).waitFor();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Guest overflow');
+  await p.goto('http://localhost/index.html#guest');await p.getByRole('link',{name:'Explore as Guest',exact:false}).waitFor();await p.locator('#guest-load-status').filter({hasText:'temporarily unavailable'}).waitFor();await p.getByRole('button',{name:'Retry public previews',exact:true}).waitFor();assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Guest overflow');
   if(width<861)await p.getByRole('button',{name:'Menu',exact:true}).click();
   await p.getByRole('button',{name:'Install blank.space',exact:true}).click();await p.locator('#install-help').waitFor({state:'visible'});assert((await p.locator('#install-help').textContent()).includes('Add to Home Screen'));await p.keyboard.press('Escape');if(width<861)await p.keyboard.press('Escape');
   await p.locator('[data-guest-action]').first().click();await p.locator('#guest-prompt').waitFor({state:'visible'});assert((await p.locator('#guest-prompt').textContent()).includes('account'));await p.keyboard.press('Escape');
