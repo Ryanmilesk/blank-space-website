@@ -25,10 +25,16 @@ export function welcomeHero(state){
 export function homeSpaces(state,artwork=()=>null){
  const joined=state.spaces.filter(s=>state.member.spaces.includes(s.name));
  const root=el('section','','home-spaces'),head=cluster(h('Your Spaces'),link('Browse all Spaces','#departments'));
- const grid=el('div','','grid home-space-grid');
- for(const s of joined){const glyph=artwork(s.slug)||vector(s.slug);glyph.classList.add('space-vector');const p=spaceSurface(card(glyph,s.name===state.member.primary_space?label('Favourite Space'):null,h(s.name),txt(s.intro||'Learn, share and build with your community.'),link(state.features.chat?'Open Space':'Explore Space',state.features.chat?'community.html#'+s.slug:'#departments','btn')),s);p.classList.add('home-space-card');grid.append(p)}
- root.append(head,grid);if(!joined.length)root.append(txt('Choose a Space to find your people.'),link('Choose your Spaces','#departments','btn'));return root;
+ const directory=el('div','','home-space-grid member-space-directory');
+ for(const s of joined){
+  const glyph=artwork(s.slug)||vector(s.slug);glyph.classList.add('directory-space-icon');
+  const copy=el('div','','directory-space-copy');copy.append(h(s.name),txt(s.intro||'Learn, share and build with your community.'));
+  if(s.name===state.member.primary_space)copy.append(label('Favourite Space'));
+  const row=card(glyph,copy,link(state.features.chat?'Open Space':'Explore Space',state.features.chat?'community.html#'+s.slug:'#departments','btn'));markSpace(row,s);row.classList.add('home-space-card','space-directory-row');directory.append(row);
+ }
+ root.append(head,directory);if(!joined.length)root.append(txt('Choose a Space to find your people.'),link('Choose your Spaces','#departments','btn'));return root;
 }
+
 export function aiCard(){
  const orb=el('span','','ai-orb');orb.setAttribute('aria-hidden','true');
  const panel=card(orb,h('Talia AI'),txt('Founder-only pilot. Open for current availability and public reading.'),link('Explore Ask Talia','ask-talia.html','btn'));panel.classList.add('home-ai');return panel;

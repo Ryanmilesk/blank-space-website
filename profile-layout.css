@@ -8,7 +8,7 @@
 .profile-first .profile-cosmetic-avatar{margin-top:-73px;justify-self:start;align-self:start}
 .profile-first .profile-portrait{width:150px;height:150px;margin:0;border:6px solid var(--panel);box-shadow:0 8px 24px #0002}
 .profile-first .profile-identity{min-width:0;display:grid;gap:.7rem}.profile-first .profile-identity .profile-kicker{font:600 .62rem/1.5 var(--ui-font,system-ui);letter-spacing:.14em;color:var(--v-cyan);margin:0}
-.profile-first #profile-preview-name{font:750 clamp(2rem,4vw,3rem)/1.08 var(--ui-font,system-ui);letter-spacing:-.055em;margin:0;color:var(--text)}
+.profile-first #profile-preview-name{font:700 clamp(2rem,4vw,3rem)/1.08 var(--heading-font,system-ui);letter-spacing:-.055em;margin:0;color:var(--text)}
 .profile-first #profile-title{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:0;font-size:.85rem;line-height:1.5}
 .profile-first .profile-identity-badge{--badge-tone:var(--v-blue);display:inline-flex;align-items:center;gap:.4rem;color:var(--badge-tone);background:color-mix(in srgb,var(--badge-tone) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--badge-tone) 35%,var(--line));border-radius:999px;padding:.3rem .65rem;font-size:.7rem;font-weight:600;line-height:1.4}.profile-first .profile-identity-badge[data-kind=title]{--badge-tone:var(--v-violet)}.profile-first .profile-identity-badge[data-kind=badge]{--badge-tone:var(--v-orange)}
 .profile-first #profile-preview-bio{font-size:1rem;line-height:1.7;color:var(--text);margin:.25rem 0;max-width:56ch;white-space:pre-wrap}

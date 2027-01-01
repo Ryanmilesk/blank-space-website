@@ -5,7 +5,7 @@ body.centre {
   background: var(--bg);
   color: var(--text);
   color-scheme: inherit;
-  font-family: system-ui, sans-serif;
+  font-family: var(--ui-font,system-ui,sans-serif);
 }
 html[data-mode]
   body.profile-page

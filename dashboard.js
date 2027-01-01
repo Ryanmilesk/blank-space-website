@@ -1,6 +1,6 @@
 import {approvalInbox} from './quick-approvals.js?v=review2';
 import {accountStrip} from './account-strip.js?v=strip1';
-import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=clean1';
+import {welcomeHero,homeSpaces,aiCard,spaceSurface,vector} from './dashboard-visual.js?v=fonts-flat1';
 import {markSpace,spaceLabel} from './space-style.js';
 import {primary,groups,sectionOf,navLink,movableTalia,renderMobileNavigation} from './navigation.js?v=viewport1';
 import { collectionArtKey, collectionBallot, gallery, interestPanel } from './culture-shop.js';
@@ -470,32 +470,22 @@ function spaceLink(s) {
   node.replaceChildren(spaceLabel(state.spaces.find(d=>d.name===s)||{name:s}));node.classList.add('space-link');return node;
 }
 function departments() {
-  return grid(
-    ...state.spaces.map((d) => {
-      const lessons = state.courses.filter((c) => c.department === d.name);
-      const open = link('View lessons', '#learning');
-      open.onclick = () => chooseSubject(d.name);
-      const banner=state.features.workspaces && custom('department-banner-'+d.slug,512);
-      if(banner){banner.className='dept-banner';banner.alt=''}
-      const departmentIcon=custom('department-'+d.slug);
-      const panel = card(
-        banner,departmentIcon,
-        label(state.member.spaces.includes(d.name) ? 'Joined' : 'Department'),
-        markSpace(h(d.name),d),
-        txt(d.intro),
-        lessons.length && progress(lessons.filter((x) => x.certificate).length, lessons.length, d.name),
-        cluster(
-          lessons.length && open,
-          state.features.chat && link('Discussion', 'community.html#' + d.slug),
-        ),
-        profile(),
-      );
-      spaceSurface(panel,d);if(!departmentIcon)panel.prepend(vector(d.slug));
-      panel.classList.add('polish-card','space-card');
-      return panel;
-    }),
-  );
+  const directory=el('div','','member-space-directory');
+  for(const d of state.spaces){
+    const lessons=state.courses.filter(c=>c.department===d.name);
+    const open=link('View lessons','#learning');open.onclick=()=>chooseSubject(d.name);
+    const banner=state.features.workspaces&&custom('department-banner-'+d.slug,512);
+    if(banner){banner.className='dept-banner';banner.alt=''}
+    const glyph=custom('department-'+d.slug)||vector(d.slug);glyph.classList.add('directory-space-icon');
+    const copy=el('div','','directory-space-copy');
+    copy.append(cluster(h(d.name),state.member.spaces.includes(d.name)&&label('Joined')),txt(d.intro||'Learn and share with your Space.'));
+    if(lessons.length)copy.append(progress(lessons.filter(c=>c.certificate).length,lessons.length,d.name));
+    const actions=cluster(lessons.length&&open,state.features.chat&&link('Discussion','community.html#'+d.slug));actions.classList.add('directory-space-actions');
+    const row=card(glyph,copy,actions,banner);markSpace(row,d);row.classList.add('space-card','space-directory-row');directory.append(row);
+  }
+  return stack(directory,profile());
 }
+
 async function explore() {
   const culture = state.features.shop_collections && state.features.culture_shop ? await call('culture', 'get') : null;
   return stack(

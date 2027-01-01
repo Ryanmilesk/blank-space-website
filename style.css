@@ -10,7 +10,7 @@ body {
   margin: 0;
   background: #0a0a0d;
   color: #f8f8f8;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font,system-ui,sans-serif);
 }
 body[data-theme="light"] {
   --surface: #f7f6f3;
@@ -41,7 +41,7 @@ nav a, .theme-toggle, .motion-toggle {
   border-radius: 50px;
   background: #0a0a0ade;
   color: #fff;
-  font: 500 11px/1.2 Arial, Helvetica, sans-serif;
+  font: 500 11px/1.2 var(--ui-font,system-ui,sans-serif);
   text-decoration: none;
 }
 .theme-toggle { min-width: 34px; font-size: 17px; }
@@ -107,7 +107,7 @@ body[data-theme="light"] .space-card p, body[data-theme="light"] .card-status { 
 .join-panel form, .join-panel #member-panel, .join-panel #space-choice { display: grid; gap: 14px; }
 .join-panel select, .join-panel input { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #aaa; border-radius: 8px; background: white; color: #111; font: inherit; }
 .join-panel .join-notice { font-size: .85rem; }
-.join-submit { min-height: 48px; border: 0; border-radius: 50px; background: #111; color: white; font: 700 .9rem Arial, sans-serif; }
+.join-submit { min-height: 48px; border: 0; border-radius: 50px; background: #111; color: white; font: 700 .9rem var(--ui-font,system-ui,sans-serif); }
 .join-submit:disabled { background: #bbb; color: #333; cursor: not-allowed; }
 .account-link { border: 0; padding: 4px 0; background: transparent; color: #333; text-align: left; text-decoration: underline; text-underline-offset: 4px; font: inherit; font-size: .9rem; }
 .join-panel a { font-size: .9rem; text-underline-offset: 4px; }

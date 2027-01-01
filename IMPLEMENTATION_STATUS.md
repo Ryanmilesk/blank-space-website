@@ -1,3 +1,9 @@
+## Font 01 + flat directory A — verified frontend tranche
+- Public #spaces, Home joined Spaces and dashboard #departments now use compact single-column icon directories. Native public selection/favourite prefill, membership, progress, artwork and existing discussion/lesson/profile routes preserved; one shared public choice and one member profile action.
+- Self-hosted official variable Space Grotesk/Manrope (Latin ~45.7 KiB, Extended on demand), OFL + hashes in fonts/README.md. Shared tokens/font shorthands, obsolete Inter/card styles and decorative code/AI left bars cleaned; monospace/required safeguards unchanged. HTML cache revisions only outside relevant components.
+- Focused rendered matrices + font fallback/variable/Extended/forced-color/150%/contrast/long-label guards passed. Existing public/member/profile/chat fixtures passed; no real member data/writes/provider calls. Screenshots: /workspace/flat-directory/{before,after}; logs /workspace/flat-*.log. Details and owner-device checks: LAUNCH_CHECKLIST.md.
+- Publish reviewed frontend commit through existing main/Pages flow, verify exact successful build and live bytes. No migration/backend/role/Python/provider change or owner activation required.
+
 ## Jan 1 launch polish — bounded frontend tranche
 - Public Spaces launcher/directory and one shared guest/signed-in action; existing catalogue/brand previews preserved. Single actionable public-preview Retry/Reload/offline state, duplicate retry prevention; truthful game descriptions. No backend, role, provider, Python/runtime or private-data changes.
 - Files: index.html, landing.css, landing-spaces.js, script.js, account.js, guest.js; new landing-launch/access fixtures and narrow reliability-routes fixture update. Tests and owner follow-up in LAUNCH_CHECKLIST.md.

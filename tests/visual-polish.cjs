@@ -28,7 +28,7 @@ const state={member,adult:true,role:null,features:{workspaces:true,project:true,
     assert.equal(await page.locator('.home-hero').count(),1);
     await page.getByRole('heading',{name:'Make something out of nothing.',exact:true}).waitFor();
     assert.equal(await page.locator('.home-space-card').count(),3);
-    assert.equal(await page.getByText('PUBLIC AI · FOUNDER-ONLY PILOT',{exact:true}).count(),1);
+    assert.equal(await page.getByText('Founder-only pilot. Open for current availability and public reading.',{exact:true}).count(),1);
     assert.equal(await page.locator('.home-ai a').getAttribute('href'),'ask-talia.html');
     if(variant!=='contrast')assert((await page.locator('.home-hero').evaluate(n=>getComputedStyle(n).backgroundImage)).includes('radial-gradient'));
     else assert.equal(await page.locator('.home-hero').evaluate(n=>getComputedStyle(n).backgroundImage),'none');
@@ -51,7 +51,7 @@ const state={member,adult:true,role:null,features:{workspaces:true,project:true,
     assert(await page.evaluate(()=>{
      const c=document.createElement('canvas').getContext('2d');
      const lum=s=>{c.clearRect(0,0,1,1);c.fillStyle=s;c.fillRect(0,0,1,1);const a=[...c.getImageData(0,0,1,1).data].slice(0,3).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]};
-     return [...document.querySelectorAll('.polish-card h2,.polish-card h3,.polish-card p,.polish-card .label')].filter(n=>n.getClientRects().length).every(n=>{let p=n;while(p.parentElement&&getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)')p=p.parentElement;const fg=lum(getComputedStyle(n).color),bg=lum(getComputedStyle(p).backgroundColor);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)>=4.5});
+     return [...document.querySelectorAll('.polish-card h2,.polish-card h3,.polish-card p,.polish-card .label')].filter(n=>n.getClientRects().length).every(n=>{let p=n;while(p.parentElement&&getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)')p=p.parentElement;const fg=lum(getComputedStyle(n).color),bg=lum(getComputedStyle(p).backgroundColor);const ratio=(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);if(ratio<4.5)throw Error(JSON.stringify({text:n.textContent,mode:document.documentElement.dataset.mode,color:getComputedStyle(n).color,bg:getComputedStyle(p).backgroundColor,ratio}));return true});
     }),'Card text contrast below 4.5:1');
     if(variant==='contrast')assert.equal(await joined.evaluate(n=>getComputedStyle(n).borderTopColor),await joined.evaluate(n=>getComputedStyle(n).color));
 
@@ -68,14 +68,10 @@ const state={member,adult:true,role:null,features:{workspaces:true,project:true,
    if(variant==='dark')await page.screenshot({path:'/workspace/vivid-review/'+(before?'before':'after')+'-spaces-'+width+'.png',fullPage:true});
    if(!before){
     const code=page.locator('.space-card').filter({has:page.getByRole('heading',{name:'Code Space',exact:true})});
-    const accents=await page.locator('.space-card h2').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n,'::before').backgroundColor));
-    if(variant!=='contrast')assert.deepEqual(accents,['rgb(101, 200, 255)','rgb(224, 162, 255)','rgb(255, 192, 101)','rgb(132, 225, 189)','rgb(131, 218, 233)']);
-    if(variant!=='contrast')assert.equal(new Set(await page.locator('.space-card').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundImage))).size,5,'Distinct configured Space gradients');
-
-    assert(await page.evaluate(()=>{
-     const ctx=document.createElement('canvas').getContext('2d'),rgb=s=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=s;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3)},lum=rgb=>rgb.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-     return [...document.querySelectorAll('.space-surface')].every(n=>{const style=getComputedStyle(n),mix=document.documentElement.classList.contains('contrast')?0:document.documentElement.dataset.mode==='light'?.28:.62,base=rgb(style.getPropertyValue('--panel')),color=rgb(style.getPropertyValue('--space-color')),bg=lum(base.map((v,i)=>v*(1-mix)+color[i]*mix));return [...n.querySelectorAll('h2,p,.label')].every(t=>{const fg=lum(rgb(getComputedStyle(t).color)),ratio=(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);if(ratio<4.5)throw Error(JSON.stringify({text:t.textContent,ratio,mode:document.documentElement.dataset.mode,fg:getComputedStyle(t).color,color:style.getPropertyValue('--space-color'),panel:style.getPropertyValue('--panel')}));return true})});
-    }),'Space text contrast against brightest gradient highlight');
+    assert.equal(await page.locator('main .member-space-directory').count(),1);
+    assert.equal(await page.locator('main').getByRole('link',{name:'Edit profile',exact:true}).count(),1);
+    assert(await page.locator('.space-card').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).backgroundImage==='none'&&getComputedStyle(n).borderLeftWidth==='0px')),'Flat shared directory, no individual accent boxes');
+    assert.equal(new Set(await page.locator('.space-card .directory-space-icon').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).color))).size,variant==='contrast'?1:5,'Distinct category icon accents');
     assert.equal(await code.getByRole('link',{name:'Discussion',exact:true}).getAttribute('href'),'community.html#code');
     await code.getByRole('link',{name:'Discussion',exact:true}).click();await page.waitForURL('**/community.html#code');
     if(['lite','reduce'].includes(variant)){await page.goBack();if(variant==='lite')assert(await page.evaluate(()=>document.documentElement.classList.contains('lite')));assert.equal(await page.locator('.polish-card').first().evaluate(n=>getComputedStyle(n).boxShadow),'none')}

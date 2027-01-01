@@ -1,3 +1,36 @@
+## Font 01 + flat directory A — 2027-01-01
+
+- Supersedes the earlier two-column launcher: `index.html#spaces` now has a single
+  compact icon directory at every width (960px section maximum). Eight original
+  public names, native radios/keyboard/focus, favorite-field sync, one shared action,
+  guest registration gate and signed-in `dashboard.html#departments` route preserved.
+- Signed-in Home → Your Spaces and Browse all Spaces use one shared flat surface,
+  aligned vivid icons and quiet row separators. Real membership/favourite labels,
+  lesson progress, discussion routes and uploaded icons/banners remain; repeated
+  Edit profile links consolidate to one existing profile action below the directory.
+- Shared UI: Space Grotesk headings + Manrope body, official unmodified Google Fonts
+  variable WOFF2 served locally with OFL notices/hashes in `fonts/README.md`.
+  Latin pair ~45.7 KiB; optional Latin Extended adds ~33.3 KiB only when needed.
+  Swap/system fallback; no font CDN, new dependency or service-worker change.
+  Code stays monospace. Removed obsolete card styling/Inter and decorative code/AI
+  left bars; required warning/consent/MFA/status/focus affordances remain.
+- Executed fixtures: public/Home/member directory at 360/390/1024/1440 dark/light/
+  contrast/lite, plus 390 AMOLED/custom/light-contrast variants. Loaded font ranges,
+  demand-loaded Extended, blocked-font fallback, long labels, 150% type, contrast,
+  keyboard/forced-colors and routing passed. Existing public selection/retry and
+  member Home/Board/invitation/My Projects/discussion regressions, profile privacy/
+  cosmetics and DM/project/General chat regressions passed with synthetic data.
+- Evidence: `/workspace/flat-directory/{before,after}/`. Test entry points:
+  `tests/font-directory.cjs`, `tests/font-guards.cjs`, `tests/landing-launch.cjs`,
+  `tests/visual-polish.cjs`, `tests/reliability-routes.cjs`,
+  `tests/profile-craft.cjs`, `tests/messaging-polish.cjs`.
+- HTML changes outside the directory are changed-asset cache revisions only. Python
+  Workspace/Practice files, backend/data/auth/provider/roles/route structure unchanged.
+  No real account, post, provider or purchase tests. Physical Android/DeX/iOS font
+  rendering, keyboard/toolbar and installed-PWA checks remain owner testing; signup/
+  recovery delivery remains the next launch check. Release/rollback uses existing
+  main → Pages workflow/revert; no migration or activation step.
+
 ## Jan 1 launch polish — public Spaces and recovery
 
 - Entry: `index.html#spaces`. Eight original Spaces now use a two-column phone

@@ -13,17 +13,17 @@ html[data-mode=light] body.vivid-site,body.vivid-site[data-theme=light]{--v-blue
 .vivid-site :is(main[data-view=admin],main[data-view=settings],main[data-view=messages],#ask-compose){--v-tone:var(--v-violet)}
 .vivid-site :is(main[data-view=create],main[data-view=workspaces],main[data-view=my_projects],.community){--v-tone:var(--v-cyan)}
 .vivid-site :focus-visible{outline:3px solid var(--v-cyan);outline-offset:3px}
-.vivid-site :is(h1,h2,h3){text-wrap:balance;letter-spacing:-.035em;line-height:1.16}
+.vivid-site :is(h1,h2,h3,h4,h5,h6){font-family:var(--heading-font,system-ui,sans-serif);text-wrap:balance;letter-spacing:-.035em;line-height:1.16}
 .vivid-site :is(main:not([data-view=home])>h1,.profile-main h1,.community-title h2,.guest-group>h3){color:var(--v-text)}
 .vivid-site main:not([data-view=messages])>h1{font-size:clamp(2rem,4.2vw,3.15rem);font-weight:720;margin:.45rem 0 1.3rem;letter-spacing:-.055em}
 .vivid-site main:not([data-view=home]):not([data-view=messages])>h1:after{content:'';display:block;width:44px;height:3px;margin-top:.7rem;border-radius:4px;background:linear-gradient(90deg,var(--v-tone),var(--v-violet))}
 /* Reading surfaces: one restrained material, one purposeful accent. */
-.vivid-site.dashboard-app main:not([data-view=home]):not([data-view=messages]) article:not(.dm-bubble):not(.feature):not(.space-surface),
+.vivid-site.dashboard-app main:not([data-view=home]):not([data-view=messages]) article:not(.dm-bubble):not(.feature):not(.space-surface):not(.space-directory-row),
 .vivid-site.updates-page main article,.vivid-site .guest-group .space-card{
  background-color:var(--v-panel);background-image:linear-gradient(145deg,color-mix(in srgb,var(--v-tone) 7%,transparent),transparent 62%);
  border:1px solid var(--v-line);border-radius:var(--ui-radius-lg,26px);box-shadow:var(--ui-shadow);color:var(--v-text);
 }
-.vivid-site.dashboard-app main:not([data-view=home]):not([data-view=messages]) article:not(.dm-bubble) h2{font-size:1.22rem;line-height:1.22;margin:.1rem 0}
+.vivid-site.dashboard-app main:not([data-view=home]):not([data-view=messages]) article:not(.dm-bubble):not(.space-directory-row) h2{font-size:1.22rem;line-height:1.22;margin:.1rem 0}
 .vivid-site :is(.section-tabs a,.work-tabs button){border-radius:999px;min-height:44px}
 .vivid-site :is(.section-tabs a[aria-current],.work-tabs button[aria-pressed=true]){background:color-mix(in srgb,var(--v-tone) 16%,var(--v-panel));color:var(--v-text);border-color:color-mix(in srgb,var(--v-tone) 65%,var(--v-line));box-shadow:inset 0 -2px var(--v-tone)}
 .vivid-site :is(.section-tabs a,.work-tabs button):hover{background-color:var(--hover);color:var(--v-text)}
@@ -39,18 +39,13 @@ html[data-mode=light] body.vivid-site,body.vivid-site[data-theme=light]{--v-blue
 /* Home: original cube/orbits and real projects remain the focus. */
 .vivid-site.dashboard-app main[data-view=home]>h1{font-size:clamp(1.9rem,3.8vw,2.9rem);font-weight:700;letter-spacing:-.055em}
 .vivid-site .home-dashboard{gap:1.7rem}
-.vivid-site .home-hero{border-radius:var(--ui-radius-hero,32px);border:1px solid #678eff;box-shadow:0 18px 45px #0a12392e;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#0fd3ff5e,transparent 55%),linear-gradient(118deg,#0a235b,#164dcc 64%,#6c37c9);padding:clamp(1.5rem,4vw,3rem)}
+.vivid-site .home-hero{border-radius:var(--ui-radius-hero,32px);border:1px solid #678eff;box-shadow:0 18px 45px #0a12392e;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#0fd3ff5e,transparent 55%),linear-gradient(118deg,#0a235b,#164dcc 64%,#6c37c9);background-color:#0a235b;padding:clamp(1.5rem,4vw,3rem)}
 .vivid-site .home-hero h2{font-size:clamp(2rem,4vw,3.5rem);line-height:1.05;letter-spacing:-.06em;max-width:15ch;color:#fff}
 .vivid-site .home-hero p{font-size:1rem;line-height:1.7;max-width:48ch;color:#eef3ff}
 .vivid-site .home-hero .label{color:#bdefff;letter-spacing:.15em}
 .vivid-site .home-hero .btn{border-radius:13px;min-height:48px}
 .vivid-site .home-orbit svg{filter:none;stroke-width:1.2;opacity:1}
 .vivid-site .home-space-grid{gap:1rem}
-.vivid-site .home-space-card{border-radius:24px;padding:1.5rem;gap:.8rem;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--space-configured,var(--v-blue)) 34%,transparent),transparent 75%),var(--v-panel);border:1px solid color-mix(in srgb,var(--space-configured,var(--v-blue)) 55%,var(--v-line));box-shadow:var(--ui-shadow)}
-.vivid-site .home-space-card h2{font-size:1.35rem;color:var(--v-text);letter-spacing:-.03em}
-.vivid-site .home-space-card p{font-size:.9rem;line-height:1.6;color:var(--v-muted)}
-.vivid-site .home-space-card .space-vector{width:52px;height:52px;padding:8px;border-radius:15px;border:1px solid color-mix(in srgb,var(--space-configured,var(--v-blue)) 45%,transparent);background:color-mix(in srgb,var(--space-configured,var(--v-blue)) 12%,var(--v-panel));filter:none}
-.vivid-site .home-space-card .btn{justify-self:start;min-height:44px;border-radius:12px}
 .vivid-site .home-spaces>.cluster{flex-wrap:wrap;gap:.75rem}.vivid-site .home-spaces>.cluster>a{white-space:normal;min-height:44px}
 .vivid-site .project-row{--project-tone:var(--space-configured,var(--v-violet));display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:1.3rem;align-items:center;padding:1rem;border:1px solid color-mix(in srgb,var(--project-tone) 40%,var(--v-line));border-radius:24px;background:var(--v-panel);box-shadow:var(--ui-shadow)}
 .vivid-site .project-row[data-space=code]{--project-tone:var(--v-blue)}.vivid-site .project-row[data-space=ai]{--project-tone:var(--v-violet)}.vivid-site .project-row[data-space=development]{--project-tone:var(--v-orange)}
@@ -59,7 +54,7 @@ html[data-mode=light] body.vivid-site,body.vivid-site[data-theme=light]{--v-blue
 .vivid-site .home-ai{border-radius:24px;border-color:color-mix(in srgb,var(--v-violet) 45%,var(--v-line));background:radial-gradient(ellipse at 0 50%,#7f45dd2c,transparent 65%),var(--v-panel)}
 /* Project work: stronger phases and task hierarchy, unchanged controls. */
 .vivid-site .project-roadmap{gap:1rem}.vivid-site .project-phase{padding:.4rem 1rem;border:1px solid var(--v-line);border-radius:22px;background:var(--v-panel)}.vivid-site .project-phase[data-current=true]{border-color:color-mix(in srgb,var(--v-cyan) 65%,var(--v-line));box-shadow:inset 3px 0 var(--v-cyan)}.vivid-site .project-phase>summary{padding:1rem .2rem;min-height:52px;font-size:1rem;font-weight:650;line-height:1.5}.vivid-site .project-phase>.stack{padding:.2rem 0 1rem;gap:1rem}.vivid-site .project-phase article{box-shadow:none!important;background-image:none!important;border-radius:16px!important}.vivid-site .project-phase article h2{font-size:1rem!important}.vivid-site .work-board>.stack{border-radius:18px;padding:1rem;background:var(--v-panel);border-color:var(--v-tone)}
-.vivid-site :is(.shared-code-text,.shared-code-input,.work-copy,.ask-ai-text){border:1px solid var(--v-line);border-left:3px solid var(--v-tone);border-radius:12px;background-color:var(--v-base);padding:.9rem;color:var(--v-text);max-width:100%;tab-size:4}
+.vivid-site :is(.shared-code-text,.shared-code-input,.work-copy,.ask-ai-text){border:1px solid var(--v-line);border-radius:12px;background-color:var(--v-base);padding:.9rem;color:var(--v-text);max-width:100%;tab-size:4}
 .vivid-site main[data-view=workspaces] details>summary{color:var(--v-text)}
 /* Community chrome is refined around the Phase 1 conversation, never over it. */
 html[data-mode] .vivid-site.server .community .board{background:var(--v-base)}
@@ -77,7 +72,7 @@ html[data-mode] .vivid-site.server .community .board{background:var(--v-base)}
 .vivid-site.ask-talia-page{--v-tone:var(--v-violet)}.vivid-site.ask-talia-page .ask-chat-header{box-shadow:0 1px 0 var(--v-line)}.vivid-site.ask-talia-page .ask-chat-title h1{letter-spacing:-.04em}.vivid-site.ask-talia-page .ask-sheet{border-radius:24px;border-color:var(--v-line);box-shadow:var(--ui-shadow)}
 .vivid-site.offline-page h1{color:var(--v-cyan)}
 @media(max-width:900px){.vivid-site .project-row{grid-template-columns:84px minmax(0,1fr)}.vivid-site .project-row>.cluster{grid-column:1/-1;justify-content:flex-start}}
-@media(max-width:600px){.vivid-site.dashboard-app main:not([data-view=messages])>h1{font-size:2rem}.vivid-site .home-hero{padding:1.35rem;border-radius:25px}.vivid-site .home-hero h2{font-size:2.15rem;max-width:15ch}.vivid-site .home-hero p{font-size:.91rem}.vivid-site .project-row{grid-template-columns:minmax(0,1fr);gap:1rem}.vivid-site .project-row .project-visual{min-height:84px}.vivid-site .project-row .btn{flex:1}.vivid-site .home-space-card{padding:1.2rem}.vivid-site .home-space-card h2{font-size:1.25rem}.vivid-site .play-catalogue-grid{gap:1rem}.vivid-site.landing .hero h1{font-size:3rem}.vivid-site.landing :is(.space-card,.join-panel){padding:1.3rem}.vivid-site .project-phase{padding:.35rem .8rem}}
+@media(max-width:600px){.vivid-site.dashboard-app main:not([data-view=messages])>h1{font-size:2rem}.vivid-site .home-hero{padding:1.35rem;border-radius:25px}.vivid-site .home-hero h2{font-size:2.15rem;max-width:15ch}.vivid-site .home-hero p{font-size:.91rem}.vivid-site .project-row{grid-template-columns:minmax(0,1fr);gap:1rem}.vivid-site .project-row .project-visual{min-height:84px}.vivid-site .project-row .btn{flex:1}.vivid-site .play-catalogue-grid{gap:1rem}.vivid-site.landing .hero h1{font-size:3rem}.vivid-site.landing :is(.space-card,.join-panel){padding:1.3rem}.vivid-site .project-phase{padding:.35rem .8rem}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){html:not(.lite):not(.quiet) .vivid-site :is(a.btn,button,.space-card,.home-space-card){transition:background-color var(--ui-duration,140ms),border-color var(--ui-duration,140ms),box-shadow var(--ui-duration,140ms)}.vivid-site .home-space-card:hover{border-color:var(--space-configured,var(--v-blue))}}
 html.contrast .vivid-site :is(article,.profile-card,.profile-summary,.join-panel,.bar,details,.shared-code-text,.shared-code-input,.work-copy,.ask-ai-text){background-image:none!important;box-shadow:none!important;border-color:var(--v-text)}html.contrast .vivid-site :is(main label,main p,main small,main time){color:var(--v-text)}html.contrast .vivid-site progress::-webkit-progress-value,html.contrast .vivid-site progress::-moz-progress-bar{background:var(--v-text)}
 html.lite .vivid-site :is(article,.space-card,.join-panel),html.quiet .vivid-site :is(article,.space-card,.join-panel){box-shadow:none}html.lite .vivid-site .project-visual::before{display:none}html.lite .vivid-site .home-space-card{background-image:none}

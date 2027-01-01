@@ -4,7 +4,7 @@
   --hero-fg: #f9f9f9;
   --hero-soft: #b0b2b6;
   --rule: #ffffff26;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ui-font,system-ui,sans-serif);
 }
 .landing[data-theme='light'] {
   --hero-bg: #f5f6f7;
@@ -341,15 +341,15 @@
 .guest-dialog {margin:auto;width:min(90vw,30rem);padding:1.25rem;border:1px solid #646874;border-radius:14px;background:#191b23;color:#f5f6fa}
 .guest-dialog::backdrop {background:#0009}
 
-.landing nav #install-app{font-family:Arial,Helvetica,sans-serif;line-height:1.2;border-radius:50px}
-/* Public Spaces: a small launcher on phones, a flat directory on larger screens. */
-.landing #spaces{scroll-margin-top:7rem}
+.landing nav #install-app{font-family:var(--ui-font,system-ui,sans-serif);line-height:1.2;border-radius:50px}
+/* Public Spaces: compact single-column directory, native radio selection. */
+.landing #spaces{scroll-margin-top:7rem;max-width:960px;margin-inline:auto}
 .landing #spaces .section-heading{align-items:start;gap:1.5rem;margin-bottom:1.4rem}
 .landing #spaces .section-heading h2{font-size:clamp(2rem,4vw,3.1rem);line-height:1.15;font-weight:650;letter-spacing:-.045em}
 .landing #spaces .section-heading p{max-width:28rem;margin:0;font-size:1rem;line-height:1.6;color:var(--v-muted)}
-.landing #spaces .space-launcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem;min-inline-size:0;margin:0;padding:0;border:0}
+.landing #spaces .space-launcher{display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0;margin:0;padding:0;border:0}
 .landing #spaces .space-launcher legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.landing #spaces .space-option{--space-default:var(--v-blue);--space-tone:var(--space-configured,var(--space-default));position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:center;min-width:0;min-height:108px;padding:18px 24px 18px 4px;border:0;border-bottom:1px solid var(--v-line);border-radius:0;background:none;color:var(--v-text);cursor:pointer}
+.landing #spaces .space-option{--space-default:var(--v-blue);--space-tone:var(--space-configured,var(--space-default));position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:center;min-width:0;min-height:88px;padding:16px 28px 16px 4px;border:0;border-bottom:1px solid var(--v-line);border-radius:0;background:none;color:var(--v-text);cursor:pointer}
 .landing #spaces [data-space-slug=development]{--space-default:var(--v-orange)}
 .landing #spaces [data-space-slug=gaming]{--space-default:var(--v-green)}
 .landing #spaces :is([data-space-slug=anime],[data-space-slug=creative]){--space-default:var(--v-pink)}
@@ -362,7 +362,7 @@
 .landing #spaces .space-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--space-tone) 10%,var(--v-base));color:var(--space-tone);font-size:1.6rem}
 .landing #spaces .space-icon svg{display:block;width:34px;height:34px}
 .landing #spaces .space-option-copy{display:grid;min-width:0;gap:5px}
-.landing #spaces .space-option-name{font-size:1.08rem;font-weight:650;letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere}
+.landing #spaces .space-option-name{font-family:var(--heading-font);font-size:1.08rem;font-weight:650;letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere}
 .landing #spaces .space-description{color:var(--v-muted);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
 .landing #spaces .space-selected{position:absolute;right:5px;top:20px;color:var(--space-tone);font-size:.85rem;opacity:0}
 .landing #spaces .space-option:has(input:checked) .space-selected{opacity:1}
@@ -382,8 +382,7 @@
 @media(max-width:700px){
  .landing #spaces .section-heading{display:block;margin-bottom:.8rem}
  .landing #spaces .section-heading p{max-width:32ch;margin-top:.7rem;font-size:.95rem}
- .landing #spaces .space-launcher{column-gap:16px}
- .landing #spaces .space-option{grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:10px;min-height:164px;padding:16px 4px}
+ .landing #spaces .space-option{grid-template-columns:38px minmax(0,1fr);gap:14px;min-height:90px;padding:14px 22px 14px 2px}
  .landing #spaces .space-option-name{font-size:1rem;line-height:1.35}
  .landing #spaces .space-description{font-size:.8rem;line-height:1.5}
  .landing #spaces .space-icon{width:38px;height:38px;border-radius:10px}

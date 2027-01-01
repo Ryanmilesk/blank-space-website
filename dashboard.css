@@ -6,10 +6,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font:
-    1rem/1.48 Inter,
-    system-ui,
-    sans-serif;
+  font: 1rem/1.48 var(--ui-font,system-ui,sans-serif);
   overflow-wrap: anywhere;
 }
 [hidden] {
@@ -921,17 +918,13 @@ main .polish-card{padding:clamp(1.1rem,2vw,1.4rem);gap:.9rem;box-shadow:inset 0 
 .dashboard-app .home-spaces> .cluster{justify-content:space-between;margin-bottom:1rem}
 .dashboard-app .home-spaces h2,.dashboard-app .project-summary> .line h2{margin:0;font-size:1.35rem;font-weight:650;letter-spacing:-.035em}
 .dashboard-app .home-spaces> .cluster>a{color:var(--text);text-decoration:underline;text-underline-offset:4px;font-size:.85rem;padding:.7rem 0;min-height:44px}
-.dashboard-app .home-space-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
 .dashboard-app .space-surface{--space-color:var(--space-configured,#94b5ff);background:linear-gradient(135deg,color-mix(in srgb,var(--space-color) 27%,var(--panel)),color-mix(in srgb,var(--space-color) 7%,var(--panel)));border:1px solid color-mix(in srgb,var(--space-color) 45%,var(--line))!important;border-radius:22px;position:relative;overflow:hidden}
 .dashboard-app .space-surface[data-space=code]{--space-color:#4e93ff}
 .dashboard-app .space-surface[data-space=ai]{--space-color:#a57aff}
 .dashboard-app .space-surface[data-space=development]{--space-color:#f8a448}
 .dashboard-app .space-vector{width:54px;height:54px;color:var(--space-color,var(--accent));flex:none;margin-bottom:.7rem}
-.dashboard-app .home-space-card{padding:1.3rem;gap:.6rem;align-content:start;min-height:270px}
-.dashboard-app .home-space-card h2{font-size:1.2rem;font-weight:650;line-height:1.25;letter-spacing:-.03em;margin:.2rem 0}
-.dashboard-app .home-space-card .label{color:var(--text);font-size:.62rem;letter-spacing:.1em}
-.dashboard-app .home-space-card p{color:var(--text);opacity:.87;font-size:.87rem;line-height:1.6;margin:.2rem 0 .8rem}
-.dashboard-app .home-space-card .btn{background:var(--panel);margin-top:auto;justify-self:start;border-color:color-mix(in srgb,var(--space-color) 35%,var(--line))}
+
 .dashboard-app .space-card>.space-vector{width:60px;height:60px}
 .dashboard-app .project-summary{padding:0;background:transparent;border:0;box-shadow:none;gap:1rem}
 .dashboard-app .project-row{padding:1.25rem 1.35rem;border:1px solid var(--line);border-radius:19px;background:var(--panel);gap:1.25rem;box-shadow:inset 3px 0 0 #669bff}
@@ -964,7 +957,7 @@ main .polish-card{padding:clamp(1.1rem,2vw,1.4rem);gap:.9rem;box-shadow:inset 0 
 .lite .dashboard-app .home-hero,.lite .dashboard-app .project-row,.lite .dashboard-app .ai-orb,.quiet .dashboard-app .home-hero{box-shadow:none}
 @media(prefers-reduced-motion:reduce){.dashboard-app *{scroll-behavior:auto}.dashboard-app .home-orbit{transform:none}.dashboard-app .home-hero,.dashboard-app .ai-orb,.dashboard-app .project-row{box-shadow:none}}
 @media(min-width:861px){.dashboard-app #menu{display:none}}
-@media(max-width:1080px){.dashboard-app .home-space-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-app .home-hero{grid-template-columns:minmax(0,1fr) 155px}.dashboard-app .hero-copy h2{font-size:2.25rem}}
+@media(max-width:1080px){.dashboard-app .home-hero{grid-template-columns:minmax(0,1fr) 155px}.dashboard-app .hero-copy h2{font-size:2.25rem}}
 @media(max-width:860px){
  .dashboard-app #shell,.dashboard-app.compact-rail #shell{margin-left:0}
  .dashboard-app #rail,.dashboard-app #rail.open,.dashboard-app.compact-rail #rail{width:min(85%,18rem)}
@@ -984,12 +977,7 @@ main .polish-card{padding:clamp(1.1rem,2vw,1.4rem);gap:.9rem;box-shadow:inset 0 
  .dashboard-app .hero-copy h2{font-size:clamp(2rem,7vw,2.6rem);max-width:12em}
  .dashboard-app .hero-copy p{font-size:.88rem;max-width:28rem}
  .dashboard-app .home-orbit{position:absolute;width:210px;right:-65px;top:-5px;opacity:.16;z-index:0}
- .dashboard-app .home-space-grid{grid-template-columns:minmax(0,1fr)}
- .dashboard-app .home-space-card{min-height:0;display:grid;grid-template-columns:1fr auto;gap:.35rem .8rem;padding:1.25rem}
- .dashboard-app .home-space-card>.space-vector{grid-column:2;grid-row:1/4;width:48px;height:48px;margin:0}
- .dashboard-app .home-space-card>h2,.dashboard-app .home-space-card>.label{grid-column:1}
- .dashboard-app .home-space-card>p{grid-column:1/-1;margin:.3rem 0 .7rem}
- .dashboard-app .home-space-card>.btn{grid-column:1/-1}
+
  .dashboard-app .project-row{padding:1.1rem;grid-template-columns:minmax(0,1fr)}
  .dashboard-app .project-row>.cluster{justify-content:space-between}
  .dashboard-app .home-hero .cluster{gap:.6rem}
@@ -999,7 +987,6 @@ main .polish-card{padding:clamp(1.1rem,2vw,1.4rem);gap:.9rem;box-shadow:inset 0 
 .dashboard-app .space-surface,.dashboard-app .home-ai{background-color:var(--panel)}
 .dashboard-app .home-spaces{padding:0;background:transparent;border:0;border-radius:0}
 .dashboard-app #shell:has(#talia-launch) main[data-view=home]{padding-bottom:3rem}
-.dashboard-app .home-space-card>img.space-vector{object-fit:contain;border-radius:0}
 
 /* Brighter signed-in color pass: static gradients and original line art only. */
 .dashboard-app{--space-code:#65c8ff;--space-ai:#e0a2ff;--space-development:#ffc065}
@@ -1067,3 +1054,37 @@ body.dashboard-app #navigation>a[aria-current]{background:linear-gradient(110deg
 .community-discover .community-destination::after{content:'→';color:var(--accent)}
 .community-discover .community-destination:hover{background:var(--hover)}
 .community-discover .community-destination:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Flat member Spaces directory; existing membership, lessons and routes own behavior. */
+.dashboard-app .member-space-directory{display:block;width:100%;max-width:900px;background:var(--panel);border-radius:var(--ui-radius-md);padding:0 18px;overflow:hidden}
+.dashboard-app .member-space-directory .space-directory-row{--space-color:var(--space-configured,var(--v-blue));position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:18px;min-height:100px;margin:0;padding:18px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;overflow:visible}
+.dashboard-app .member-space-directory .space-directory-row:last-child{border-bottom:0}
+.dashboard-app .space-directory-row::before{content:none}
+.dashboard-app .space-directory-row[data-space=code]{--space-color:var(--v-blue)}
+.dashboard-app .space-directory-row[data-space=ai]{--space-color:var(--v-violet)}
+.dashboard-app .space-directory-row[data-space=development]{--space-color:var(--v-orange)}
+.dashboard-app .space-directory-row[data-space=gaming]{--space-color:var(--v-green)}
+.dashboard-app .space-directory-row:is([data-space=anime],[data-space=creative]){--space-color:var(--v-pink)}
+.dashboard-app .space-directory-row:is([data-space=animation],[data-space=robotics]){--space-color:var(--v-cyan)}
+.dashboard-app .member-space-directory .directory-space-icon{grid-column:1;grid-row:1;width:46px;height:46px;margin:0;padding:8px;color:var(--space-color);background:color-mix(in srgb,var(--space-color) 10%,var(--panel));border-radius:12px;object-fit:contain;flex:none}
+.dashboard-app .directory-space-copy{display:grid;min-width:0;gap:4px}
+.dashboard-app .directory-space-copy>.cluster{justify-content:start;gap:8px}
+.dashboard-app .directory-space-copy h2{font-weight:650;font-family:var(--heading-font);font-size:1.08rem;line-height:1.35;margin:0;letter-spacing:-.025em}
+.dashboard-app .directory-space-copy p{font-size:.875rem;line-height:1.5;color:var(--dim);margin:0;opacity:1}
+.dashboard-app .directory-space-copy .label{font-size:.65rem;line-height:1.5;letter-spacing:.03em;color:var(--dim);margin:0}
+.dashboard-app .directory-space-actions{justify-content:end;gap:6px;flex-wrap:wrap;max-width:230px}
+.dashboard-app .member-space-directory .space-directory-row .btn{min-height:44px;padding:8px 10px;margin:0;font-size:.8rem;line-height:1.4;background:none;box-shadow:none;border:1px solid transparent;color:var(--v-blue);border-radius:9px;white-space:normal;text-align:start}
+.dashboard-app .member-space-directory .space-directory-row .btn:hover{background:var(--hover)}
+.dashboard-app .space-directory-row .dept-banner{grid-column:2/-1;width:min(100%,360px);height:70px;object-fit:cover;border-radius:8px;margin:0}
+.dashboard-app .directory-space-copy progress{height:4px;margin-top:6px}
+@media(max-width:700px){
+ .dashboard-app .member-space-directory{padding:0 12px}
+ .dashboard-app .member-space-directory .space-directory-row{grid-template-columns:38px minmax(0,1fr);gap:6px 12px;padding:16px 0;min-height:100px}
+ .dashboard-app .member-space-directory .directory-space-icon{width:38px;height:38px;padding:6px;align-self:start;margin-top:2px}
+ .dashboard-app .directory-space-copy h2{font-size:1rem}
+ .dashboard-app .directory-space-copy p{font-size:.8rem}
+ .dashboard-app .space-directory-row>.btn,.dashboard-app .directory-space-actions{grid-column:2;justify-self:start;justify-content:start;max-width:100%}
+ .dashboard-app .space-directory-row .dept-banner{grid-column:2}
+}
+.contrast .dashboard-app .space-directory-row{--space-color:var(--text)}
+.contrast .dashboard-app .space-directory-row .btn{color:var(--text);text-decoration:underline}

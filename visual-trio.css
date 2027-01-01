@@ -2,7 +2,7 @@
 .vivid-site.server .community aside{background:var(--bg);border-color:var(--line);padding-inline:10px}
 .vivid-site.server .community .community-title{flex:none;padding:15px 7px 10px;background:none;border:0}
 .vivid-site.server .community .community-title>span{display:none}
-.vivid-site.server .community .community-title h2{margin:0;padding:0;min-height:0;font:650 1.1rem/1.4 var(--ui-font,system-ui);letter-spacing:-.025em;color:var(--text)}
+.vivid-site.server .community .community-title h2{margin:0;padding:0;min-height:0;font:650 1.1rem/1.4 var(--heading-font,system-ui);letter-spacing:-.025em;color:var(--text)}
 .vivid-site.server .community aside #search{flex:none;box-sizing:border-box;min-height:40px;padding:9px 11px;margin:0;font:400 .85rem/1.4 var(--ui-font,system-ui);border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
 .vivid-site.server .community aside #search::placeholder{color:var(--dim);opacity:1}
 .vivid-site.server .community aside .channels{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:8px;margin:6px 0;scrollbar-width:thin}
