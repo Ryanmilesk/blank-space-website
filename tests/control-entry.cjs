@@ -18,6 +18,7 @@ function fixture({role,logged}){
   }
   if(name==='bs_dashboard')data=state;
   if(name==='bs_spaces')data=[{name:'Code Space',slug:'code',accent:'#67baff',intro:'Fixture Space'}];
+  if(name==='bs_control_showcase'){if(!assigned||!fresh)return {error:{message:'CC_DENIED'}};return {data:{counts:{'Code Showcase':0},references:[]}};}
   if(name==='bs_is_admin')data=founder;
   if(name==='bs_brand')data=null;
   if(name==='bs_beats')return {error:{code:'P0001',message:'Fixture unavailable'}};

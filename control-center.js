@@ -1,3 +1,5 @@
+import {ownerUpkeep} from './owner-upkeep.js?v=1';
+import {showcaseIndex,withShowcase,showcasePanel} from './control-showcase.js?v=1';
 import {stack,grid,card,line,h,txt,link,btn,field,form,details,el,when} from './ui.js';
 const messages={CC_DENIED:'This session is not authorized for operator actions.',CC_MFA_REQUIRED:'Verify MFA again. Operator access requires a fresh verification within 10 minutes.',CC_INVALID:'Check the color, feature scope and field lengths, and enter a reason of 8–200 characters.',CC_CONFLICT:'Settings changed since this preview. Reload and preview again.',CC_ENROLL_FIRST:'The designated operator must enroll and verify an authenticator first.',CC_NOT_ASSIGNED:'Operator assignment has not been staged.'};
 export async function controlCenter(db,root=document){
@@ -19,6 +21,7 @@ export async function controlCenter(db,root=document){
    const dedicated=current.assigned&&!current.founder,home=root.querySelector('#control-member-home'),brand=root.querySelector('#control-brand');
    if(home)home.hidden=dedicated;if(brand)brand.href=dedicated?'control-center.html':'dashboard.html#home';
    if(!current.assigned&&!current.founder){access.append(h('Ordinary member session'),txt('This account is not the designated Control Center operator. No site data or administrative controls are available.'),link('Return to blank.space','dashboard.html#home'));return}
+   access.append(ownerUpkeep(current,tab=>sections.querySelector('[data-tab="'+tab+'"]')?.click()));
    if(current.founder){const back=new URLSearchParams(location.search).get('return');if(/^dashboard\.html#(?:alerts(?:\/approval\/[a-f0-9]{32})?|workspaces\/[a-f0-9-]{36}\/code(?:\/[a-f0-9-]{36})?)$/.test(back||''))access.append(link('Return to approval',back));access.append(link('Quick Approvals','dashboard.html#alerts'))}
    access.append(line(h(current.founder?'Founder authorization':'Designated operator'),txt(current.fresh_mfa?'MFA verification is fresh':'Fresh MFA required')));
    if(dedicated&&!current.active)access.append(card(h('Operator setup'),txt('Assignment inactive. Enroll and verify your authenticator here, then ask the existing founder to activate the designated assignment from their Control Center. No monitoring data or studio actions are available until activation and fresh MFA.')));
@@ -28,6 +31,7 @@ export async function controlCenter(db,root=document){
     const reviews=stack(),loadReviews=async()=>{const {studioReviews}=await import('./control-studios.js?v=quick1');reviews.replaceChildren(await studioReviews(db,target))};
     const panel=details(target?'Review exact operator draft':'Operator asset approvals',btn('Load pending studio reviews',loadReviews),reviews);access.append(panel);
     if(target){panel.open=true;await loadReviews()}
+    try{access.append(showcasePanel(db,await showcaseIndex(db),{founder:true,refresh}));}catch{access.append(txt('Code Showcase queue could not load. Recheck authorization and retry.'))}
     access.append(details('Operator activation & revocation',txt('Existing founder tools are unchanged. This changes only the designated operator capability. Current state: '+(current.operator_active?'active':'inactive')),
     form([reason()],'Activate designated operator',p=>assignment('activate',p.reason)),form([reason()],'Revoke operator',p=>assignment('revoke',p.reason)),link('Existing Founder Control Centre','dashboard.html#admin')))}
    if(!current.active){access.append(txt(current.assigned?'MFA verified. Waiting for founder activation.':'Founder role is not an operator assignment. Use the separate activation controls or existing founder tools.'));return}
@@ -61,7 +65,7 @@ export async function controlCenter(db,root=document){
  }
  async function load(){
   panels.replaceChildren();
-  try{const [overview,config,queueIndex,audit]=await Promise.all([call('overview'),call('settings'),call('moderation_index'),call('audit')]);settings=config;index=queueIndex;
+  try{const [overview,config,queueIndex,audit,showcase]=await Promise.all([call('overview'),call('settings'),call('moderation_index'),call('audit'),showcaseIndex(db)]);settings=config;index=withShowcase(queueIndex,showcase);
    const stats=grid(...[['Members',overview.members],['Public/member posts',overview.public_posts],['AI calls today',(overview.ai?.provider_calls||0)+(overview.ai?.founder_provider_calls||0)]].map(([title,n])=>card(txt(title),h(String(n)))));
    const health=card(h('System health'),txt(overview.database_reachable?'Database reachable':'Database unavailable'),txt('Server checked '+when(overview.server_time)),txt('Provider/network/billing health is not probed by this dashboard. No secrets or message history are included.'));
    const flags=details('Feature availability',txt('Only these existing content features are delegated. Security, AI, payments, roles and communication-safety switches remain outside this capability.'),...config.features.map(f=>line(txt(f.kind+' · '+(f.enabled?'On':'Off')),btn(f.enabled?'Preview disable':'Preview enable',()=>preview({kind:'feature',key:f.kind,enabled:!f.enabled})))));
@@ -81,6 +85,7 @@ export async function controlCenter(db,root=document){
     }))),!refs.length&&txt('No stored references in the current bounded view.')));
 
    }
+   queue.append(showcasePanel(db,showcase,{refresh:load}));
    const shop=stack(txt('Select Shop Studio to load authorized drafts.')),lofi=stack(txt('Select Lo-fi Studio to load authorized audio and playlists.'));
    const appearance=card(h('Settings Studio'),flags,spaces,history,details('Control Center audit',...audit.map(a=>txt(a.action+' · '+when(a.occurred_at)+' · '+a.target))));
    for(const [tab,nodes] of [['overview',[stats,health]],['moderation',[queue]],['settings',[appearance]],['shop',[shop]],['lofi',[lofi]]])for(const node of nodes){node.dataset.tab=tab;panels.append(node)}
@@ -88,7 +93,17 @@ export async function controlCenter(db,root=document){
   }catch(e){panels.replaceChildren();sections.hidden=true;say(e.message);access.append(btn('Recheck authorization',refresh))}
  }
  const revisit=()=>{if(current?.founder&&/^#studio\//.test(location.hash))refresh()};window.addEventListener('hashchange',revisit);
- await refresh();const timer=setInterval(async()=>{try{const next=await call('status');if(!next.active||!next.fresh_mfa){panels.replaceChildren();sections.hidden=true;clearInterval(timer);say('Operator access is locked. Recheck authorization to continue.');access.append(btn('Recheck authorization',refresh))}else{const updated=await call('moderation_index');const badge=sections.querySelector('[data-tab=moderation]');if(badge)badge.textContent='Member Moderation · '+Object.values(updated.counts).reduce((n,v)=>n+Number(v),0);if(index&&updated.references.some(r=>!index.references.some(old=>old.reference===r.reference&&old.category===r.category)))say('Moderation inbox has updates. Refresh data or open Member Moderation to review.');index=updated;}}catch{panels.replaceChildren();sections.hidden=true;clearInterval(timer)}},45000);
+ await refresh();const timer=setInterval(async()=>{
+  if(document.visibilityState==='hidden')return;
+  try{
+   const next=await call('status');
+   if(!next.fresh_mfa||(!next.founder&&!next.active)){await refresh();clearInterval(timer);return}
+   if(next.founder){const updated=await showcaseIndex(db);if(updated.available){const badge=root.querySelector('[data-showcase-count]');if(badge)badge.textContent='Code Showcase · '+updated.counts['Code Showcase']+' awaiting review';}return}
+   const [base,showcase]=await Promise.all([call('moderation_index'),showcaseIndex(db)]),updated=withShowcase(base,showcase);
+   const badge=sections.querySelector('[data-tab=moderation]');if(badge)badge.textContent='Member Moderation · '+Object.values(updated.counts).reduce((n,v)=>n+Number(v),0);
+   if(index&&updated.references.some(r=>!index.references.some(old=>old.reference===r.reference&&old.category===r.category)))say('Moderation inbox has updates. Refresh data or open Member Moderation to review.');index=updated;
+  }catch{panels.replaceChildren();root.querySelectorAll('.control-showcase-cases').forEach(n=>n.replaceChildren());sections.hidden=true;clearInterval(timer);say('Authorization or connection changed. Recheck authorization before reviewing cases.');}
+ },45000);
  return {refresh,dispose:()=>{clearInterval(timer);window.removeEventListener('hashchange',revisit)}};
 }
 if(document.querySelector('#access')){

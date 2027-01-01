@@ -5,6 +5,7 @@ function mock(){
   calls.push([name,args]);const fail=message=>({error:{message}});if(name==='bs_control_assignment'){if(role!=='founder'||!fresh)return fail('CC_DENIED');active=args.action==='activate';return {data:true}}
   const {action,p}=args;if(schemaMissing)return {error:{code:'PGRST202'}};if(action==='status')return {data:{assigned:role==='operator',founder:role==='founder',fresh_mfa:fresh,active:role==='operator'&&active,operator_active:role==='founder'&&fresh?active:null}};
   if(role!=='operator'||!active)return fail('CC_DENIED');if(!fresh)return fail('CC_MFA_REQUIRED');
+  if(name==='bs_control_showcase'&&action==='index')return {data:{counts:{'Code Showcase':0},references:[]}};
   if(action==='overview')return {data:{members:8,public_posts:12,database_reachable:true,server_time:'2026-12-28T12:00:00Z',ai:{provider_calls:3,founder_provider_calls:6}}};
   if(action==='settings'&&queryAmbiguity)return {error:{code:'42702',message:'raw SQL must not be rendered'}};if(action==='settings')return {data:{version:ver,features:[{kind:'learning',enabled:true}],spaces:[{name:'Code',slug:'code',accent,intro:'Public fixture intro'}],history:ccHistory}};
   if(action==='moderation_index')return {data:{counts:{Posts:1,DM:1},references:[{reference:'public-report',category:'Posts',status:'reported',stamp:'2026-12-28T12:00:00Z',reviewable:true},{reference:'dm-reference',category:'DM',status:'reported',stamp:'2026-12-28T12:00:00Z',reviewable:false}]}};

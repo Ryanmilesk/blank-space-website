@@ -1,3 +1,47 @@
+## Owner handover / scoped Showcase reports — 2027-01-01
+
+- **Deployment blocker:** two normal Supabase confirmations expired. The reviewed
+  `control_showcase_cases` migration remains absent (read-only catalog verified).
+  Publish upkeep + safe unavailable UI only; existing moderation continues.
+  Ryan must approve a fresh normal connector confirmation while available, after
+  rechecking absence. No alternate SQL/CLI application, role or data changes made.
+
+- Entry: founder Account/More → Control Center; designated operator → existing
+  direct Control Center. **Start here / upkeep** is inside authorized access/setup,
+  not member navigation. [OWNER_QUICKSTART.md](OWNER_QUICKSTART.md) has exact daily
+  paths, limits, release/rollback, recovery, backups and real-phone checks.
+- Prepared/tested Code Showcase adapter uses additive `20270101201330_control_showcase_cases.sql`: one
+  authenticated RPC, existing founder + fresh MFA or active assigned operator +
+  existing fresh-MFA/epoch guard. No role/table/policy/grant-to-private-table change.
+  Once installed, exact pending count + oldest 50 references merge into operator Member Moderation.
+  Founder has the same scoped Showcase panel without becoming an operator.
+- Reasoned/audited case read; no reporter identity/private profile fields. Only
+  deliberately published member code, as inert text. Protected/suspended/blocked
+  authors are restricted. Decisions require an opened exact revision/session/epoch
+  lease; stale/duplicate/revoked/expired access fails. Removal invokes the existing
+  highlight-withdrawal trigger. Resolving one report is separate; no bulk actions.
+- Executed local SQL: existing Control Center (including actual action/patch
+  ambiguity regression), existing Showcase and Studios/reports, plus new adapter
+  positive/negative/concurrent/bounded-count tests. No live fixture DDL or data.
+  Actual rendered 360/390/1440 founder/operator/ordinary UI, MFA expiry, missing
+  adapter, reasoned open, confirmation cancel, stale/remove/resolve, navigation,
+  public guest/install and member routes passed. Screenshots:
+  `/workspace/owner-handover-review/`; logs `/workspace/handover-*.log`.
+- Restored a checked-in local-only fixture start/status/stop helper:
+  `python3 tests/local-postgres.py start`. Unix socket only; no remote URL fallback;
+  documented required installed binaries/libpq/browser tools. SQL tests sequential.
+- **Still blocked:** old `tests/platform.mjs` + `tests/fixture.sql` have no checked-in
+  history; PGlite dev dependency is absent. Do not invent a fake foundation, replay
+  incomplete historical migrations or claim clean-install/restore. Exact preflight
+  and affected commands are in OWNER_QUICKSTART. Targeted fixtures are independent.
+- Existing advisor warnings remain: intentional gated SECURITY DEFINER surfaces and
+  private RLS-without-policies; leaked-password protection is disabled and needs an
+  owner/plan review (no auth/paid-plan change made here). New adapter is auth-only,
+  empty search_path, server-verified role/MFA and narrow case authorization.
+- Physical Android/iOS, actual owner/operator MFA and real report decisions remain
+  owner checks. No real signup, message, report, approval, upload, provider call or
+  account change used. Python/fonts/directory, AI, retention and normal roles intact.
+
 ## Font 01 + flat directory A — 2027-01-01
 
 - Supersedes the earlier two-column launcher: `index.html#spaces` now has a single
@@ -346,8 +390,8 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
 - Post deliberately with rights/no-secrets confirmation; all code remains text.
 - UTC date picker; moderator reviews exact revision → Feature for that date.
   Edits/removal/deletion withdraw the highlight; stale selections cannot overwrite.
-- ⋯ report/block; staff Code reports are in Community → Moderation, not yet in
-  Control Center counters. Operator scopes/MFA are unchanged.
+- ⋯ report/block; staff Code reports remain in Community → Moderation; the scoped
+  Control Center adapter is tested but awaits migration confirmation. Operator scopes/MFA remain enforced.
 - Real-account/phone clipboard and moderator flow remain owner checks. No public
   guest code, AI judging, votes/rewards, project import or Python runtime changes.
 
@@ -379,9 +423,10 @@ Stop here: no redesign, widening AI access or unrelated game/features work.
 - Profile: **Edit profile** remains primary, **Profile settings** contains the existing
   editor, community/inventory links are secondary. Purchased artwork, fields and
   unsaved-change guard unchanged. Talia public notice/consent/menu remain intact.
-- Showcase reports still use **Community → Moderation**. Control Center does not
-  yet include these case references/counts: it needs a reviewed case adapter under
-  existing scoped operator + fresh MFA, not a broad community-admin grant/link.
+- Showcase reports have the prepared/tested scoped Control Center adapter above,
+  pending normal migration confirmation; live access stays in Community → Moderation.
+  Protected-account cases stay with existing authorized Community moderation; no
+  broad Community-admin grant was added.
 
 ### Ryan's remaining real-account / phone checks
 

@@ -11,6 +11,14 @@ backend after publishing and report what shipped and anything unverified.
 Ryan explicitly superseded the hold on fbc9996 and authorized publishing its
 reviewed project alerts and My Projects changes.
 
+## Existing site maintenance
+
+Start with [OWNER_QUICKSTART.md](OWNER_QUICKSTART.md). Historical installation
+counts/recipes below are not a verified clean-install or backup-restore procedure:
+the broad fixture foundation is incomplete. Never replay old migrations against
+the live site. Inspect installed versions and apply only a separately reviewed
+missing additive change after isolated tests. Pages rollback does not undo SQL.
+
 ## Online game rollout
 
 Apply 202612190006_online_games.sql following the blank.beats migration, then serve the matching static files, including images/game-covers.webp. A clean installation now uses 30 migrations in order. Fourline, Number Signal, and Word Relay use the existing Play and Game Rooms flags.

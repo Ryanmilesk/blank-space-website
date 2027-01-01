@@ -1,3 +1,11 @@
+## Daily owner upkeep
+
+See [OWNER_QUICKSTART.md](OWNER_QUICKSTART.md), or authorized Control Center →
+**Start here / upkeep**. Member Moderation now includes the scoped Code Showcase
+adapter after its additive migration. Reasoned exact-revision review and fresh MFA
+are required; protected cases retain the existing Community moderation path.
+No broad Community-admin role or private transcript access is delegated.
+
 ## blank.beats
 
 After applying the beats migration in a test environment, open **Dashboard → Administration → blank.beats** as founder. Upload a rights-cleared MP3 with its title, artist, source and permission for shared streaming. Review the audio for age suitability. In **Lo-fi Café**, add tracks, arrange their order, choose **Social music lounge** or **Music only**, enable the lounge and save. Change audio mode while the room is empty. The existing Community voice feature must be enabled. Create other lounges in this same section.
