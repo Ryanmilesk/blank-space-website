@@ -1,7 +1,8 @@
 # Self-hosted UI fonts
 
 Unmodified Google Fonts variable WOFF2 subsets; SIL Open Font License 1.1 notices
-are retained beside the files. No runtime Google Fonts request, tracking, font CDN,
+are retained as `LICENSE-Manrope` and `LICENSE-Space-Grotesk` beside the files
+(extensionless so the existing Pages text-file exclusion does not omit them). No runtime Google Fonts request, tracking, font CDN,
 JavaScript font loader or external dependency. Retrieved 2027-01-01 from the official
 Google Fonts CSS API / fonts.gstatic.com. `font-display: swap`; system fallbacks for
 unavailable fonts and scripts outside these Latin/Latin Extended subsets. Monospace

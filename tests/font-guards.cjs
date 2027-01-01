@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),vm=
 const prefix=fs.readFileSync('tests/font-directory.cjs','utf8').split('\n(async()=>{const b=')[0];
 const api=vm.runInNewContext(prefix+';api',{require,process}),fixture=vm.runInNewContext(prefix+';fixture',{require,process});
 for(const file of fs.readdirSync('fonts').filter(n=>n.endsWith('.woff2'))){const bytes=fs.readFileSync('fonts/'+file);assert.equal(bytes.subarray(0,4).toString(),'wOF2');assert(fs.readFileSync('fonts/README.md','utf8').includes(crypto.createHash('sha256').update(bytes).digest('hex')))}
-for(const file of ['manrope-OFL.txt','spacegrotesk-OFL.txt'])assert(fs.readFileSync('fonts/'+file,'utf8').includes('Version 1.1'));
+for(const file of ['LICENSE-Manrope','LICENSE-Space-Grotesk'])assert(fs.readFileSync('fonts/'+file,'utf8').includes('Version 1.1'));
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium'});try{
  const p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await p.addInitScript(fixture);const fonts=[];
  await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.includes('supabase-js'))return r.fulfill({contentType:'text/javascript',body:p.url().includes('index.html')?'':api});if(u.hostname!=='localhost')return r.fulfill({body:''});if(u.pathname.endsWith('.woff2'))fonts.push(u.pathname);const f=path.resolve('.'+u.pathname);return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''})});
