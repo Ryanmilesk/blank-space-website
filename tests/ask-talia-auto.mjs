@@ -5,19 +5,19 @@ import {CONSENT,MODEL,POLICY,localSafe,verdict} from '../supabase/functions/ask-
 const id='00000000-0000-4000-8000-000000000101',allow=JSON.stringify({version:POLICY,decision:'allow',reason:'safe_public'});
 const answer=(content,finish_reason='stop')=>({choices:[{message:{content},finish_reason}]});
 async function fixture(options={}){
- const calls=[],providers=[];let generationSeen=false;const e={SUPABASE_URL:'https://fixture.invalid',SUPABASE_SERVICE_ROLE_KEY:'TEST_ONLY_SERVICE',SUPABASE_ANON_KEY:'TEST_ONLY_ANON',ASK_TALIA_ENABLED:'true',ASK_TALIA_AUTO_ENABLED:'true',ASK_TALIA_FREE_PLAN_CONFIRMED:'true',ASK_TALIA_PROVIDER_REVIEWED:'true',ASK_TALIA_GROQ_API_KEY:'TEST_ONLY_GROQ',ASK_TALIA_GROQ_MODEL:MODEL,...options.env};
+ const calls=[],providers=[];const identity=options.identity||'fixture-adult';let generationSeen=false;const e={SUPABASE_URL:'https://fixture.invalid',SUPABASE_SERVICE_ROLE_KEY:'TEST_ONLY_SERVICE',SUPABASE_ANON_KEY:'TEST_ONLY_ANON',ASK_TALIA_ENABLED:'true',ASK_TALIA_AUTO_ENABLED:'true',ASK_TALIA_FREE_PLAN_CONFIRMED:'true',ASK_TALIA_PROVIDER_REVIEWED:'true',ASK_TALIA_GROQ_API_KEY:'TEST_ONLY_GROQ',ASK_TALIA_GROQ_MODEL:MODEL,...options.env};
  const fetcher=async(url,init={})=>{
   const p=init.body?JSON.parse(init.body):{};calls.push({url,p});
   const out=(x,status=200)=>new Response(JSON.stringify(x),{status});
-  if(url.endsWith('/auth/v1/user'))return out({id:'fixture-adult'},options.auth||200);
+  if(url.endsWith('/auth/v1/user'))return out({id:identity},options.auth||200);
   if(url.endsWith('/rpc/bs_ai_navigation')){
-   assert.equal(p.p.member,'fixture-adult');const scope=options.body?.scope===PRIVATE_SCOPE?'private':options.body?.project?'project':'public';assert.equal(p.p.scope,scope);
+   assert.equal(p.p.member,identity);const scope=options.body?.scope===PRIVATE_SCOPE?'private':options.body?.project?'project':'public';assert.equal(p.p.scope,scope);
    if(options.navigationFail)return out({message:'Unavailable'},503);
    return out({version:'navigation-v1-20261229',entries:[{title:'Home',href:'dashboard.html#home',steps:'Overview'},...(scope!=='public'?[{title:'Stormbound code',href:'dashboard.html#workspaces/'+PROJECT+'/code',steps:'Explicit human approval and fresh MFA required.'}]:[])]});
   }
   if(url.endsWith('/rpc/bs_ai_provider_route')){if(p.action==='status')return out({accepted:options.routerAccepted===true});if(options.providerRevoked)return out({message:'AI_CONSENT'},400);assert(['Groq','OpenRouter'].includes(p.p.provider));return out(true)}
   if(url.includes('/rpc/')){
-   assert(url.endsWith(options.body?.action==='mention'?'bs_chat_talia_gate':options.body?.action==='propose'?'bs_code_candidate_gate':options.body?.scope===PRIVATE_SCOPE?'bs_founder_ai_gate':options.body?.project===PROJECT?'bs_project_talia_gate':'bs_ask_talia_gate_v2'));if(options.body?.project===PROJECT){assert.equal(p.p.project,PROJECT);assert.equal(p.p.member,'fixture-adult')}
+   assert(url.endsWith(options.body?.action==='mention'?'bs_chat_talia_gate':options.body?.action==='propose'?'bs_code_candidate_gate':options.body?.scope===PRIVATE_SCOPE?'bs_founder_ai_gate':options.body?.project===PROJECT?'bs_project_talia_gate':'bs_ask_talia_gate_v2'));if(options.body?.project===PROJECT){assert.equal(p.p.project,PROJECT);assert.equal(p.p.member,identity)}
    if(options.rpcFailure===p.action)return out({message:options.code||'AI_BUSY'},400);
    if(p.action==='status')return out({enabled:options.enabled!==false,version:2});
    if(p.action==='begin'){assert([3,4,6].includes(p.p.units));return out({run:'fixture-run',...(options.body?.scope===PRIVATE_SCOPE?{context:options.context??[],learning:options.learning??{tutor:false,profile:'',recap:'',version:0}}: {})})}
@@ -32,7 +32,7 @@ async function fixture(options={}){
   if(options.generationStatus&&url.includes('groq'))return out({error:{message:options.generationError||'capacity'}},options.generationStatus);
   return out(answer(options.output||(options.body?.action==='propose'?JSON.stringify({replacement:'print(2)\n',summary:'Proposed change only.'}):'Check the loop bounds and add a small regression test.')));
  };
- const request={action:'submit',id,question:'Why does my loop skip the final element?',consent:CONSENT,...options.body};
+ const request=options.body?.action==='status'?{...options.body}:{action:'submit',id,question:'Why does my loop skip the final element?',consent:CONSENT,...options.body};
  const result=await createHandler(k=>e[k],fetcher)(new Request('https://fixture.invalid/functions/v1/ask-talia',{method:'POST',headers:{Origin:options.origin||'https://ryanmilesk.github.io',Authorization:'Bearer TEST_ONLY_USER','Content-Type':'application/json'},body:JSON.stringify(request)}));
  return {status:result.status,body:await result.json(),calls,providers};
 }

@@ -31,6 +31,40 @@ and owner MFA entry. No SQL/CLI workaround, account activation or live test repo
    to the server-recognized founder/designated operator, including setup directions
    for an inactive assignment; no privileged data is loaded before authorization.
 
+## Ask private Talia for this guide — automatic
+
+Open https://ryanmilesk.github.io/blank-space-website/ask-talia.html?private=1,
+or public Ask Talia → **Private AI**. The existing verified adult founder gate and
+private consent still apply. Once authorized, ask “Where do I approve a request?”
+or “How do I run the site?” No extra setting, AI permission, activation or operator
+role is needed. Talia gets a concise owner reference automatically after the private
+server gate and input screening; it guides and cannot perform actions or grant rights.
+The operator/member @talia account does not gain this private knowledge/context.
+
+Reference: **owner-guide-v1**, reviewed 2027-01-02. It is maintained guidance, not a
+live status probe. Showcase integration remains pending as stated above. If current
+authorized UI/status differs, check that screen and update the guide; do not invent
+counts, completed checks or permissions. Public/project/mention/candidate prompts
+receive no owner reference. Existing history, learning notes, consent, screening,
+quotas, free-only routing and no-tools boundaries are unchanged.
+
+### Maintain the reference when workflows change
+
+1. Update this book plus the curated server-owned
+   `supabase/functions/ask-talia/owner-guide.mjs`; bump `OWNER_GUIDE_VERSION`.
+   Keep it under 6,000 characters. Never load the whole book/user records on requests.
+2. Recheck actual routes and labels in `ask-talia.js`, `quick-approvals.js`,
+   `approval-review.js`, `control-studios.js`, `community.js` and the current
+   Quick Approvals SQL. Include honest exceptions/MFA and stale-review handling.
+   Keep credentials, immutable member/project IDs and release identifiers out.
+3. Run `node tests/founder-owner-guide.mjs` and `node tests/ask-talia-auto.mjs`.
+   For private-entry/continuity UI changes also run `node tests/private-tutor-ui.cjs`.
+   All use mocks/fixtures, not real member/provider requests.
+4. Deploy the existing `ask-talia` Edge Function with **all relative modules**,
+   preserving JWT verification and configuration. Verify exact deployed source and
+   version. Publish docs through the normal Pages flow; this needs no migration,
+   activation, new permission or provider/key change. Do not retry Showcase here.
+
 ## Daily: three things
 
 - **Approvals:** founder → **Quick Approvals**. Operator assets → Control Center →

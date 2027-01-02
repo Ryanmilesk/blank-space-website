@@ -1,3 +1,12 @@
+## Founder-private Talia owner reference
+
+Private AI (`ask-talia.html?private=1`) automatically receives the concise versioned
+server-owned `owner-guide.mjs` reference only after its existing founder/adult/
+consent gates and screening. No new permission or setting is needed. It guides,
+not acts; sensitive actions retain exact review/MFA. Other AI scopes receive none.
+Maintenance and tests: [OWNER_QUICKSTART.md](OWNER_QUICKSTART.md). This does not
+install or retry the pending Showcase adapter or alter any existing access.
+
 ## Daily owner upkeep
 
 See [OWNER_QUICKSTART.md](OWNER_QUICKSTART.md), or authorized Control Center →
